@@ -2,6 +2,14 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.19.6
+- **Druid talents after the November 25 hotfix.** The talent planner knows the new Balance tree: Improved Wrath is now **Starlight Wrath**, Improved Moonfire is **Moon and Stars**, Improved Starfire stops at 2 points, and Moonfury is gone (**Dreamstate** takes its place).
+- **Balance Druid builds updated.** If you follow one, Tactara asks before switching you to the new version:
+  - **Leveling:** the 5 Moonfury points go into Vengeance (from 48), so Moonkin Form still comes at 53. With only 2 points in Improved Starfire, the last points go into Improved Entangling Roots and Overgrowth.
+  - **Level 60:** Dreamstate 5 where Moonfury was, Improved Starfire 2, and the 3 spare points in Reflection for mana.
+  - Icy Veins hasn't updated its Balance builds for these changes yet. Tactara keeps the rest of their builds as they were and will follow them again once they do.
+- **Restoration Druid builds:** same talents, now under the new name Starlight Wrath. If you follow one, you're asked once, but nothing changes in game.
+
 ## 0.19.5
 - **Talent builds updated to the latest Icy Veins guides** (changed November 16–22). If you follow one of these, Tactara asks before switching you to the new version:
   - **Fury Warrior** (leveling): Blood Craze, Gore Drinker and Deflection in place of Improved Rend, Improved Overpower and Deep Wounds.

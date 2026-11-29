@@ -8,6 +8,14 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.19.6", lines = {
+    "- **Druid talents after the November 25 hotfix.** The talent planner knows the new Balance tree: Improved Wrath is now **Starlight Wrath**, Improved Moonfire is **Moon and Stars**, Improved Starfire stops at 2 points, and Moonfury is gone (**Dreamstate** takes its place).",
+    "- **Balance Druid builds updated.** If you follow one, Tactara asks before switching you to the new version:",
+    "  - **Leveling:** the 5 Moonfury points go into Vengeance (from 48), so Moonkin Form still comes at 53. With only 2 points in Improved Starfire, the last points go into Improved Entangling Roots and Overgrowth.",
+    "  - **Level 60:** Dreamstate 5 where Moonfury was, Improved Starfire 2, and the 3 spare points in Reflection for mana.",
+    "  - Icy Veins hasn't updated its Balance builds for these changes yet. Tactara keeps the rest of their builds as they were and will follow them again once they do.",
+    "- **Restoration Druid builds:** same talents, now under the new name Starlight Wrath. If you follow one, you're asked once, but nothing changes in game.",
+  } },
   { version = "0.19.5", lines = {
     "- **Talent builds updated to the latest Icy Veins guides** (changed November 16–22). If you follow one of these, Tactara asks before switching you to the new version:",
     "  - **Fury Warrior** (leveling): Blood Craze, Gore Drinker and Deflection in place of Improved Rend, Improved Overpower and Deep Wounds.",
@@ -28,11 +36,5 @@ ns.WHATS_NEW = {
     "- **Reckless Swings (Warrior)** works the same way: when it's ready and ranks above the helper's suggestion, the game shows it over the big icon while you're above 60% health.",
     "- Because Tactara can't tell when these icons show, they get no glow on your action bars and no defensive sound.",
     "- New: `/tac probe health` checks that the game still allows this. It reports what the game offers and shows two red test squares for 30 seconds; the 0-1 one should show below 90% health and vanish above it.",
-  } },
-  { version = "0.19.3", lines = {
-    "- **Fixed:** a Lua error when you cast a debuff Tactara keeps a timer for (Serpent Sting, Hunter's Mark, Rend and others) while the game hides your target's ID from addons, which it does in some fights. The helper also missed its next step on that cast. Timers now fall back to \"your current target\", and a cast always moves the helper on. Thanks to the player who tracked down the cause.",
-    "- The same kind of hidden value is now handled everywhere Tactara reads one: your target's creature type, combo points, buff names, cooldowns and range. When the game hides one, Tactara treats it as \"can't tell\" instead of guessing or erroring.",
-    "- **Fixed:** the game sometimes gives an empty realm name, and Tactara then saved your settings under your name alone. In \"Copy settings from\", that made your own character show up as if it were another one. Tactara now remembers each character's full name and realm and keeps using it, and it removes the entry saved without the realm. `/tac probe` also shows your name, the realm the game reports, and the name your settings are saved under.",
-    "- `/tac probe` now lists every way the game offers to read your health, and what each one gives. WoW Forever hides your current health from addons even out of combat, so for now Tactara skips suggestions that depend on it (Reckless Swings, defensives at low health) rather than guess. This report shows whether another way works.",
   } },
 }
