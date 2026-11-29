@@ -89,8 +89,8 @@ local TREE_SIGNATURES = {
       "Ruin", "Emberstorm", "Devastation", "Bane", "Cataclysm", "Improved Shadow Bolt", "Aftermath", "Pyroclasm" },
   },
   DRUID = {
-    Balance = { "Moonkin Form", "Eclipse", "Insect Swarm", "Nature's Grace", "Moonfury", "Moonglow", "Vengeance",
-      "Genesis", "Nature's Majesty", "Nature's Splendor", "Overgrowth", "Improved Wrath", "Improved Moonfire",
+    Balance = { "Moonkin Form", "Eclipse", "Insect Swarm", "Nature's Grace", "Dreamstate", "Moonglow", "Vengeance",
+      "Genesis", "Nature's Majesty", "Nature's Splendor", "Overgrowth", "Starlight Wrath", "Moon and Stars",
       "Nature's Reach", "Improved Entangling Roots" },
     Feral = { "Berserk", "Primal Bite", "Shifting Power", "Leader of the Pack", "Heart of the Wild", "Feral Charge",
       "Feral Swiftness", "Savage Fury", "Shredding Attacks", "Natural Reaction", "Rend and Tear", "Blood Frenzy",

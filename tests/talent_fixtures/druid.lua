@@ -1,16 +1,16 @@
--- The real Druid talent tree from WoW Forever (game build 70888), as read by
+-- The real Druid talent tree from WoW Forever (game build 71139), as read by
 -- /tac probe talents on a level 1 Druid. Made by tests/make_talent_fixture.py.
 -- id, x, y, rank, max, name, spell id, arrows to.
 return {
   class = "DRUID",
-  { id = 104923, x = 1620, y = 2130, rank = 0, max = 5, name = "Improved Wrath", spell = 16814, to = {  } },
+  { id = 104923, x = 1620, y = 2130, rank = 0, max = 5, name = "Starlight Wrath", spell = 16814, to = {  } },
   { id = 104924, x = 2220, y = 2130, rank = 0, max = 5, name = "Genesis", spell = 1223081, to = {  } },
   { id = 104938, x = 5620, y = 2130, rank = 0, max = 5, name = "Ferocity", spell = 16934, to = {  } },
   { id = 104939, x = 6220, y = 2130, rank = 0, max = 5, name = "Furor", spell = 17056, to = {  } },
   { id = 104957, x = 9680, y = 2130, rank = 0, max = 5, name = "Nature's Focus", spell = 17063, to = {  } },
   { id = 104958, x = 10280, y = 2130, rank = 0, max = 5, name = "Heart of the Wild", spell = 17003, to = {  } },
   { id = 104925, x = 1020, y = 2730, rank = 0, max = 3, name = "Moonglow", spell = 16845, to = {  } },
-  { id = 104931, x = 1620, y = 2730, rank = 0, max = 2, name = "Improved Moonfire", spell = 16821, to = { 104932 } },
+  { id = 104931, x = 1620, y = 2730, rank = 0, max = 2, name = "Moon and Stars", spell = 16821, to = { 104932 } },
   { id = 104927, x = 2220, y = 2730, rank = 0, max = 2, name = "Nature's Majesty", spell = 1223082, to = { 104928 } },
   { id = 104929, x = 2820, y = 2730, rank = 0, max = 2, name = "Nature's Reach", spell = 16819, to = {  } },
   { id = 104943, x = 5020, y = 2730, rank = 0, max = 2, name = "Feral Swiftness", spell = 17002, to = {  } },
@@ -31,7 +31,7 @@ return {
   { id = 104918, x = 10880, y = 3330, rank = 0, max = 1, name = "Bloom", spell = 1328621, to = {  } },
   { id = 104930, x = 1020, y = 3930, rank = 0, max = 1, name = "Insect Swarm", spell = 5570, to = {  } },
   { id = 104932, x = 1620, y = 3930, rank = 0, max = 5, name = "Vengeance", spell = 16909, to = {  } },
-  { id = 104933, x = 2220, y = 3930, rank = 0, max = 5, name = "Improved Starfire", spell = 16850, to = {  } },
+  { id = 104933, x = 2220, y = 3930, rank = 0, max = 2, name = "Improved Starfire", spell = 16850, to = {  } },
   { id = 104952, x = 5020, y = 3930, rank = 0, max = 3, name = "Predatory Strikes", spell = 16972, to = { 104953 } },
   { id = 104949, x = 5620, y = 3930, rank = 0, max = 1, name = "Lacerate", spell = 1328617, to = {  } },
   { id = 104951, x = 6220, y = 3930, rank = 0, max = 1, name = "Predatory Discipline", spell = 1328613, to = { 113563 } },
@@ -47,7 +47,7 @@ return {
   { id = 104921, x = 9080, y = 4530, rank = 0, max = 1, name = "Nature's Swiftness", spell = 17116, to = {  } },
   { id = 104911, x = 9680, y = 4530, rank = 0, max = 3, name = "Living Spirit", spell = 1309631, to = { 104910 } },
   { id = 104909, x = 10880, y = 4530, rank = 0, max = 2, name = "Improved Tranquility", spell = 17123, to = {  } },
-  { id = 104936, x = 1620, y = 5130, rank = 0, max = 5, name = "Moonfury", spell = 16896, to = {  } },
+  { id = 104936, x = 1620, y = 5130, rank = 0, max = 5, name = "Dreamstate", spell = 408258, to = {  } },
   { id = 104953, x = 5020, y = 5130, rank = 0, max = 5, name = "Rend and Tear", spell = 1223246, to = {  } },
   { id = 104954, x = 6820, y = 5130, rank = 0, max = 5, name = "Natural Reaction", spell = 417051, to = {  } },
   { id = 104913, x = 10280, y = 5130, rank = 0, max = 5, name = "Improved Regrowth", spell = 17074, to = {  } },

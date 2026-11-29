@@ -4,7 +4,7 @@
 -- Tactara: recommended Druid talent builds for WoW Forever, level 10-60.
 --
 -- Point-by-point leveling orders from the Icy Veins leveling guides (November 2026),
--- checked against the talent trees in the game (game build 70888): every
+-- checked against the talent trees in the game (game build 71139): every
 -- row and arrow requirement is met at the level each point is taken.
 --
 -- Open /tac talents to see them on the trees, use one, or copy one and make
@@ -50,7 +50,7 @@ tree: Balance
 source: Icy Veins leveling build (38/0/13), November 2026
 notes: Insect Swarm at 33, Nature's Grace at 38 and Moonkin Form at 53, with Restoration for Nature's Focus and Naturalist.
 order:
-Improved Wrath 5
+Starlight Wrath 5
 Nature's Focus 5
 Reflection 3
 Nature's Reach 2
@@ -58,7 +58,7 @@ Nature's Majesty 2
 Moonglow
 Nature's Splendor
 Moonglow 2
-Improved Moonfire 2
+Moon and Stars 2
 Insect Swarm
 Genesis 4
 Nature's Grace
@@ -76,9 +76,9 @@ name: Druid - Restoration
 class: DRUID
 tree: Restoration
 source: Icy Veins leveling build (18/0/33), November 2026
-notes: Balance first for Improved Wrath, Restoration from 15: Swiftmend at 41, Nature's Swiftness at 46 and Wild Growth at 58.
+notes: Balance first for Starlight Wrath, Restoration from 15: Swiftmend at 41, Nature's Swiftness at 46 and Wild Growth at 58.
 order:
-Improved Wrath 5
+Starlight Wrath 5
 Nature's Focus 5
 Reflection 3
 Nature's Reach 2
@@ -172,10 +172,10 @@ level: 60
 source: Icy Veins level 60 build "Balance Default - Eclipse & DoTs" (41/0/10), November 2026
 notes: Moonkin Form at the bottom of Balance, plus Restoration for Nature's Focus and Naturalist.
 order:
-Improved Wrath 5
+Starlight Wrath 5
 Genesis 5
 Moonglow 3
-Improved Moonfire 2
+Moon and Stars 2
 Nature's Majesty 2
 Nature's Reach 2
 Nature's Splendor
@@ -196,7 +196,7 @@ class: DRUID
 tree: Restoration
 level: 60
 source: Icy Veins level 60 build "Restoration Default" (18/0/33), November 2026
-notes: Wild Growth at the bottom of Restoration, plus Balance for Improved Wrath and Genesis.
+notes: Wild Growth at the bottom of Restoration, plus Balance for Starlight Wrath and Genesis.
 order:
 Heart of the Wild 5
 Naturalist 5
@@ -209,7 +209,7 @@ Nature's Swiftness
 Living Spirit 3
 Improved Regrowth 5
 Wild Growth
-Improved Wrath 5
+Starlight Wrath 5
 Genesis 5
 Moonglow 2
 Nature's Majesty 2
