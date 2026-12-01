@@ -9,6 +9,8 @@ name: Release
 # tests, and if the version in Tactara.toc hasn't been released yet, publish
 # GitHub release vX.Y.Z, upload the same zip to CurseForge (when the
 # CF_API_KEY secret is set) and remove that version's test builds.
+# The release notes are the CHANGELOG sections of every version since the
+# last release, so a version that only ever had a test build isn't skipped.
 # The Windows updater installs the latest release.
 # Run it by hand to check the CurseForge token (nothing is uploaded) or to
 # send the current version to CurseForge again after a failed upload.
@@ -52,6 +54,7 @@ jobs:
 
       - name: Package
         env:
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           # the license and name/logo notice travel with every download
@@ -60,9 +63,19 @@ jobs:
           sed -i "s#__REPO__#${GITHUB_REPOSITORY}#" "updater/Update-Tactara.ps1"
           cp LICENSE updater/LICENSE.txt
           (cd updater && zip -r ../TactaraUpdater.zip "Update Tactara.bat" "Update Tactara (testing).bat" "Update-Tactara.ps1" LICENSE.txt)
-          # release notes = this version's section of CHANGELOG.md
-          awk -v v="$VERSION" '/^## /{p = ($2 == v)} p' CHANGELOG.md | tail -n +2 > notes.md
+          # release notes = this version's section of CHANGELOG.md, plus the
+          # sections of versions since the last release that only ever got a
+          # test build (each under its own heading), so nothing is left out
+          PREV=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease | not) | .tag_name' 2>/dev/null \
+            | sed 's/^v//' | grep -vxF "$VERSION" | head -n1 || true)
+          grep -qxF "## $PREV" CHANGELOG.md || PREV=""
+          awk -v v="$VERSION" -v prev="$PREV" '
+            /^## [0-9]/ { if ($2 == v) on = 1; else if (on && (prev == "" || $2 == prev)) exit }
+            on' CHANGELOG.md > all-notes.md
+          SECTIONS=$(grep -c '^## [0-9]' all-notes.md || true)
+          if [ "${SECTIONS:-0}" -gt 1 ]; then cp all-notes.md notes.md; else tail -n +2 all-notes.md > notes.md; fi
           [ -s notes.md ] || echo "Tactara $VERSION" > notes.md
+          echo "Release notes: $SECTIONS section(s), back to the last release (${PREV:-none})"
 
       - name: Test build (testing branch)
         if: github.ref_name == 'testing'
@@ -123,7 +136,7 @@ jobs:
             echo "::notice::No CF_API_KEY secret, so nothing was sent to CurseForge."
             exit 0
           fi
-          awk -v v="$VERSION" '/^## /{p = ($2 == v)} p' CHANGELOG.md | tail -n +2 > cf_notes.md
+          cp notes.md cf_notes.md
           if [ "$MODE" = check ]; then
             python3 .github/scripts/curseforge_upload.py --toc Tactara/Tactara.toc \
               --file "Tactara-$VERSION.zip" --version "$VERSION" --changelog cf_notes.md --dry-run
