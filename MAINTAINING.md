@@ -72,7 +72,7 @@ Blizzard's own code fails with "attempted to index a table that cannot be access
 
 - `python3 tests/taint_scan.py Tactara` lists every global Tactara writes, every write into a Blizzard table, and every Blizzard function it calls. With `--check` (run by CI) it fails on any leaked global: always declare names `local`.
 - Keep writes into Blizzard tables to the usual ones: its own `StaticPopupDialogs.TACTARA_*` entries, `UISpecialFrames`, the slash command and key binding labels.
-- In game, `/tac probe taint` walks the game's tables (all globals two levels deep, and the nameplate, CVar cache, Settings and tooltip tables in depth) and lists every tainted value with the addon the game blames. It has to run before a /reload, which clears taint; it saves its report in `TactaraDB.taintCheck`. WoW's own log adds where each value was tainted: `/console taintLog 2`, restart, reproduce, then `Logs/taint.log`.
+- In game, `/tac probe taint` walks the game's tables (all globals three levels deep, and the nameplate, CVar cache, Settings and tooltip tables in depth, first) and lists every value Tactara tainted; other addons are counted with a few examples each, so a big addon can't crowd Tactara's out. It also counts the keys the game won't let it check, by kind. It has to run before a /reload, which clears taint; it saves its report in `TactaraDB.taintCheck`. WoW's own log adds where each value was tainted: `/console taintLog 2`, restart, reproduce, then `Logs/taint.log`.
 - Blizzard's UI source for WoW Forever is the `forever` branch of github.com/Gethe/wow-ui-source; line numbers in an error's stack match it.
 
 ## CurseForge uploads

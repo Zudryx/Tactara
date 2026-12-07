@@ -3399,6 +3399,7 @@ do
     "probe taint without issecurevariable: says so: " .. tostring(e0))
   issecurevariable = function(t, k)
     if k == nil then t, k = _G, t end
+    if type(k) == "table" then error("bad argument") end
     local by = tainted[t] and tainted[t][k]
     if by then return false, by end
     return true
@@ -3418,9 +3419,14 @@ do
   taint(StaticPopupDialogs.TACTARA_IMPORT, "inner", "Tactara")
   OtherAddonList = { entry = true }
   taint(OtherAddonList, "entry", "SomeOtherAddon")
+  -- a big addon (Questie taints thousands of globals) must not crowd
+  -- Tactara's own out of the report
+  BusyAddonList = {}
+  for i = 1, 50 do BusyAddonList["k" .. i] = true; taint(BusyAddonList, "k" .. i, "BusyAddon") end
+  WeirdKeysList = { [{}] = true }
   taint(_G, "BINDING_NAME_CLICK TactaraMainButton:LeftButton", "Tactara")
   -- the scan itself, in slices
-  local job = ns.TaintScan()
+  local job = ns.TaintScan({ maxHits = 10 })
   job.Step(0.2)
   check(not job.done, "the scan works in slices, not all at once")
   local n = 1
@@ -3433,13 +3439,20 @@ do
   check(paths["UISpecialFrames[2]"] and paths["StaticPopupDialogs.TACTARA_IMPORT"], "finds Tactara's own entries in Blizzard lists")
   check(not paths["StaticPopupDialogs.TACTARA_IMPORT.inner"], "doesn't look inside a value an addon put there")
   check(paths["BINDING_NAME_CLICK TactaraMainButton:LeftButton"], "global names show as written")
-  check(paths["OtherAddonList.entry"] == "SomeOtherAddon", "says which addon tainted it")
+  local other, busy = job.others.SomeOtherAddon, job.others.BusyAddon
+  check(other and other.count == 1 and other.examples[1] == "OtherAddonList.entry", "says which addon tainted it")
+  check(busy and busy.count == 50 and #busy.examples == 8 and not paths["BusyAddonList.k1"] and #job.hits == 5,
+    "other addons are counted with a few examples; every Tactara one is kept")
+  check((job.uncheckedTypes.table or 0) >= 1 and job.uncheckedTypes.table == job.unchecked,
+    "counts the keys the game won't check, by kind")
   check(job.unreadable >= 1, "a table locked to addons is skipped, not an error")
   local text, count = ns.TaintReport(job, 2.5)
   check(count == 2 and text:find("not expected (2): look here first ==\nCVarCallbackRegistry.cvarValueCache.nameplateShowAll\nnameplate1.UnitFrame.AurasFrame[hidden]", 1, true),
     "report: the unexpected ones first: " .. text)
   check(text:find("expected (3)", 1, true) and text:find("UISpecialFrames[2]", 1, true), "report: the expected ones listed apart: " .. text)
   check(text:find("SomeOtherAddon: 1\n   OtherAddonList.entry", 1, true), "report: other addons grouped")
+  check(text:find("BusyAddon: 50\n", 1, true) and text:find("   ... and 42 more", 1, true), "report: a big addon is summed up")
+  check(text:find("couldn't be checked (" .. job.unchecked .. " table keys)", 1, true), "report: says which keys couldn't be checked")
   -- through the slash command
   shownText = nil
   chat = {}
@@ -3465,6 +3478,7 @@ do
   next, issecretvalue = realNext, realSecret
   CVarCallbackRegistry, NamePlateDriverFrame, C_NamePlate, UISpecialFrames, StaticPopupDialogs, OtherAddonList,
     issecurevariable, TactaraDB.taintCheck = saved[1], saved[2], saved[3], saved[4], saved[5], saved[6], saved[7], saved[8]
+  BusyAddonList, WeirdKeysList = nil, nil
 end
 
 print(fails == 0 and "\nHELPER TEST PASSED" or ("\n" .. fails .. " FAILURE(S)"))

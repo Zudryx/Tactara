@@ -936,8 +936,11 @@ local TAINT_ROOTS = {
   "CVarCallbackRegistry", "NamePlateDriverFrame", "NamePlateConstants", "AuraUtil", "TableUtil", "PixelUtil",
   "EventRegistry", "SettingsPanel", "Settings", "GameTooltip", "UIErrorsFrame", "AddonCompartmentFrame",
 }
-local TAINT_ROOT_DEPTH, TAINT_GLOBAL_DEPTH = 6, 2
-local TAINT_MAX_CHECKS, TAINT_MAX_HITS = 4000000, 3000
+local TAINT_ROOT_DEPTH, TAINT_GLOBAL_DEPTH = 6, 3
+-- Every value Tactara tainted is kept (up to TAINT_MAX_HITS); other addons
+-- are only counted, with a few examples each, so a big addon can't crowd
+-- Tactara's out of the report.
+local TAINT_MAX_CHECKS, TAINT_MAX_HITS, TAINT_EXAMPLES = 8000000, 5000, 8
 
 -- Tactara's own names, and the Blizzard lists every addon adds itself to
 -- (Escape-to-close windows, popups, slash commands, key binding labels).
@@ -966,10 +969,12 @@ local function TaintKey(k)
 end
 
 -- Returns a job; call job.Step(ms) until job.done. job.hits lists every
--- tainted value as { path = "A.b.c", by = "AddonName" }.
+-- value Tactara tainted as { path = "A.b.c", by = "Tactara" };
+-- job.others[addon] = { count = n, examples = { paths } } for other addons.
 function ns.TaintScan(opts)
   opts = opts or {}
-  local job = { done = false, checked = 0, tables = 0, unreadable = 0, unchecked = 0, hits = {} }
+  local job = { done = false, checked = 0, tables = 0, unreadable = 0, unchecked = 0, hits = {}, others = {},
+    uncheckedTypes = {} }
   local isv = issecurevariable
   if type(isv) ~= "function" then job.done, job.missing = true, true; return job end
   local now = debugprofilestop
@@ -1047,11 +1052,21 @@ function ns.TaintScan(opts)
         local okS, secure, by = pcall(isv, t, k)
         if not okS then
           job.unchecked = job.unchecked + 1
+          local kt = SecretKey(k) and "hidden" or type(k)
+          job.uncheckedTypes[kt] = (job.uncheckedTypes[kt] or 0) + 1
         elseif not secure then
-          if #job.hits < (opts.maxHits or TAINT_MAX_HITS) then
-            job.hits[#job.hits + 1] = { path = PathOf(cur, k), by = tostring(by or "?") }
+          by = tostring(by or "?")
+          if by == ADDON then
+            if #job.hits < (opts.maxHits or TAINT_MAX_HITS) then
+              job.hits[#job.hits + 1] = { path = PathOf(cur, k), by = by }
+            else
+              job.moreHits = (job.moreHits or 0) + 1
+            end
           else
-            job.moreHits = (job.moreHits or 0) + 1
+            local o = job.others[by]
+            if not o then o = { count = 0, examples = {} }; job.others[by] = o end
+            o.count = o.count + 1
+            if #o.examples < TAINT_EXAMPLES then o.examples[#o.examples + 1] = PathOf(cur, k) end
           end
         elseif type(v) == "table" and qDepth[cur] < qMax[cur] then
           -- a value an addon put there is that addon's own: only look inside
@@ -1082,21 +1097,20 @@ function ns.TaintReport(job, seconds)
     add("This game doesn't let addons check taint (issecurevariable is missing).")
     return table.concat(L, "\n")
   end
-  add(("looked at %d values in %d tables%s; %d locked to addons, %d values couldn't be checked%s")
+  local kinds = {}
+  for kt, n in pairs(job.uncheckedTypes or {}) do kinds[#kinds + 1] = ("%d %s keys"):format(n, kt) end
+  table.sort(kinds)
+  add(("looked at %d values in %d tables%s; %d locked to addons, %d values couldn't be checked%s%s")
     :format(job.checked, job.tables, seconds and (" in " .. ("%.1f"):format(seconds) .. "s") or "",
-      job.unreadable, job.unchecked, job.stoppedEarly and " (stopped early: too many to look at)" or ""))
-  local mine, expected, others, order = {}, {}, {}, {}
+      job.unreadable, job.unchecked, #kinds > 0 and (" (" .. table.concat(kinds, ", ") .. ")") or "",
+      job.stoppedEarly and " (stopped early: too many to look at)" or ""))
+  local mine, expected, order = {}, {}, {}
   for _, h in ipairs(job.hits) do
-    if h.by == ADDON then
-      local isExpected = false
-      for _, p in ipairs(TAINT_EXPECTED) do if h.path:find(p) then isExpected = true; break end end
-      if isExpected then expected[#expected + 1] = h.path else mine[#mine + 1] = h.path end
-    else
-      if not others[h.by] then others[h.by] = {}; order[#order + 1] = h.by end
-      local list = others[h.by]
-      list[#list + 1] = h.path
-    end
+    local isExpected = false
+    for _, p in ipairs(TAINT_EXPECTED) do if h.path:find(p) then isExpected = true; break end end
+    if isExpected then expected[#expected + 1] = h.path else mine[#mine + 1] = h.path end
   end
+  for by in pairs(job.others or {}) do order[#order + 1] = by end
   table.sort(mine); table.sort(expected); table.sort(order)
   add("")
   add(("== Tainted by Tactara, not expected (%d): look here first =="):format(#mine))
@@ -1111,15 +1125,13 @@ function ns.TaintReport(job, seconds)
   add("")
   add(("== Tainted by other addons or macros (%d) =="):format(#order))
   for _, by in ipairs(order) do
-    local list = others[by]
-    table.sort(list)
-    add(("%s: %d"):format(by, #list))
-    for i, p in ipairs(list) do
-      if i > 8 then add(("   ... and %d more"):format(#list - 8)); break end
-      add("   " .. p)
-    end
+    local o = job.others[by]
+    table.sort(o.examples)
+    add(("%s: %d"):format(by, o.count))
+    for _, p in ipairs(o.examples) do add("   " .. p) end
+    if o.count > #o.examples then add(("   ... and %d more"):format(o.count - #o.examples)) end
   end
-  if job.moreHits then add(("(%d more not listed)"):format(job.moreHits)) end
+  if job.moreHits then add(("(%d more tainted by Tactara not listed)"):format(job.moreHits)) end
   return table.concat(L, "\n"), #mine
 end
 
