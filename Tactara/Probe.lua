@@ -919,3 +919,243 @@ function ns.ProbeLocale()
   ns.Print("Language probe done. Copy the text in the window (Ctrl+C) and paste it to whoever asked for it. Nothing was changed.")
   return text
 end
+
+---------------------------------------------------------------------------
+-- /tac probe taint
+-- Read only: looks through the game's own tables for values that addon code
+-- has tainted and lists each one with the addon the game blames. A taint
+-- error inside Blizzard code (such as "execution tainted by 'Tactara'" on
+-- nameplates) means that code read one of these. A /reload clears taint, so
+-- run it when the error shows, before reloading. It works in small slices
+-- over a few seconds so the game doesn't stutter.
+---------------------------------------------------------------------------
+
+-- Looked through in depth first: what nameplate code reads, and the shared
+-- registries Blizzard code fills in when an addon calls it.
+local TAINT_ROOTS = {
+  "CVarCallbackRegistry", "NamePlateDriverFrame", "NamePlateConstants", "AuraUtil", "TableUtil", "PixelUtil",
+  "EventRegistry", "SettingsPanel", "Settings", "GameTooltip", "UIErrorsFrame", "AddonCompartmentFrame",
+}
+local TAINT_ROOT_DEPTH, TAINT_GLOBAL_DEPTH = 6, 2
+local TAINT_MAX_CHECKS, TAINT_MAX_HITS = 4000000, 3000
+
+-- Tactara's own names, and the Blizzard lists every addon adds itself to
+-- (Escape-to-close windows, popups, slash commands, key binding labels).
+local TAINT_EXPECTED = {
+  "^Tactara", "^TACTARA", "^SLASH_TACTARA", "^BINDING_HEADER_TACTARA", "^BINDING_NAME_CLICK Tactara",
+  "^UISpecialFrames%[", "^StaticPopupDialogs%.TACTARA_", "^SlashCmdList%.TACTARA", "^hash_SlashCmdList",
+  "^AddonCompartmentFrame",
+}
+
+-- Only the game's own check: this runs for every value looked at.
+local function SecretKey(k)
+  local f = issecretvalue
+  return f ~= nil and f(k) == true
+end
+
+local function TaintKey(k)
+  if SecretKey(k) then return "[hidden]" end
+  local t = type(k)
+  if t == "string" then
+    if k:match("^[%a_][%w_]*$") then return "." .. k end
+    return ('["%s"]'):format(k)
+  elseif t == "number" then
+    return "[" .. tostring(k) .. "]"
+  end
+  return "[" .. t .. "]"
+end
+
+-- Returns a job; call job.Step(ms) until job.done. job.hits lists every
+-- tainted value as { path = "A.b.c", by = "AddonName" }.
+function ns.TaintScan(opts)
+  opts = opts or {}
+  local job = { done = false, checked = 0, tables = 0, unreadable = 0, unchecked = 0, hits = {} }
+  local isv = issecurevariable
+  if type(isv) ~= "function" then job.done, job.missing = true, true; return job end
+  local now = debugprofilestop
+  local qT, qName, qParent, qDepth, qMax = {}, {}, {}, {}, {}
+  local seen, tail, head = {}, 0, 0
+  local cur, key
+
+  local function push(t, name, parent, depth, maxDepth)
+    if type(t) ~= "table" then return end
+    local ok, was = pcall(function() local w = seen[t]; seen[t] = true; return w end)
+    if not ok or was then return end
+    tail = tail + 1
+    qT[tail], qName[tail], qParent[tail], qDepth[tail], qMax[tail] = t, name, parent, depth, maxDepth
+  end
+
+  local function PathOf(i, k)
+    local first = TaintKey(k)
+    if qName[i] == "" and type(k) == "string" and not SecretKey(k) then first = k end
+    local parts = { first }
+    while i do
+      if qName[i] ~= "" then table.insert(parts, 1, qName[i]) end
+      i = qParent[i]
+    end
+    return (table.concat(parts):gsub("^%.", ""))
+  end
+
+  for _, name in ipairs(opts.roots or TAINT_ROOTS) do
+    local t = _G[name]
+    if type(t) == "table" then push(t, name, nil, 1, TAINT_ROOT_DEPTH) end
+  end
+  if C_NamePlate and C_NamePlate.GetNamePlates then
+    local ok, plates = pcall(C_NamePlate.GetNamePlates)
+    if ok and type(plates) == "table" then
+      for i, plate in ipairs(plates) do push(plate, "nameplate" .. i, nil, 1, TAINT_ROOT_DEPTH) end
+    end
+  end
+  push(_G, "", nil, 0, opts.globalDepth or TAINT_GLOBAL_DEPTH)
+
+  -- Look at up to `budget` milliseconds' worth (or `budget` thousand values
+  -- where the game has no millisecond clock) of values.
+  function job.Step(budget)
+    if job.done then return end
+    local start = now and now()
+    local steps, limit = 0, (budget or 8) * 1000
+    while true do
+      steps = steps + 1
+      if steps % 200 == 0 and ((start and now() - start >= (budget or 8)) or (not start and steps >= limit)) then
+        return
+      end
+      if job.checked >= (opts.maxChecks or TAINT_MAX_CHECKS) then
+        job.stoppedEarly, job.done = true, true
+        qT, seen = nil, nil
+        return
+      end
+      if not cur then
+        head = head + 1
+        if head > tail then
+          job.done = true
+          qT, seen = nil, nil
+          return
+        end
+        cur, key = head, nil
+        job.tables = job.tables + 1
+      end
+      local t = qT[cur]
+      local ok, k, v = pcall(next, t, key)
+      if not ok then
+        job.unreadable = job.unreadable + 1   -- locked by the game, or a hidden key
+        cur = nil
+      elseif not SecretKey(k) and k == nil then
+        cur = nil
+      else
+        key = k
+        job.checked = job.checked + 1
+        local okS, secure, by = pcall(isv, t, k)
+        if not okS then
+          job.unchecked = job.unchecked + 1
+        elseif not secure then
+          if #job.hits < (opts.maxHits or TAINT_MAX_HITS) then
+            job.hits[#job.hits + 1] = { path = PathOf(cur, k), by = tostring(by or "?") }
+          else
+            job.moreHits = (job.moreHits or 0) + 1
+          end
+        elseif type(v) == "table" and qDepth[cur] < qMax[cur] then
+          -- a value an addon put there is that addon's own: only look inside
+          -- what the game set
+          push(v, (qName[cur] == "" and type(k) == "string" and not SecretKey(k)) and k or TaintKey(k),
+            cur, qDepth[cur] + 1, qMax[cur])
+        end
+      end
+    end
+  end
+  return job
+end
+
+-- The report text for a finished scan.
+function ns.TaintReport(job, seconds)
+  local L = {}
+  local function add(s) L[#L + 1] = s end
+  local version, build = GetBuildInfo()
+  add(("Tactara %s taint check. Read only: nothing was changed."):format(ns.VERSION))
+  local where = "open world"
+  if GetInstanceInfo then
+    local ok, name, kind = pcall(GetInstanceInfo)
+    if ok and kind and kind ~= "none" then where = tostring(name) .. " (" .. tostring(kind) .. ")" end
+  end
+  add(("game %s (%s), %s, %s, in combat: %s"):format(tostring(version), tostring(build),
+    date and date("%Y-%m-%d %H:%M:%S") or "?", where, (InCombatLockdown and InCombatLockdown()) and "yes" or "no"))
+  if job.missing then
+    add("This game doesn't let addons check taint (issecurevariable is missing).")
+    return table.concat(L, "\n")
+  end
+  add(("looked at %d values in %d tables%s; %d locked to addons, %d values couldn't be checked%s")
+    :format(job.checked, job.tables, seconds and (" in " .. ("%.1f"):format(seconds) .. "s") or "",
+      job.unreadable, job.unchecked, job.stoppedEarly and " (stopped early: too many to look at)" or ""))
+  local mine, expected, others, order = {}, {}, {}, {}
+  for _, h in ipairs(job.hits) do
+    if h.by == ADDON then
+      local isExpected = false
+      for _, p in ipairs(TAINT_EXPECTED) do if h.path:find(p) then isExpected = true; break end end
+      if isExpected then expected[#expected + 1] = h.path else mine[#mine + 1] = h.path end
+    else
+      if not others[h.by] then others[h.by] = {}; order[#order + 1] = h.by end
+      local list = others[h.by]
+      list[#list + 1] = h.path
+    end
+  end
+  table.sort(mine); table.sort(expected); table.sort(order)
+  add("")
+  add(("== Tainted by Tactara, not expected (%d): look here first =="):format(#mine))
+  if #mine == 0 then add("none") end
+  for _, p in ipairs(mine) do add(p) end
+  add("")
+  add(("== Tainted by Tactara, expected (%d): its own names, popups, Escape-to-close windows, slash command =="):format(#expected))
+  for i, p in ipairs(expected) do
+    if i > 15 then add(("... and %d more"):format(#expected - 15)); break end
+    add(p)
+  end
+  add("")
+  add(("== Tainted by other addons or macros (%d) =="):format(#order))
+  for _, by in ipairs(order) do
+    local list = others[by]
+    table.sort(list)
+    add(("%s: %d"):format(by, #list))
+    for i, p in ipairs(list) do
+      if i > 8 then add(("   ... and %d more"):format(#list - 8)); break end
+      add("   " .. p)
+    end
+  end
+  if job.moreHits then add(("(%d more not listed)"):format(job.moreHits)) end
+  return table.concat(L, "\n"), #mine
+end
+
+local taintJob, taintFrame
+function ns.ProbeTaint()
+  if taintJob and not taintJob.done then
+    ns.Print("The taint check is still running.")
+    return
+  end
+  local job = ns.TaintScan()
+  taintJob = job
+  if job.done then
+    local text = ns.TaintReport(job)
+    ns.ShowCopyText("Tactara taint check", text)
+    ns.Print("This game doesn't let addons check taint, so there's nothing to report.")
+    return
+  end
+  ns.Print("Checking the game's tables for tainted values. This takes a few seconds; you can keep playing.")
+  local started = GetTime and GetTime() or 0
+  taintFrame = taintFrame or CreateFrame("Frame", "TactaraTaintCheck")
+  taintFrame:SetScript("OnUpdate", function(self)
+    local ok, err = pcall(job.Step, 8)
+    if not ok then job.done, job.failed = true, err end
+    if not job.done then return end
+    self:SetScript("OnUpdate", nil)
+    local okR, text, count = pcall(ns.TaintReport, job, (GetTime and GetTime() or 0) - started)
+    if not okR then text, count = "Taint check failed: " .. tostring(text), nil end
+    if job.failed then text = text .. "\nstopped by an error: " .. tostring(job.failed) end
+    TactaraDB.taintCheck = { at = date and date("%Y-%m-%d %H:%M:%S") or "?", text = text }
+    ns.ShowCopyText("Tactara taint check", text)
+    if count and count > 0 then
+      ns.Print(("Taint check done: |cffffd100%d value(s) in the game's tables tainted by Tactara, outside its own"
+        .. " names.|r Copy the window (Ctrl+C) and send it over. It's also saved, so it survives a /reload."):format(count))
+    else
+      ns.Print("Taint check done: nothing unexpected is tainted by Tactara right now. The window has the details"
+        .. " (Ctrl+C to copy); it's also saved, so it survives a /reload.")
+    end
+  end)
+end

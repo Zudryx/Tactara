@@ -41,6 +41,7 @@ jobs:
       - name: Tests
         run: |
           lua5.4 tests/syntax.lua Tactara
+          python3 tests/taint_scan.py Tactara --check
           lua5.4 tests/compile_test.lua Tactara
           lua5.4 tests/smoke_test.lua Tactara
           lua5.4 tests/helper_test.lua Tactara

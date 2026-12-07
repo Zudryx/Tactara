@@ -3378,5 +3378,94 @@ do
   C_Spell.GetSpellCooldown, C_Spell.IsSpellInRange, ns.auraLookupsWork = saved.GetSpellCooldown, saved.IsSpellInRange, saved.lookups
 end
 
+-- 18e) /tac probe taint: after "execution tainted by 'Tactara'" inside
+-- Blizzard code (reported on nameplates, 0.19.5), list every value in the
+-- game's own tables that addon code tainted, with the addon the game blames.
+do
+  local realSecret, realNext = issecretvalue, next
+  local saved = { CVarCallbackRegistry, NamePlateDriverFrame, C_NamePlate, UISpecialFrames, StaticPopupDialogs,
+    OtherAddonList, issecurevariable, TactaraDB.taintCheck }
+  issecretvalue = function(v) return v == "SECRET" end
+  local tainted = setmetatable({}, { __mode = "k" })
+  local function taint(t, k, by) tainted[t] = tainted[t] or {}; tainted[t][k] = by end
+  -- no issecurevariable: says so
+  issecurevariable = nil
+  local shownTitle, shownText
+  local realShow = ns.ShowCopyText
+  ns.ShowCopyText = function(title, text) shownTitle, shownText = title, text end
+  chat = {}
+  local ok0, e0 = pcall(SlashCmdList.TACTARA, "probe taint")
+  check(ok0 and shownText and shownText:find("doesn't let addons check taint", 1, true),
+    "probe taint without issecurevariable: says so: " .. tostring(e0))
+  issecurevariable = function(t, k)
+    if k == nil then t, k = _G, t end
+    local by = tainted[t] and tainted[t][k]
+    if by then return false, by end
+    return true
+  end
+  CVarCallbackRegistry = { cachable = { nameplateShowAll = true }, cvarValueCache = { nameplateShowAll = "1", nameplateMaxDistance = "40" } }
+  taint(CVarCallbackRegistry.cvarValueCache, "nameplateShowAll", "Tactara")
+  local locked = { a = 1 }
+  NamePlateDriverFrame = { pools = { locked = locked, open = { x = 1 } } }
+  next = function(t, k) if t == locked then error("attempted to index a table that cannot be accessed while tainted") end return realNext(t, k) end
+  local plate = { UnitFrame = { AurasFrame = { isActive = true, SECRET = true } } }
+  taint(plate.UnitFrame.AurasFrame, "SECRET", "Tactara")
+  C_NamePlate = { GetNamePlates = function() return { plate } end }
+  UISpecialFrames = { "PlayerFrame", "TactaraCopyFrame" }
+  taint(UISpecialFrames, 2, "Tactara")
+  StaticPopupDialogs = { TACTARA_IMPORT = { text = "x", inner = {} } }
+  taint(StaticPopupDialogs, "TACTARA_IMPORT", "Tactara")
+  taint(StaticPopupDialogs.TACTARA_IMPORT, "inner", "Tactara")
+  OtherAddonList = { entry = true }
+  taint(OtherAddonList, "entry", "SomeOtherAddon")
+  taint(_G, "BINDING_NAME_CLICK TactaraMainButton:LeftButton", "Tactara")
+  -- the scan itself, in slices
+  local job = ns.TaintScan()
+  job.Step(0.2)
+  check(not job.done, "the scan works in slices, not all at once")
+  local n = 1
+  while not job.done and n < 10000 do job.Step(8); n = n + 1 end
+  check(job.done, "the scan finishes")
+  local paths = {}
+  for _, h in ipairs(job.hits) do paths[h.path] = h.by end
+  check(paths["CVarCallbackRegistry.cvarValueCache.nameplateShowAll"] == "Tactara", "finds a tainted cached setting")
+  check(paths["nameplate1.UnitFrame.AurasFrame[hidden]"] == "Tactara", "looks inside nameplates; a hidden key shows as [hidden]")
+  check(paths["UISpecialFrames[2]"] and paths["StaticPopupDialogs.TACTARA_IMPORT"], "finds Tactara's own entries in Blizzard lists")
+  check(not paths["StaticPopupDialogs.TACTARA_IMPORT.inner"], "doesn't look inside a value an addon put there")
+  check(paths["BINDING_NAME_CLICK TactaraMainButton:LeftButton"], "global names show as written")
+  check(paths["OtherAddonList.entry"] == "SomeOtherAddon", "says which addon tainted it")
+  check(job.unreadable >= 1, "a table locked to addons is skipped, not an error")
+  local text, count = ns.TaintReport(job, 2.5)
+  check(count == 2 and text:find("not expected (2): look here first ==\nCVarCallbackRegistry.cvarValueCache.nameplateShowAll\nnameplate1.UnitFrame.AurasFrame[hidden]", 1, true),
+    "report: the unexpected ones first: " .. text)
+  check(text:find("expected (3)", 1, true) and text:find("UISpecialFrames[2]", 1, true), "report: the expected ones listed apart: " .. text)
+  check(text:find("SomeOtherAddon: 1\n   OtherAddonList.entry", 1, true), "report: other addons grouped")
+  -- through the slash command
+  shownText = nil
+  chat = {}
+  local ok1, e1 = pcall(SlashCmdList.TACTARA, "probe taint")
+  check(ok1, "/tac probe taint runs: " .. tostring(e1))
+  local tf = frames.TactaraTaintCheck
+  local m = 0
+  while tf and tf:GetScript("OnUpdate") and m < 10000 do tf:GetScript("OnUpdate")(tf, 0.01); m = m + 1 end
+  local out = table.concat(chat, "\n")
+  check(shownTitle == "Tactara taint check" and shownText and shownText:find("look here first", 1, true),
+    "shows the report in a window to copy")
+  check(out:find("2 value(s) in the game's tables tainted by Tactara", 1, true), "says how many in chat: " .. out)
+  check(TactaraDB.taintCheck and TactaraDB.taintCheck.text == shownText, "saves the report so it survives a /reload")
+  -- nothing unexpected
+  tainted[CVarCallbackRegistry.cvarValueCache] = nil
+  tainted[plate.UnitFrame.AurasFrame] = nil
+  chat = {}
+  pcall(SlashCmdList.TACTARA, "probe taint")
+  m = 0
+  while tf and tf:GetScript("OnUpdate") and m < 10000 do tf:GetScript("OnUpdate")(tf, 0.01); m = m + 1 end
+  check(table.concat(chat, "\n"):find("nothing unexpected is tainted by Tactara", 1, true), "says when nothing unexpected is tainted")
+  ns.ShowCopyText = realShow
+  next, issecretvalue = realNext, realSecret
+  CVarCallbackRegistry, NamePlateDriverFrame, C_NamePlate, UISpecialFrames, StaticPopupDialogs, OtherAddonList,
+    issecurevariable, TactaraDB.taintCheck = saved[1], saved[2], saved[3], saved[4], saved[5], saved[6], saved[7], saved[8]
+end
+
 print(fails == 0 and "\nHELPER TEST PASSED" or ("\n" .. fails .. " FAILURE(S)"))
 os.exit(fails == 0 and 0 or 1)

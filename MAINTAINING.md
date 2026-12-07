@@ -36,6 +36,7 @@ Write rotations in our own format and our own words. Never copy guide text into 
 
 ```
 python3 tests/runlua.py tests/syntax.lua Tactara
+python3 tests/taint_scan.py Tactara --check
 python3 tests/runlua.py tests/compile_test.lua Tactara
 python3 tests/runlua.py tests/smoke_test.lua Tactara
 python3 tests/runlua.py tests/helper_test.lua Tactara
@@ -64,6 +65,15 @@ If the game's interface version changes, update `## Interface:` in `Tactara/Tact
 In some fights (dungeons especially) WoW Forever hides values from addons: your target's name and ID, auras, cooldowns, range and more. A hidden value doesn't always cause an error when used: joining it into text just gives more hidden text. Using it as a table key, comparing it, or putting it into `table.concat` is a Lua error. So check with `ns.IsSecret(v)` (Core.lua) before using a game value as a key, in a comparison or in chat text, and treat a hidden value as "can't tell". Don't rely on an error to tell you it's hidden. `ns.Print` already shows hidden values as "(hidden)". Tests copy the game's rule with an `issecretvalue` stub and a timer table that refuses hidden keys (see `tests/helper_test.lua`).
 
 Your own current health is always hidden on Forever (0.19.3 probe: `UnitHealth`, `UnitHealthMissing`, `UnitHealthPercent` and the player frame's bar all hidden, only the max readable). The game can still show an icon by it: `ns.LiveGate` turns a hidden `@health` check into a gate, `ns.ApplyHealthGate` builds a step curve (`C_CurveUtil.CreateCurve`, health given as 0-1) and sets the icon's alpha to `UnitHealthPercent("player", true, curve)`, and the display stacks one icon per gated line (first on top). Tactara never reads the result, so gated icons get no bar glow and no sound. If a WoW Forever patch makes health readable again, `@health` works directly and the gates step aside. `/tac probe health` re-checks all of this in game (two test squares; the 0-1 one should vanish above 90%). Run it after each WoW Forever update.
+
+## Taint
+
+Blizzard's own code fails with "attempted to index a table that cannot be accessed while tainted (execution tainted by 'Tactara')" when it reads a value Tactara's code wrote, then reaches a table the game locks against addons (enemy aura lists on nameplates, for example). Every value Tactara writes into a global or a Blizzard table is tainted, and so is anything Blizzard code stores while Tactara's code is running it.
+
+- `python3 tests/taint_scan.py Tactara` lists every global Tactara writes, every write into a Blizzard table, and every Blizzard function it calls. With `--check` (run by CI) it fails on any leaked global: always declare names `local`.
+- Keep writes into Blizzard tables to the usual ones: its own `StaticPopupDialogs.TACTARA_*` entries, `UISpecialFrames`, the slash command and key binding labels.
+- In game, `/tac probe taint` walks the game's tables (all globals two levels deep, and the nameplate, CVar cache, Settings and tooltip tables in depth) and lists every tainted value with the addon the game blames. It has to run before a /reload, which clears taint; it saves its report in `TactaraDB.taintCheck`. WoW's own log adds where each value was tainted: `/console taintLog 2`, restart, reproduce, then `Logs/taint.log`.
+- Blizzard's UI source for WoW Forever is the `forever` branch of github.com/Gethe/wow-ui-source; line numbers in an error's stack match it.
 
 ## CurseForge uploads
 

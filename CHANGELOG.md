@@ -2,6 +2,10 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.19.7
+- New: `/tac probe taint`. If you see an error saying something was "tainted by 'Tactara'" (one player saw it on nameplates after changing "Stack Nameplates" in the options), run it before you /reload. It looks through the game's own tables for anything an addon has tainted and lists each one with the addon the game blames, in a window you can copy. It also saves the report, so it survives a /reload. Read only: it changes nothing.
+- Tactara's tests now check on every build that it never sets a global variable by mistake, a common way for addons to taint Blizzard code.
+
 ## 0.19.6
 - **Druid talents after the November 25 hotfix.** The talent planner knows the new Balance tree: Improved Wrath is now **Starlight Wrath**, Improved Moonfire is **Moon and Stars**, Improved Starfire stops at 2 points, and Moonfury is gone (**Dreamstate** takes its place).
 - **Balance Druid builds updated.** If you follow one, Tactara asks before switching you to the new version:
