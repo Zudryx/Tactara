@@ -139,6 +139,8 @@ local FINISHERS = {
 }
 local counted = 0
 
+-- Your combo points on your target, and true as a second value when that's
+-- Tactara's own count because the game hides the number.
 function ns.ComboPoints()
   local ok, n = pcall(function()
     local v
@@ -147,8 +149,26 @@ function ns.ComboPoints()
     if ns.IsSecret(v) or v == nil then return nil end   -- hidden: count from your casts
     return tonumber(v)
   end)
-  if ok and n then return n end
-  return counted
+  if ok and n then return n, false end
+  return counted, true
+end
+
+-- The most combo points you can have (5 unless the game says otherwise).
+function ns.ComboMax()
+  local ok, m = pcall(function()
+    local v = UnitPowerMax and UnitPowerMax("player", 4)
+    if ns.IsSecret(v) or type(v) ~= "number" or v <= 0 then return nil end
+    return v
+  end)
+  return (ok and m) or 5
+end
+
+-- Does this spell spend your combo points?
+function ns.IsFinisher(spellName)
+  if not spellName then return false end
+  if FINISHERS[spellName] then return true end
+  local english = ns.Locale and ns.Locale.English(spellName)
+  return english ~= nil and FINISHERS[english] == true
 end
 
 local function CountCombo(spellName)

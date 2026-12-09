@@ -52,7 +52,7 @@ Every class has a rotation for each spec, built from the WoW Forever guides:
 
 - **Healers** (Holy Paladin, Discipline and Holy Priest, Restoration Shaman and Druid): the key can't choose who to heal, so these rotations are the solo damage you level with. You heal your group with your own keys. Self-heals still show up as orange suggestions when you're hurt.
 - **Pets** (Hunter, Warlock): every press sends your pet in, and the helper reminds you when your pet is missing.
-- **Rogues and Cat Druids:** WoW doesn't tell addons your combo points, so the key mixes about four builders per finisher. The helper counts your builders to guess when to spend.
+- **Rogues and Cat Druids:** the key can't change during a fight, so it mixes about four builders per finisher. The helper reads your combo points: it shows them on its icon (4/5) and picks the finisher the guides call for, with a line underneath saying why ("Slice and Dice: it's down, 2 combo points"). If the game ever hides them, Tactara counts your builders instead and marks the number with ~.
 - **Forms and stances** (Warrior, Druid, Priest's Shadowform): the key moves you into the right one. Druids: after a heal in caster form, the next press shifts back.
 - **Channels** (Mind Flay, Drain Life, Arcane Missiles): pressing again during the channel cuts it short. Let it finish when you can.
 - **Ground spells** (Blizzard, Flamestrike, Rain of Fire, Volley, Hurricane) need you to aim, so they're only suggested by the helper for groups.
@@ -192,6 +192,7 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 | `/tac probe locale` | A read-only check of Tactara's spell IDs (used on games in other languages) against your game |
 | `/tac probe reminders` | A read-only report on what the trainer, buff (before and after a fight) and supply reminders can see, with each buff's time left. Changes nothing. |
 | `/tac probe health` | Tests whether the game can show an icon by your health without Tactara reading it (WoW Forever hides your health from addons). Shows two test squares for 30 seconds. Changes nothing. |
+| `/tac probe target` | The same test for your target's health: a square the game should show only while your target is below 50%. Shows for 90 seconds. Changes nothing. |
 | `/tac probe taint` | After an error saying something was "tainted by 'Tactara'", run this before you /reload: it lists what in the game's own tables an addon has tainted, and which addon, in a window you can copy. Also saved, so it survives a /reload. Changes nothing. |
 | `/tac debug` | Prints every press, every cast sent and every game error to chat |
 | `/tac keydown auto` / `off` | Troubleshooting only: cast on key down (default) or key up |
@@ -232,10 +233,11 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 - `@health 35`: only when your health is below 35%. `@health above 60`: only when it's 60% or more.
 - `@creature Undead, Demon`: only when the target is one of these (Exorcism, Holy Wrath).
 - `@nopet`: only when your pet is missing or dead (Call Pet, summons).
-- `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders).
+- `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders). When the helper picks a line with `@combo`, it says why under its icon.
 - `prefer: Talent, Talent`: when two rotations use the same talent tree (Druid Cat and Bear), auto-pick takes the one whose talents you have more of.
 - `tree: Arms` and `weapon: two-hand` / `dual` / `shield` tell auto-pick when to choose your rotation.
 - `@if Spell` / `@unless Spell`: only include the line if you do or don't know that spell, e.g. `@unless Whirlwind`.
+- `@level 60` / `@level below 60`: only include the line from that level, or before it.
 - Anything WoW macros accept also works here: `[conditions]`, `/startattack`, `/use`, and so on.
 - Lines starting with `#` are comments.
 

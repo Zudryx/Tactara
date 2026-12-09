@@ -133,7 +133,7 @@ function ns.Probe()
   Check("your power (rage, energy or mana)", function() return need(UnitPower, "UnitPower")("player") end)
   Check("combo points (game / Tactara count)", function()
     local game = GetComboPoints and GetComboPoints("player", "target")
-    return game, ns.ComboPoints()
+    return game, (ns.ComboPoints())
   end)
   Check("pet", function()
     if not UnitExists("pet") then return "none" end
@@ -364,6 +364,80 @@ function ns.ProbeHealth()
     ns.Print(("  Two red squares are on screen for %d seconds. Each should show while you're below 90%% health"
       .. " and disappear above it. Tell me which one (0-1 or 0-100) does that, if either."):format(HEALTH_TEST_SECONDS))
   end
+end
+
+---------------------------------------------------------------------------
+-- /tac probe target: can the game show an icon by your TARGET's health?
+-- Tactara can't read it (the game hides it), but it might let the game show
+-- or hide a square by it, as it does for your own health. If this works,
+-- the helper can tell a Rogue to use Eviscerate on a target that's nearly
+-- dead (Icy Veins) instead of Slice and Dice or Rupture.
+---------------------------------------------------------------------------
+
+local TARGET_TEST_SECONDS, TARGET_TEST_PCT = 90, 50
+local targetTest
+
+function ns.ProbeTargetHealth()
+  ns.Print("probe target - can the game show an icon by your target's health without Tactara reading it?"
+    .. " Please screenshot this and send it over.")
+  Check("you have a target", function()
+    return UnitExists("target") and (UnitCanAttack("player", "target") and "an enemy" or "not an enemy") or "none"
+  end)
+  Check("target health percent (plain)", function() return need(UnitHealthPercent, "UnitHealthPercent")("target") end)
+  if not (C_CurveUtil and C_CurveUtil.CreateCurve and UnitHealthPercent) then
+    ns.Print("  no curves here, so no test square.")
+    return
+  end
+  local ok, curve = pcall(StepCurve, TARGET_TEST_PCT / 100)
+  Check("target health through the curve", function()
+    if not ok then error(curve) end
+    return UnitHealthPercent("target", true, curve)
+  end)
+  if not ok then return end
+  if not targetTest then
+    local f = CreateFrame("Frame", "TactaraTargetHealthTest", UIParent)
+    f:SetSize(220, 80)
+    f:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
+    f:SetFrameStrata("DIALOG")
+    f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f.title:SetPoint("TOP", f, "TOP", 0, 0)
+    f.title:SetText("Tactara target health test")
+    f.square = f:CreateTexture(nil, "ARTWORK")
+    f.square:SetSize(40, 40)
+    f.square:SetPoint("TOP", f, "TOP", 0, -20)
+    f.square:SetColorTexture(1, 0.15, 0.15, 1)
+    f.label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    f.label:SetPoint("TOP", f.square, "BOTTOM", 0, -2)
+    f.label:SetText(("target below %d%%"):format(TARGET_TEST_PCT))
+    f:SetScript("OnUpdate", function(self, elapsed)
+      self.wait = (self.wait or 0) - (elapsed or 0)
+      if GetTime() >= (self.endsAt or 0) then
+        self:Hide()
+        ns.Print("target health test finished.")
+        return
+      end
+      if self.wait > 0 then return end
+      self.wait = 0.1
+      local okA, err = pcall(function()
+        if not UnitExists("target") then self.square:SetAlpha(0) return end
+        self.square:SetAlpha(UnitHealthPercent("target", true, self.curve))
+      end)
+      if not okA and not self.reported then
+        self.reported = true
+        self.square:SetAlpha(0)
+        ns.Print(("target health test: the game refused (%s)"):format(tostring(err):gsub("^.-:%d+: ", ""):sub(1, 80)))
+      end
+    end)
+    targetTest = f
+  end
+  targetTest.curve = curve
+  targetTest.reported = false
+  targetTest.wait = 0
+  targetTest.endsAt = GetTime() + TARGET_TEST_SECONDS
+  targetTest:Show()
+  ns.Print(("  A red square is on screen for %d seconds. Fight an enemy: the square should stay hidden while"
+    .. " your target is above %d%% health and show once it drops below. Try it once in the open world and once"
+    .. " in a dungeon."):format(TARGET_TEST_SECONDS, TARGET_TEST_PCT))
 end
 
 ---------------------------------------------------------------------------

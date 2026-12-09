@@ -27,6 +27,8 @@
 --   /cast Battle Shout @ifmissing Battle Shout
 --   /cast Rend @unless Berserker Stance
 --   /cast Hamstring @if Improved Hamstring
+--   /cast Eviscerate @combo 3 @level 60       only from level 60
+--   /cast Eviscerate @combo 5 @level below 60 only before level 60
 --
 -- Live checks (used by the helper's [priority] list; the key ignores them):
 --   @missing Battle Shout        only when that buff isn't on you
@@ -57,7 +59,7 @@ local SECTION_ALIASES = {
   ["defensive"] = "defensive", ["defensives"] = "defensive",
 }
 
-local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true,
+local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
   ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true }
 local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true,
@@ -91,7 +93,9 @@ local function ParseAnnotationTail(tail, warnings, lineNo)
     local word, arg = chunk:match("^(%a+)%s+(.-)%s*$")
     if not word then word, arg = chunk:match("^(%a+)%s*$"), "" end
     local kind = word and word:lower()
-    if kind and KNOWN_ANN[kind] and ((arg and arg ~= "") or NO_ARG_ANN[kind]) then
+    if kind == "level" and not (arg or ""):match("%d") then
+      warnings[#warnings + 1] = ("line %d: '@level' needs a level, like '@level 60' or '@level below 60'"):format(lineNo)
+    elseif kind and KNOWN_ANN[kind] and ((arg and arg ~= "") or NO_ARG_ANN[kind]) then
       conds[#conds + 1] = { kind = kind, arg = arg or "" }
     else
       warnings[#warnings + 1] = ("line %d: couldn't read '@%s'"):format(lineNo, trim(chunk))
@@ -230,7 +234,18 @@ function ns.Parse(text)
   return rot
 end
 
--- Is this line usable right now? (spell known, @if/@unless/@ifmissing)
+-- "@level 60": from level 60; "@level below 60": before level 60. Without a
+-- level to compare (tests, other tools), the line is kept.
+local function LevelOK(arg, level)
+  local n = tonumber(arg:match("%d+"))
+  if not (n and level) then return true end
+  local lower = arg:lower()
+  if lower:find("below", 1, true) or lower:find("<", 1, true) then return level < n end
+  return level >= n
+end
+ns.LevelOK = LevelOK
+
+-- Is this line usable right now? (spell known, @if/@unless/@ifmissing/@level)
 local function LineAllowed(line, env, ignoreBuffs)
   if line.spells and #line.spells > 0 then
     local any = false
@@ -242,6 +257,7 @@ local function LineAllowed(line, env, ignoreBuffs)
   for _, c in ipairs(line.conds) do
     if c.kind == "if" and not env.isKnown(c.arg) then return false end
     if c.kind == "unless" and env.isKnown(c.arg) then return false end
+    if c.kind == "level" and not LevelOK(c.arg, env.level) then return false end
     if c.kind == "ifmissing" and not ignoreBuffs and env.hasBuff then
       if env.hasBuff(c.arg) == true then return false end
     end
@@ -281,7 +297,8 @@ ns.WeightedOrder = WeightedOrder
 
 -- Compile a parsed rotation into the macro text for each button step.
 -- which: "main" or "aoe"
--- env: { isKnown = function(spellName) -> bool, hasBuff = function(buffName) -> true/false/nil }
+-- env: { isKnown = function(spellName) -> bool, hasBuff = function(buffName) -> true/false/nil,
+--        level = your level (for @level; nil keeps every @level line) }
 function ns.Compile(rot, which, env)
   local out = {
     steps = {}, loopStart = 1, openerCount = 0, loopCount = 0,

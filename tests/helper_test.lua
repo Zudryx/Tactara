@@ -1437,6 +1437,153 @@ do
   check(ns.activeName == realActive, "back to the test's own rotation")
 end
 
+-- Rogue combo points on the helper (December 2026): the finisher from the
+-- current Icy Veins rules, your combo points on the icon, and why it picked
+-- a finisher in the line under it. Plus @level (Assassination: Eviscerate at
+-- 5 while leveling, 3+ at 60).
+do
+  local realResolve, realEnv, realActive = ns.ResolveActive, ns.MakeEnv, ns.activeName
+  local saved = { combat = inCombat, target = hasTarget, gcp = GetComboPoints, mode = TactaraCharDB.helperMode }
+  local known = { ["Sinister Strike"] = true, Eviscerate = true, ["Slice and Dice"] = true, Shank = true,
+    ["Cold Blood"] = true, Mutilate = true, Rupture = true, Stealth = true, ["Cheap Shot"] = true, Kick = true,
+    Gouge = true, Evasion = true, Vanish = true }
+  local level = 60
+  ns.MakeEnv = function()
+    return { isKnown = function(sp) return known[sp] == true end, hasBuff = function() return false end, level = level }
+  end
+  local function use(name) ns.ResolveActive = function() return name, false end; ns.Rebuild("test") end
+  local function lines(spell)
+    local out = {}
+    for _, e in ipairs(ns.compiled.main.priority) do
+      if e.spell == spell then
+        local need
+        for _, c in ipairs(e.live) do if c.kind == "combo" then need = tonumber(c.arg) end end
+        out[#out + 1] = need or true
+      end
+    end
+    return out
+  end
+  local combo = 0
+  GetComboPoints = function() return combo end
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  -- @level
+  check(ns.LevelOK("60", 60) and not ns.LevelOK("60", 59) and ns.LevelOK("below 60", 59)
+    and not ns.LevelOK("below 60", 60) and ns.LevelOK("60", nil), "@level 60 / @level below 60")
+  local bad = ns.Parse("name: x\nclass: ROGUE\n[priority]\n/cast Eviscerate @level\n")
+  check(bad.warnings[1] and bad.warnings[1]:find("'@level' needs a level", 1, true), "@level without a level: a warning")
+  inCombat = false
+  use("Rogue - Assassination")
+  local e60 = lines("Eviscerate")
+  level = 59; use("Rogue - Assassination")
+  local e59 = lines("Eviscerate")
+  check(#e60 == 1 and e60[1] == 3 and #e59 == 1 and e59[1] == 5,
+    "Assassination: Eviscerate at 3+ at level 60, at 5 before (Icy Veins)")
+  level = 60
+  -- Combat, in a fight
+  use("Rogue - Combat")
+  inCombat, hasTarget = true, true
+  combo = 2; playerAuras["Slice and Dice"] = nil
+  local q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Slice and Dice" and ns.ComboReason(top) == "Slice and Dice: it's down, 2 combo points",
+    "Combat: Slice and Dice down, 2 points: Slice and Dice, and why: " .. tostring(q[1]) .. " / " .. tostring(ns.ComboReason(top)))
+  playerAuras["Slice and Dice"] = { expirationTime = now + 20, duration = 21 }
+  q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Shank" and ns.ComboReason(top) == nil, "Slice and Dice up: Shank on cooldown, no finisher line")
+  cooldowns["Shank"] = { isActive = true, isOnGCD = false }
+  combo = 4
+  q = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Sinister Strike", "Combat, 4 points: keep building (Eviscerate at 5 now, was 4): " .. tostring(q[1]))
+  combo = 5
+  q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Cold Blood" and ns.ComboReason(top) == "Cold Blood: 5 combo points, finisher next",
+    "5 points: Cold Blood first: " .. tostring(ns.ComboReason(top)))
+  cooldowns["Cold Blood"] = { isActive = true, isOnGCD = false }
+  q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Eviscerate" and ns.ComboReason(top) == "Eviscerate: 5 combo points", "then Eviscerate")
+  -- on the helper
+  ns.UpdateHelperPopup()
+  local pop = ns.helperPopup
+  check(pop.combo:IsShown() and pop.combo:GetText() == "5/5", "the count on the icon: " .. tostring(pop.combo:GetText()))
+  check(pop.label:GetText() == "Eviscerate: 5 combo points", "the reason under it: " .. tostring(pop.label:GetText()))
+  -- the game hides them: Tactara's own count, marked ~
+  GetComboPoints = function() return "SECRET" end
+  ns.TrackCast("Eviscerate"); ns.TrackCast("Sinister Strike"); ns.TrackCast("Sinister Strike")
+  ns.UpdateHelperPopup()
+  check(pop.combo:GetText() == "~2/5", "hidden: Tactara's count, marked ~: " .. tostring(pop.combo:GetText()))
+  GetComboPoints = function() return combo end
+  -- out of combat with none: no count
+  combo = 0; inCombat = false
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  ns.UpdateHelperPopup()
+  check(not pop.combo:IsShown(), "out of combat with no combo points: no count")
+  -- Subtlety: Slice and Dice until Hemorrhage, Rupture at 5 until Death Mark
+  level = 25; known.Hemorrhage = nil; known["Death Mark"] = nil
+  use("Rogue - Subtlety")
+  local snd25, rup25, dm25 = lines("Slice and Dice"), lines("Rupture"), lines("Death Mark")
+  level = 30; known.Hemorrhage = true
+  use("Rogue - Subtlety")
+  local snd30, rup30 = lines("Slice and Dice"), lines("Rupture")
+  level = 40; known["Death Mark"] = true
+  use("Rogue - Subtlety")
+  local snd40, rup40, dm40 = lines("Slice and Dice"), lines("Rupture"), lines("Death Mark")
+  check(#snd25 == 1 and #rup25 == 1 and rup25[1] == 5 and #dm25 == 0, "Subtlety before Hemorrhage: Slice and Dice, Rupture at 5")
+  check(#snd30 == 0 and #rup30 == 1, "Subtlety with Hemorrhage: Rupture instead of Slice and Dice")
+  check(#snd40 == 0 and #rup40 == 0 and #dm40 == 1 and dm40[1] == 5, "Subtlety with Death Mark: Death Mark at 5")
+  level = 30; known["Death Mark"] = nil; use("Rogue - Subtlety")   -- rotations rebuild out of combat only
+  inCombat = true; combo = 5; targetAuras["Rupture"] = nil
+  cooldowns["Shank"] = { isActive = true, isOnGCD = false }
+  local _, _, _, topR = ns.HelperQueue(3, true, "priority")
+  check(ns.ComboReason(topR) == "Rupture: not on the target, 5 combo points", "Rupture, and why: " .. tostring(ns.ComboReason(topR)))
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  -- back
+  ns.ResolveActive, ns.MakeEnv = realResolve, realEnv
+  inCombat, hasTarget, GetComboPoints, TactaraCharDB.helperMode = saved.combat, saved.target, saved.gcp, saved.mode
+  playerAuras["Slice and Dice"], targetAuras["Rupture"] = nil, nil
+  ns.Rebuild("test")
+  ns.UpdateHelperPopup()
+  check(ns.activeName == realActive and not pop.combo:IsShown(), "a Warrior rotation: no combo count")
+end
+
+-- /tac probe target: can the game show an icon by the target's health?
+do
+  local saved = { C_CurveUtil, CurveConstants, UnitHealthPercent, Enum and Enum.LuaCurveType, hasTarget }
+  local function NewCurve()
+    local c = { points = {} }
+    function c:SetType() end
+    function c:AddPoint(x, y) self.points[#self.points + 1] = { x, y } end
+    function c:Evaluate(x)
+      local v = self.points[1] and self.points[1][2]
+      for _, p in ipairs(self.points) do if x >= p[1] then v = p[2] end end
+      return v
+    end
+    return c
+  end
+  local targetHP = 80
+  C_CurveUtil = { CreateCurve = NewCurve }
+  Enum = Enum or {}
+  Enum.LuaCurveType = { Linear = 0, Step = 1 }
+  UnitHealthPercent = function(unit, _, curve)
+    if unit ~= "target" then return "SECRET" end
+    if curve then return curve:Evaluate(targetHP / 100) end
+    return "SECRET"
+  end
+  hasTarget = true
+  chat = {}
+  local ok, err = pcall(SlashCmdList.TACTARA, "probe target")
+  local out = table.concat(chat, "\n")
+  local f = frames.TactaraTargetHealthTest
+  check(ok and f and f:IsShown() and out:find("probe target", 1, true), "/tac probe target runs: " .. tostring(err))
+  f:GetScript("OnUpdate")(f, 1)
+  check(AlphaOf(f.square) == 0, "target at 80%: the square is hidden")
+  targetHP = 30
+  f:GetScript("OnUpdate")(f, 1)
+  check(AlphaOf(f.square) == 1, "target at 30%: the game shows it")
+  now = now + 100
+  f:GetScript("OnUpdate")(f, 1)
+  check(not f:IsShown(), "it ends by itself")
+  C_CurveUtil, CurveConstants, UnitHealthPercent, Enum.LuaCurveType, hasTarget = saved[1], saved[2], saved[3], saved[4], saved[5]
+end
+
 -- Icy Veins updates of November 2026 (0.19.5)
 do
   local function Comp(name, knownSet)

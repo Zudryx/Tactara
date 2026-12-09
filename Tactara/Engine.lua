@@ -228,8 +228,17 @@ function ns.ResolveActive()
   return nil, true, nil
 end
 
+-- Your level. Right after a level-up the game can still report the old one,
+-- so the level from PLAYER_LEVEL_UP counts too.
+function ns.PlayerLevel()
+  local ok, lv = pcall(UnitLevel, "player")
+  lv = (ok and type(lv) == "number") and lv or nil
+  if ns.levelUpTo and (not lv or ns.levelUpTo > lv) then lv = ns.levelUpTo end
+  return lv
+end
+
 function ns.MakeEnv()
-  return { isKnown = ns.IsKnown, hasBuff = ns.HasBuff }
+  return { isKnown = ns.IsKnown, hasBuff = ns.HasBuff, level = ns.PlayerLevel() }
 end
 
 function ns.Rebuild(reason)

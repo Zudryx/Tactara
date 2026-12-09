@@ -57,7 +57,8 @@ for _, text in ipairs(ns.builtins) do
       for _, e in ipairs(D.BY_LEVEL[class] or {}) do if e[1] <= level then known[e[2]] = true end end
       for _, e in ipairs(D.TALENTS[spec] or {}) do if e[1] <= level then known[e[2]] = true end end
       for s in pairs(D.ANY_CLASS) do known[s] = true end
-      local env = { isKnown = function(s) return known[s] == true end, hasBuff = function() return false end }
+      local env = { isKnown = function(s) return known[s] == true end, hasBuff = function() return false end,
+        level = level }
       local main, aoe = ns.Compile(rot, "main", env), ns.Compile(rot, "aoe", env)
       local m, a = KeyStatus(main, cond), KeyStatus(aoe, cond)
       local prio = 0

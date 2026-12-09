@@ -8,6 +8,15 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.19.8", lines = {
+    "- **Rogues: the helper now shows your combo points and when to spend them.** Your combo points are on the helper's icon (4/5, gold when full), and when it suggests a finisher, a line underneath says why, like \"Slice and Dice: it's down, 2 combo points\" or \"Eviscerate: 5 combo points\". Cat Druids get it too.",
+    "- **Rogue finishers follow the current Icy Veins guides** (Combat and Assassination updated December 8-9):",
+    "  - Combat: Eviscerate at 5 combo points (was 4), with Cold Blood first if you have it.",
+    "  - Assassination: Eviscerate at 5 while leveling and at 3 or more at level 60; Cold Blood with a 5-point Eviscerate.",
+    "  - Subtlety: Slice and Dice until you learn Hemorrhage, then Rupture at 5 (was 4); from Death Mark (40), Death Mark at 5 and Eviscerate while it's on cooldown.",
+    "- New: `/tac probe target` tests whether the game can show an icon by your target's health. If it can, a next update can tell you to use Eviscerate on an enemy that's nearly dead, as the guides say.",
+    "- Rotations: new `@level 60` and `@level below 60` checks, to use a line only from a level or before it.",
+  } },
   { version = "0.19.7", lines = {
     "- **Enhancement Shaman now pulls with Lightning Bolt**, Icy Veins' first step at every level, and then starts auto-attack. Before Earth Shock at level 4, Lightning Bolt was your only damage spell and the rotation didn't use it, so the key and the helper showed nothing. Now the helper shows Lightning Bolt out of combat, and the key pulls with it and starts auto-attack. Every other rotation was checked at every level from 1 to 60 and none had the same gap; Tactara's tests now check this on every build.",
     "- New: `/tac probe taint`. If you see an error saying something was \"tainted by 'Tactara'\" (one player saw it on nameplates after changing \"Stack Nameplates\" in the options), run it before you /reload. It looks through the game's own tables for anything an addon has tainted and lists each one with the addon the game blames, in a window you can copy. It also saves the report, so it survives a /reload. Read only: it changes nothing.",
@@ -20,20 +29,5 @@ ns.WHATS_NEW = {
     "  - **Level 60:** Dreamstate 5 where Moonfury was, Improved Starfire 2, and the 3 spare points in Reflection for mana.",
     "  - Icy Veins hasn't updated its Balance builds for these changes yet. Tactara keeps the rest of their builds as they were and will follow them again once they do.",
     "- **Restoration Druid builds:** same talents, now under the new name Starlight Wrath. If you follow one, you're asked once, but nothing changes in game.",
-  } },
-  { version = "0.19.5", lines = {
-    "- **Talent builds updated to the latest Icy Veins guides** (changed November 16–22). If you follow one of these, Tactara asks before switching you to the new version:",
-    "  - **Fury Warrior** (leveling): Blood Craze, Gore Drinker and Deflection in place of Improved Rend, Improved Overpower and Deep Wounds.",
-    "  - **Shadow Priest** (leveling): Shadow Focus and Twin Disciplines in place of Shadow Reach and Mental Strength. This is Icy Veins' no-respec path; they also suggest a Meditation build to 40 and a respec into Shadow there.",
-    "  - **Subtlety Rogue** (leveling): Dirty Deeds, Master of Deception, Improved Slice and Dice and Precision in place of Improved Ambush, Remorseless Attacks and Lethality.",
-    "  - **Survival Hunter** (leveling): no more Lone Wolf, so you keep your pet. Deadly Aspects, Focused Fire and Resourcefulness come in; Improved Stings, Efficiency and Mortal Shots go.",
-    "  - **Affliction Warlock** (level 60): Demonology for Demonic Sacrifice in place of Destruction's Bane and Ruin.",
-    "  - **Holy Paladin** (level 60): Divine Precision in place of Holy Conduit.",
-    "- **Fury Warrior rotation** follows Icy Veins' rewritten guide: Rend, Overpower and Thunder Clap stop once you learn Whirlwind (36), Victory Rush comes first when it's up, and Death Wish and Berserker Rage join the helper's suggestions.",
-    "- **Priests: no more Shadow Word: Death.** It hits you for 30% of your health when it doesn't kill the target, and the game hides your target's health, so neither the key nor the helper can tell when it's safe. Remove the # in front of it in your rotation if you want the helper to show it anyway.",
-    "- **Shadow Priest** pulls with Mind Blast, as Icy Veins suggests.",
-    "- **Subtlety Rogue** opens from Stealth with Garrote (from 14) instead of Cheap Shot.",
-    "- **Affliction and Destruction Warlocks:** once you know Demonic Sacrifice, Tactara stops suggesting a demon, because summoning one removes the sacrifice buff. Affliction's key uses Wrack as its filler once you have it.",
-    "- `/tac test` rounds buff timers to whole seconds.",
   } },
 }

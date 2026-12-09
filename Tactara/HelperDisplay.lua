@@ -259,6 +259,10 @@ function ns.CreateHelperPopup()
   f.pullTag:SetText("PULL")
   ns.Style.Caption(f.pullTag, ns.Style.BRAND)
   f.pullTag:Hide()
+  -- your combo points, for rotations that spend them
+  f.combo = f.icons[1].over:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+  f.combo:SetPoint("TOPLEFT", 2, -2)
+  f.combo:Hide()
 
   f.interrupt = MakeIcon(f, UTIL, "interrupt")
   f.defensive = MakeIcon(f, UTIL, "defensive")
@@ -293,11 +297,27 @@ function ns.UpdateHelperPopup()
   if f.interrupt.look ~= look then StyleIcon(f.interrupt); StyleIcon(f.defensive) end
 
   local n, all = ns.IconCount("helperIcons")
-  local shown, pull, gatedNow = ns.HelperQueue(n, true, "priority", all)
+  local shown, pull, gatedNow, topEntry = ns.HelperQueue(n, true, "priority", all)
   local util = ns.lastUtility or {}
   local slots = all and math.max(#shown, 1) or n
   LayoutPopup(f, slots)
   for i = slots + 1, #f.icons do SetIcon(f.icons[i], nil) end
+
+  -- combo points: the count on the first icon, in a fight or once you have some
+  local comboText, comboFull = nil, false
+  local fighting = InCombatLockdown() or (UnitAffectingCombat and UnitAffectingCombat("player"))
+  if ns.UsesCombo(ns.HelperComp()) and not pull then
+    local text, full = ns.ComboText()
+    local count = ns.ComboPoints()
+    if text and (fighting or (type(count) == "number" and count > 0)) then comboText, comboFull = text, full end
+  end
+  if comboText then
+    f.combo:SetText(comboText)
+    if comboFull then f.combo:SetTextColor(1, 0.82, 0) else f.combo:SetTextColor(1, 1, 1) end
+    f.combo:Show()
+  else
+    f.combo:Hide()
+  end
 
   if #shown == 0 then
     if locked then f:Hide() return end
@@ -323,8 +343,11 @@ function ns.UpdateHelperPopup()
 
   -- enemy picked, not fighting yet: anything your rotation wants up first
   local prep = ns.Reminders and ns.Reminders.PrePullText()
+  local why = not pull and ns.ComboReason(topEntry)
   if prep then
     f.label:SetText(prep)
+  elseif why then
+    f.label:SetText(why)
   elseif locked then
     f.label:SetText("")
   else

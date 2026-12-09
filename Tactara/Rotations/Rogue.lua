@@ -17,9 +17,20 @@
 --     and Garrote from Stealth (Icy Veins: always open with Garrote once
 --     learned; Dirty Deeds makes it cheaper).
 --
--- WoW doesn't tell addons your Energy or combo points, so the key plays a
--- fixed mix: about four builders for each finisher. A finisher with no
--- combo points can't be used, so that press falls through to a builder.
+-- The game shows addons your combo points but not your Energy. The key
+-- can't change its macros during a fight, so it plays a fixed mix: about
+-- four builders for each finisher. A finisher with no combo points can't be
+-- used, so that press falls through to a builder. The helper's [priority]
+-- list reads your combo points (it counts your builders if the game ever
+-- hides them) and picks the finisher. Finisher rules from Icy Veins'
+-- Forever guides (Combat and Assassination level 60, December 8-9 2026;
+-- leveling guides for all three):
+--   * Combat: Slice and Dice up at all times; Eviscerate at 5 once Slice and
+--     Dice is up and Shank is on cooldown; Cold Blood on a 5-point Eviscerate.
+--   * Assassination: Slice and Dice whenever it drops, at any combo points;
+--     Eviscerate at 5 while leveling, at 3 or more at level 60.
+--   * Subtlety: Slice and Dice until Hemorrhage (30), then Rupture at 5;
+--     from Death Mark (40, 10 s cooldown) Death Mark at 5, Eviscerate between.
 -- Out of combat with an enemy targeted, the key puts you in Stealth and
 -- opens with Cheap Shot (from 26). Poisons are up to you.
 
@@ -32,7 +43,7 @@ detect: Blade Flurry
 tree: Combat
 weapon: dual
 default: yes
-notes: Sinister Strike to build, Slice and Dice and Eviscerate to spend, Shank (24) on cooldown, Riposte after a parry, Blade Flurry and Adrenaline Rush as they come up.
+notes: Sinister Strike to build, Slice and Dice up, Eviscerate at 5 combo points (Cold Blood with it if you take it), Shank (24) on cooldown, Riposte after a parry, Blade Flurry and Adrenaline Rush as they come up.
 
 [keypress]
 /cast [nocombat,harm,nodead,stealth] Cheap Shot
@@ -78,7 +89,8 @@ notes: Sinister Strike to build, Slice and Dice and Eviscerate to spend, Shank (
 /cast Adrenaline Rush
 /cast Slice and Dice @missing Slice and Dice @combo 1
 /cast Shank
-/cast Eviscerate @combo 4
+/cast Cold Blood @combo 5
+/cast Eviscerate @combo 5
 /cast Sinister Strike
 
 [interrupt]
@@ -99,7 +111,7 @@ class: ROGUE
 detect: Mutilate
 tree: Assassination
 weapon: dual
-notes: Poisons. Builds with Mutilate (daggers, 40) or Sinister Strike, keeps Slice and Dice up, Eviscerate with what's left. Shank and Cold Blood on cooldown: from 30, Shank also sets off Venom for stronger poisons.
+notes: Poisons. Builds with Mutilate (daggers, 40) or Sinister Strike, keeps Slice and Dice up, Eviscerate at 5 combo points while leveling and at 3 or more at 60. Shank on cooldown (from 30 it also sets off Venom for stronger poisons), Cold Blood with a 5-point Eviscerate.
 
 [keypress]
 /cast [nocombat,harm,nodead,stealth] Cheap Shot
@@ -134,8 +146,9 @@ notes: Poisons. Builds with Mutilate (daggers, 40) or Sinister Strike, keeps Sli
 [priority]
 /cast Slice and Dice @missing Slice and Dice @combo 1
 /cast Shank
-/cast Cold Blood
-/cast Eviscerate @combo 5
+/cast Cold Blood @combo 5
+/cast Eviscerate @combo 3 @level 60
+/cast Eviscerate @combo 5 @level below 60
 /cast Mutilate
 /cast Sinister Strike
 
@@ -157,7 +170,7 @@ class: ROGUE
 detect: Hemorrhage
 tree: Subtlety
 weapon: dual
-notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), keeps Rupture and Slice and Dice up, Ghostly Strike on cooldown, Death Mark (40) at 5 combo points.
+notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), Ghostly Strike and Shank on cooldown. Spends on Slice and Dice until Hemorrhage, then Rupture at 5 combo points; from 40 Death Mark at 5, Eviscerate while it's on cooldown.
 
 [keypress]
 /cast [harm,nodead,stealth] Premeditation
@@ -196,9 +209,9 @@ notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemor
     /cast Sinister Strike
 
 [priority]
-/cast Slice and Dice @missing Slice and Dice @combo 1
-/cast Rupture @nodebuff Rupture @combo 4
+/cast Slice and Dice @missing Slice and Dice @combo 1 @unless Hemorrhage
 /cast Death Mark @combo 5
+/cast Rupture @nodebuff Rupture @combo 5 @unless Death Mark
 /cast Ghostly Strike
 /cast Shank
 /cast Eviscerate @combo 5

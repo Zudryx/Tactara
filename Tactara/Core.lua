@@ -5,7 +5,7 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.19.7"
+ns.VERSION = "0.19.8"
 ns.builtin = {}        -- [name] = rotation text shipped with the addon
 ns.builtinOrder = {}   -- names in load order
 ns.compiled = {}       -- .main / .aoe compiled sequences
@@ -481,6 +481,8 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
   elseif event == "UNIT_AURA" then
     if ns.usesBuffChecks and not InCombatLockdown() then ns.RequestRebuild("aura", 0.5) end
     return
+  elseif event == "PLAYER_LEVEL_UP" then
+    ns.levelUpTo = tonumber(arg1)   -- @level lines: UnitLevel can lag behind
   end
   ns.RequestRebuild(event)
 end)
@@ -528,6 +530,7 @@ local HELP = {
   "|cffffd100/tac probe locale|r  check Tactara's spell IDs (for games in other languages) against the game (changes nothing)",
   "|cffffd100/tac probe reminders|r  report what Tactara sees for the trainer, before-the-pull and supply reminders (changes nothing)",
   "|cffffd100/tac probe health|r  test whether the game can show an icon by your health (two test squares for 30 seconds)",
+  "|cffffd100/tac probe target|r  test whether the game can show an icon by your target's health (a test square for 90 seconds)",
   "|cffffd100/tac probe taint|r  after a \"tainted by Tactara\" error, list what in the game's own tables is tainted (before a /reload)",
   "|cffffd100/tac debug|r  print every press, cast and game error to chat",
   "|cffffd100/tac keydown auto / off|r  troubleshooting: fire on key down (default) or key up",
@@ -812,6 +815,7 @@ local function HandleSlash(msg)
       or what:match("^ammo") then ns.ProbeReminders()
     elseif what:match("^locale") or what:match("^lang") then ns.ProbeLocale()
     elseif what:match("^health") then ns.ProbeHealth()
+    elseif what:match("^target") then ns.ProbeTargetHealth()
     elseif what:match("^taint") then ns.ProbeTaint()
     else ns.Probe() end
   elseif cmd == "spells" then

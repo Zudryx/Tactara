@@ -347,7 +347,7 @@ ns.LiveOK = LiveOK
 -- whose health check only the game can make (Reckless Swings above 60%),
 -- for the game to show over it.
 function ns.PriorityCandidates(comp, n)
-  local ready, waiting, seen, gated = {}, {}, {}, {}
+  local ready, waiting, seen, gated, readyE, waitingE = {}, {}, {}, {}, {}, {}
   for _, e in ipairs(comp.priority or {}) do
     local ok, gate = false, nil
     if not seen[e.spell] then ok, gate = ns.LiveGate(e) end
@@ -360,18 +360,21 @@ function ns.PriorityCandidates(comp, n)
       local u = UsableState(e.spell)
       if u == "yes" or u == "unknown" then
         ready[#ready + 1] = e.spell
+        readyE[#ready] = e
         seen[e.spell] = true
       elseif u == "power" then
         waiting[#waiting + 1] = e.spell
+        waitingE[#waiting] = e
         seen[e.spell] = true
       end
     end
     if #ready >= n then break end
   end
-  local out = {}
-  for _, s in ipairs(ready) do if #out < n then out[#out + 1] = s end end
-  for _, s in ipairs(waiting) do if #out < n then out[#out + 1] = s end end
-  return out, gated
+  -- third result: the [priority] line behind each pick (for the reason line)
+  local out, outE = {}, {}
+  for i, s in ipairs(ready) do if #out < n then out[#out + 1] = s; outE[#out] = readyE[i] end end
+  for i, s in ipairs(waiting) do if #out < n then out[#out + 1] = s; outE[#out] = waitingE[i] end end
+  return out, gated, outE
 end
 
 function ns.HelperUsesPriority(comp)
@@ -394,8 +397,9 @@ local function InCombat()
 end
 
 -- What the helper suggests next: a list of up to n spells, whether the first
--- one is the out-of-combat pull (Charge), and lines for the game to show over
--- the first one by your health (see ns.PriorityCandidates).
+-- one is the out-of-combat pull (Charge), lines for the game to show over
+-- the first one by your health (see ns.PriorityCandidates), and the
+-- [priority] line behind the first one, if it came from that list.
 function ns.HelperQueue(n, forDisplay, forceMode, all)
   local comp = ns.HelperComp()
   local q, pull, gated = {}, false, nil
@@ -417,12 +421,16 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
   else
     usePriority = ns.HelperUsesPriority(comp)
   end
+  local topEntry
   if usePriority then
-    local cands
-    cands, gated = ns.PriorityCandidates(comp, n)
+    local cands, candE
+    cands, gated, candE = ns.PriorityCandidates(comp, n)
     if pull then gated = nil end
-    for _, s in ipairs(cands) do
-      if #q < n and s ~= q[1] then q[#q + 1] = s end
+    for i, s in ipairs(cands) do
+      if #q < n and s ~= q[1] then
+        q[#q + 1] = s
+        if #q == 1 then topEntry = candE and candE[i] end
+      end
     end
     if #q == 0 then
       -- nothing ready: show the first line that applies right now (the next
@@ -445,7 +453,57 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
       q[#q + 1] = step.icon or (step.spells and step.spells[1])
     end
   end
-  return q, pull, gated
+  return q, pull, gated, topEntry
+end
+
+---------------------------------------------------------------------------
+-- Combo points on the helper (Rogue, Druid in Cat Form): the count on its
+-- icon, and why it picked a finisher, in a line under it.
+---------------------------------------------------------------------------
+
+-- Does this rotation's [priority] list spend combo points (any @combo line)?
+function ns.UsesCombo(comp)
+  if not comp then return false end
+  if comp.usesCombo == nil then
+    comp.usesCombo = false
+    for _, e in ipairs(comp.priority or {}) do
+      for _, c in ipairs(e.live or {}) do
+        if c.kind == "combo" then comp.usesCombo = true end
+      end
+    end
+  end
+  return comp.usesCombo
+end
+
+-- "4/5", "~4/5" when it's Tactara's own count; nil if nothing to show.
+function ns.ComboText()
+  local n, estimated = ns.ComboPoints()
+  if type(n) ~= "number" then return nil end
+  return ("%s%d/%d"):format(estimated and "~" or "", n, ns.ComboMax()), n >= ns.ComboMax()
+end
+
+-- Why the helper picked this [priority] line, for a line with @combo:
+-- "Slice and Dice: it's down, 2 combo points", "Eviscerate: 5 combo points".
+function ns.ComboReason(entry)
+  if not entry or not entry.live then return nil end
+  local need
+  for _, c in ipairs(entry.live) do
+    if c.kind == "combo" then need = tonumber(c.arg:match("%d+")) or 5 end
+  end
+  if not need then return nil end
+  local parts = {}
+  for _, c in ipairs(entry.live) do
+    if c.kind == "missing" then
+      parts[#parts + 1] = (c.arg == entry.spell) and "it's down" or (c.arg .. " is down")
+    elseif c.kind == "nodebuff" then
+      parts[#parts + 1] = (c.arg == entry.spell) and "not on the target" or (c.arg .. " isn't on the target")
+    end
+  end
+  local n, estimated = ns.ComboPoints()
+  n = type(n) == "number" and n or need
+  parts[#parts + 1] = ("%s%d combo point%s"):format(estimated and "~" or "", n, n == 1 and "" or "s")
+  if not ns.IsFinisher(entry.spell) then parts[#parts + 1] = "finisher next" end
+  return ("%s: %s"):format(entry.spell, table.concat(parts, ", "))
 end
 
 -- What the bar highlight should point at right now (spell name or nil).

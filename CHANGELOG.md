@@ -2,6 +2,15 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.19.8
+- **Rogues: the helper now shows your combo points and when to spend them.** Your combo points are on the helper's icon (4/5, gold when full), and when it suggests a finisher, a line underneath says why, like "Slice and Dice: it's down, 2 combo points" or "Eviscerate: 5 combo points". Cat Druids get it too.
+- **Rogue finishers follow the current Icy Veins guides** (Combat and Assassination updated December 8-9):
+  - Combat: Eviscerate at 5 combo points (was 4), with Cold Blood first if you have it.
+  - Assassination: Eviscerate at 5 while leveling and at 3 or more at level 60; Cold Blood with a 5-point Eviscerate.
+  - Subtlety: Slice and Dice until you learn Hemorrhage, then Rupture at 5 (was 4); from Death Mark (40), Death Mark at 5 and Eviscerate while it's on cooldown.
+- New: `/tac probe target` tests whether the game can show an icon by your target's health. If it can, a next update can tell you to use Eviscerate on an enemy that's nearly dead, as the guides say.
+- Rotations: new `@level 60` and `@level below 60` checks, to use a line only from a level or before it.
+
 ## 0.19.7
 - **Enhancement Shaman now pulls with Lightning Bolt**, Icy Veins' first step at every level, and then starts auto-attack. Before Earth Shock at level 4, Lightning Bolt was your only damage spell and the rotation didn't use it, so the key and the helper showed nothing. Now the helper shows Lightning Bolt out of combat, and the key pulls with it and starts auto-attack. Every other rotation was checked at every level from 1 to 60 and none had the same gap; Tactara's tests now check this on every build.
 - New: `/tac probe taint`. If you see an error saying something was "tainted by 'Tactara'" (one player saw it on nameplates after changing "Stack Nameplates" in the options), run it before you /reload. It looks through the game's own tables for anything an addon has tainted and lists each one with the addon the game blames, in a window you can copy. It also saves the report, so it survives a /reload. Read only: it changes nothing.
