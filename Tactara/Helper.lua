@@ -399,7 +399,14 @@ end
 function ns.HelperQueue(n, forDisplay, forceMode, all)
   local comp = ns.HelperComp()
   local q, pull, gated = {}, false, nil
-  if not comp or (#comp.steps == 0 and #(comp.priority or {}) == 0) then return q, pull end
+  if not comp then return q, pull end
+  if #comp.steps == 0 and #(comp.priority or {}) == 0 then
+    -- only a pull so far (see ns.PullOnly): show it out of combat
+    if ns.PullOnly(comp) and not InCombat() and (forDisplay or ns.SpellReady(comp.pull)) then
+      return { comp.pull }, true
+    end
+    return q, pull
+  end
   if not InCombat() and comp.pull and (forDisplay or ns.SpellReady(comp.pull)) then
     q[1] = comp.pull
     pull = true

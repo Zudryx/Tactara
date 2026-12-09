@@ -159,8 +159,9 @@ function ns.KeyQueue(n, all)
   local btn = ns.lastClicked or ns.mainButton
   local comp = ns.CompiledFor(btn)
   local q, pull = {}, false
-  if not comp or #comp.steps == 0 then return q, pull end
   local inCombat = InCombatLockdown() or (UnitAffectingCombat and UnitAffectingCombat("player"))
+  if ns.PullOnly(comp) and not inCombat then return { comp.pull }, true end
+  if not comp or #comp.steps == 0 then return q, pull end
   if comp.pull and not inCombat then
     q[1] = comp.pull
     pull = true
@@ -252,7 +253,12 @@ function ns.UpdateDisplay()
       ns.KeyIcon(f, i):SetTexture(QUESTION_MARK)
       ShowKeyIcon(f.icons[i], true)
     end
-    f.label:SetText("Tactara key: no steps yet (drag to move, /tac lock)")
+    local comp = ns.CompiledFor(ns.lastClicked or ns.mainButton)
+    if ns.PullOnly(comp) then
+      f.label:SetText("Tactara key: auto-attack, nothing to cast yet (drag to move, /tac lock)")
+    else
+      f.label:SetText("Tactara key: no steps yet (drag to move, /tac lock)")
+    end
     return
   end
 

@@ -251,6 +251,13 @@ local function LineAllowed(line, env, ignoreBuffs)
 end
 ns.LineAllowed = LineAllowed
 
+-- Nothing to cast yet but a pull (Enhancement Shaman before Earth Shock at 4:
+-- Lightning Bolt to pull, then auto-attack). The key still sends the
+-- [keypress] lines and the displays show the pull out of combat.
+function ns.PullOnly(comp)
+  return comp ~= nil and #comp.steps == 0 and comp.pull ~= nil and comp.prefix ~= nil and #comp.prefix > 0
+end
+
 -- Smooth weighted round-robin: spreads heavy steps evenly through the cycle.
 -- Weights {A=3, B=1, C=1} -> A B A C A (instead of A A A B C).
 local function WeightedOrder(steps)

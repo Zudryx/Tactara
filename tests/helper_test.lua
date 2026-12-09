@@ -1389,6 +1389,54 @@ do
     "Enhancement with Water Shield: Water Shield, no Lightning Shield")
 end
 
+-- Enhancement Shaman at levels 1-3 (reported December 2026): only Lightning
+-- Bolt, which the rotation didn't use, so the key and helper showed nothing.
+-- Icy Veins' first step at every level: Lightning Bolt to pull, then
+-- auto-attack. With nothing else to cast the key still pulls and attacks.
+do
+  local realResolve, realEnv, realActive = ns.ResolveActive, ns.MakeEnv, ns.activeName
+  local lvl = { ["Lightning Bolt"] = true, ["Rockbiter Weapon"] = true, ["Healing Wave"] = true }
+  ns.ResolveActive = function() return "Shaman - Enhancement", false end
+  ns.MakeEnv = function() return { isKnown = function(sp) return lvl[sp] == true end, hasBuff = function() return false end } end
+  local savedCombat = inCombat
+  inCombat = false
+  ns.Rebuild("test")
+  local comp = ns.compiled.main
+  check(ns.PullOnly(comp) and comp.pull == "Lightning Bolt" and #comp.steps == 0,
+    "Enhancement at level 1: nothing to cast but the Lightning Bolt pull")
+  check(ns.mainButton:GetAttribute("numSteps") == 1
+    and ns.mainButton:GetAttribute("step1") == "/cast [nocombat,harm,nodead] Lightning Bolt\n/startattack [harm,nodead]",
+    "Enhancement at level 1: the key pulls and starts auto-attack: " .. tostring(ns.mainButton:GetAttribute("step1")))
+  local q, pull = ns.KeyQueue(3)
+  check(#q == 1 and q[1] == "Lightning Bolt" and pull, "key display out of combat: the pull")
+  local hq, hpull = ns.HelperQueue(3, true)
+  check(#hq == 1 and hq[1] == "Lightning Bolt" and hpull, "helper out of combat: the pull")
+  inCombat = true
+  q = ns.KeyQueue(3)
+  hq = ns.HelperQueue(3, true)
+  check(#q == 0 and #hq == 0, "in combat: nothing to cast, so nothing shown")
+  ns.UpdateDisplay()
+  check(frames.TactaraDisplay.label:GetText():find("auto%-attack, nothing to cast yet"),
+    "key display in combat says it's auto-attack: " .. tostring(frames.TactaraDisplay.label:GetText()))
+  inCombat = false
+  chat = {}
+  ns.PrintSequence(comp, "Main key")
+  local out = table.concat(chat, "\n")
+  check(out:find("nothing to cast yet but the pull", 1, true) and out:find("pull|r Lightning Bolt", 1, true),
+    "/tac steps: shows the pull: " .. out)
+  -- level 4, Earth Shock: real steps, and every press still starts with the pull
+  lvl["Earth Shock"] = true
+  ns.Rebuild("test")
+  comp = ns.compiled.main
+  check(not ns.PullOnly(comp) and #comp.steps > 0 and comp.pull == "Lightning Bolt"
+    and ns.mainButton:GetAttribute("step1"):find("^/cast %[nocombat,harm,nodead%] Lightning Bolt\n/startattack"),
+    "Enhancement at level 4: Earth Shock steps, the pull on every press")
+  ns.ResolveActive, ns.MakeEnv = realResolve, realEnv
+  ns.Rebuild("test")
+  inCombat = savedCombat
+  check(ns.activeName == realActive, "back to the test's own rotation")
+end
+
 -- Icy Veins updates of November 2026 (0.19.5)
 do
   local function Comp(name, knownSet)

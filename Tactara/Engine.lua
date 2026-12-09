@@ -160,6 +160,11 @@ local function ApplyToButton(b, comp)
   local old = b:GetAttribute("numSteps") or 0
   local n = comp and #comp.steps or 0
   for i = 1, n do b:SetAttribute("step" .. i, comp.steps[i].text) end
+  if n == 0 and ns.PullOnly(comp) then
+    -- no steps yet, only the pull: every press sends the [keypress] lines
+    n = 1
+    b:SetAttribute("step1", table.concat(comp.prefix, "\n"))
+  end
   for i = n + 1, old do b:SetAttribute("step" .. i, nil) end
   b:SetAttribute("numSteps", n)
   b:SetAttribute("loopStart", comp and comp.loopStart or 1)
@@ -304,6 +309,12 @@ function ns.ResetSequence()
 end
 
 function ns.PrintSequence(comp, title, isAoE)
+  if ns.PullOnly(comp) then
+    ns.Print(("%s - %s: nothing to cast yet but the pull."):format(title, ns.activeName or "?"))
+    ns.Print(("  0. |cffff8800pull|r %s (first press while out of combat)"):format(comp.pull))
+    ns.Print("  every press: " .. table.concat(comp.prefix, " ; "))
+    return
+  end
   if not comp or #comp.steps == 0 then
     ns.Print(title .. ": no steps (no rotation, or no known spells yet).")
     return

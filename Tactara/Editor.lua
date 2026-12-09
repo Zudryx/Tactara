@@ -105,9 +105,9 @@ local function UpdateStatus()
   if cls and cls ~= "ANY" and mine and cls ~= mine then
     parts[#parts + 1] = ("|cffffaa00For %s, not your class.|r"):format(cls)
   end
-  parts[#parts + 1] = ("At your level: main %d opener + %d loop steps, AoE %d + %d%s.")
+  parts[#parts + 1] = ("At your level: main %d opener + %d loop steps, AoE %d + %d%s%s.")
     :format(main.openerCount, main.loopCount, aoe.openerCount, aoe.loopCount,
-      aoe.aoeFallback and " (copies [loop])" or "")
+      aoe.aoeFallback and " (copies [loop])" or "", main.pull and (", pull: " .. main.pull) or "")
   local warns = {}
   for _, w in ipairs(rot.warnings) do warns[#warns + 1] = w end
   for _, w in ipairs(main.warnings) do warns[#warns + 1] = w end

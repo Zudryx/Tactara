@@ -29,9 +29,14 @@ detect: Stormstrike
 tree: Enhancement
 weapon: two-hand
 default: yes
-notes: Melee. Lightning Shield (Water Shield once you take it, 46 in the leveling build) and Searing Totem up, Stormstrike on cooldown, Flame Shock and Earth Shock between, Rage of the Farseer if you take it. Put your weapon imbue (Rockbiter, later Windfury) on yourself: it lasts an hour.
+notes: Melee. Pull with Lightning Bolt, then Lightning Shield (Water Shield once you take it, 46 in the leveling build) and Searing Totem up, Stormstrike on cooldown, Flame Shock and Earth Shock between, Rage of the Farseer if you take it. Put your weapon imbue (Rockbiter, later Windfury) on yourself: it lasts an hour. Before Earth Shock (4) there's nothing else to cast: the key pulls and you auto-attack.
 
+# Every press: pull with Lightning Bolt when out of combat (Icy Veins' first
+# step at every level: "to pull enemies out of range"), start auto-attack.
+# Icy Veins pulls with rank 1 to save Mana; Tactara can't pick a rank, so the
+# game casts your highest.
 [keypress]
+/cast [nocombat,harm,nodead] Lightning Bolt
 /startattack [harm,nodead]
 
 [opener]
