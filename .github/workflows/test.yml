@@ -19,6 +19,8 @@ jobs:
         run: python3 tests/taint_scan.py Tactara --check
       - name: Rotation compiler
         run: lua5.4 tests/compile_test.lua Tactara
+      - name: Level coverage (every rotation has something to do at every level 1-60)
+        run: lua5.4 tests/level_coverage.lua Tactara
       - name: Addon smoke test (simulated WoW API)
         run: lua5.4 tests/smoke_test.lua Tactara
       - name: Helper, interrupts, defensives, build detection

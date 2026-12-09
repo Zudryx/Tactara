@@ -40,6 +40,7 @@ python3 tests/taint_scan.py Tactara --check
 python3 tests/runlua.py tests/compile_test.lua Tactara
 python3 tests/runlua.py tests/smoke_test.lua Tactara
 python3 tests/runlua.py tests/helper_test.lua Tactara
+python3 tests/runlua.py tests/level_coverage.lua Tactara   # every rotation, levels 1-60: key, AoE key and helper never empty
 python3 tests/qa_sweep.py
 ```
 
