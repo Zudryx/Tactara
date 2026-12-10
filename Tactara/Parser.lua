@@ -36,6 +36,8 @@
 --   @enemies 3                   only with at least 3 enemies nearby (nameplates)
 --   @health 35                   only when your health is below 35%
 --   @health above 60             only when your health is 60% or more
+--   @targethealth 25             only when your target's health is below 25%
+--                                (the game hides it; it shows the line by it)
 --   @creature Undead, Demon      only when the target is one of these creature types
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
@@ -60,9 +62,9 @@ local SECTION_ALIASES = {
 }
 
 local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
-  ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true,
+  ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true }
-local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true,
+local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true }
 local NO_ARG_ANN = { ["nopet"] = true }   -- written without a value: "@nopet"
 local SPELL_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["missing"] = true, ["nodebuff"] = true }

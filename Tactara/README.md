@@ -231,6 +231,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 - `[priority]` section (rotation helper): one spell per line, best first. Live checks: `@missing Buff` (not on you), `@nodebuff Debuff` (your debuff not on the target), `@enemies 3` (at least 3 enemies nearby). If WoW hides what a check needs, that line is skipped.
 - `[interrupt]`: interrupts, best first (helper + interrupt key). `[defensive]`: defensives with checks like `@health 30`.
 - `@health 35`: only when your health is below 35%. `@health above 60`: only when it's 60% or more.
+- `@targethealth 25`: only when your target's health is below 25% (`@targethealth above 80` works too). WoW Forever hides target health from addons, so the game shows the helper's icon by it instead, the same way as `@health`.
 - `@creature Undead, Demon`: only when the target is one of these (Exorcism, Holy Wrath).
 - `@nopet`: only when your pet is missing or dead (Call Pet, summons).
 - `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders). When the helper picks a line with `@combo`, it says why under its icon.

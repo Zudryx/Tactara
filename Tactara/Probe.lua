@@ -166,7 +166,18 @@ function ns.Probe()
     table.sort(names)
     Check("what the game hides (C_Secrets)", function() return table.concat(names, " ") end)
     for _, k in ipairs(names) do
-      if k:find("^ShouldUnit") then Check(k .. "(player)", function() return C_Secrets[k]("player") end) end
+      if k:find("^ShouldUnit") then
+        -- some of these need more than a unit (an aura index, a second
+        -- unit...): say so instead of a red error
+        Check(k .. "(player)", function()
+          local ok, r = pcall(C_Secrets[k], "player")
+          if ok then return r end
+          if tostring(r):find("Usage", 1, true) or tostring(r):find("bad argument", 1, true) then
+            return "needs more than a unit"
+          end
+          error(r, 0)
+        end)
+      end
     end
   end
   Check("health bar on your player frame", function()

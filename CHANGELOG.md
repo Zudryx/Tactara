@@ -8,8 +8,10 @@ Each `## x.y.z` section becomes the release notes for that version.
   - Combat: Eviscerate at 5 combo points (was 4), with Cold Blood first if you have it.
   - Assassination: Eviscerate at 5 while leveling and at 3 or more at level 60; Cold Blood with a 5-point Eviscerate.
   - Subtlety: Slice and Dice until you learn Hemorrhage, then Rupture at 5 (was 4); from Death Mark (40), Death Mark at 5 and Eviscerate while it's on cooldown.
-- New: `/tac probe target` tests whether the game can show an icon by your target's health. If it can, a next update can tell you to use Eviscerate on an enemy that's nearly dead, as the guides say.
-- Rotations: new `@level 60` and `@level below 60` checks, to use a line only from a level or before it.
+  - Subtlety, on a target below 25% health: Eviscerate with whatever combo points you have instead of Slice and Dice or Rupture ("unless the target is almost dead", as the guide puts it). WoW Forever hides your target's health from addons, so the game itself shows Eviscerate over the helper's icon once the target drops below 25%, and the line under the icon says so.
+- New: `/tac probe target` tests that the game still shows icons by your target's health.
+- `/tac probe`: the game's hidden-value checks that need more than a unit now say "needs more than a unit" instead of a red error.
+- Rotations: new checks `@level 60` / `@level below 60` (use a line only from a level, or before it) and `@targethealth 25` (only when your target is below 25%).
 
 ## 0.19.7
 - **Enhancement Shaman now pulls with Lightning Bolt**, Icy Veins' first step at every level, and then starts auto-attack. Before Earth Shock at level 4, Lightning Bolt was your only damage spell and the rotation didn't use it, so the key and the helper showed nothing. Now the helper shows Lightning Bolt out of combat, and the key pulls with it and starts auto-attack. Every other rotation was checked at every level from 1 to 60 and none had the same gap; Tactara's tests now check this on every build.

@@ -444,7 +444,11 @@ do
   UnitHealthPercent = function() return 72 end
   UnitHealthMissing = function() return "SECRET" end
   C_Secrets = { ShouldUnitHealthBeSecret = function() return true end,
-    ShouldUnitPowerBeSecret = function() return false end, ShouldSpellAuraBeSecret = function() return true end }
+    ShouldUnitPowerBeSecret = function() return false end, ShouldSpellAuraBeSecret = function() return true end,
+    ShouldUnitAuraIndexBeSecret = function(unit, index)
+      if index == nil then error("bad argument #2 to '?' (Usage: local isAuraSecret = C_Secrets.ShouldUnitAuraIndexBeSecret(unit, index))") end
+      return true
+    end }
   PlayerFrame = { healthbar = { GetValue = function() return "SECRET" end, GetMinMaxValues = function() return 0, 638 end } }
   chat = {}
   local okP, eP = pcall(SlashCmdList.TACTARA, "probe")
@@ -454,7 +458,9 @@ do
     "probe lists the game's health functions")
   check(out:find("UnitHealthPercent(player): 72", 1, true) and out:find("UnitHealthMissing(player): |cffff5555HIDDEN", 1, true),
     "probe tries each one and shows what it gives")
-  check(out:find("what the game hides (C_Secrets): ShouldSpellAuraBeSecret ShouldUnitHealthBeSecret ShouldUnitPowerBeSecret", 1, true)
+  check(out:find("ShouldUnitAuraIndexBeSecret(player): needs more than a unit", 1, true) and not out:find("bad argument", 1, true),
+    "a check that needs more than a unit says so (no red error)")
+  check(out:find("what the game hides (C_Secrets): ShouldSpellAuraBeSecret ShouldUnitAuraIndexBeSecret ShouldUnitHealthBeSecret ShouldUnitPowerBeSecret", 1, true)
     and out:find("ShouldUnitHealthBeSecret(player): true", 1, true) and out:find("ShouldUnitPowerBeSecret(player): false", 1, true),
     "probe lists what the game says it hides, and asks it about you")
   check(out:find("health bar on your player frame: |cffff5555HIDDEN|r, 638", 1, true), "probe reads your player frame's health bar")
@@ -1542,6 +1548,88 @@ do
   ns.Rebuild("test")
   ns.UpdateHelperPopup()
   check(ns.activeName == realActive and not pop.combo:IsShown(), "a Warrior rotation: no combo count")
+end
+
+-- Subtlety on a target below 25% (Icy Veins: "unless the target is almost
+-- dead"): Eviscerate with any combo points instead of Slice and Dice or
+-- Rupture. Target health is hidden, so the game shows it over the icon.
+do
+  local realResolve, realEnv = ns.ResolveActive, ns.MakeEnv
+  local saved = { combat = inCombat, target = hasTarget, gcp = GetComboPoints, uh = UnitHealth, uhp = UnitHealthPercent,
+    cu = C_CurveUtil, lct = Enum.LuaCurveType, sec = issecretvalue }
+  local known = { ["Sinister Strike"] = true, Eviscerate = true, ["Slice and Dice"] = true, Rupture = true,
+    Shank = true, ["Ghostly Strike"] = true }
+  local level = 25
+  ns.MakeEnv = function()
+    return { isKnown = function(sp) return known[sp] == true end, hasBuff = function() return false end, level = level }
+  end
+  local function use(name)
+    inCombat = false
+    ns.ResolveActive = function() return name, false end
+    ns.Rebuild("test")
+    inCombat = true
+  end
+  local combo, targetHP, targetHidden = 2, 80, true
+  GetComboPoints = function() return combo end
+  issecretvalue = function(v) return v == "SECRET" end
+  UnitHealth = function(u) if u == "target" then return targetHidden and "SECRET" or targetHP end return saved.uh(u) end
+  C_CurveUtil = { CreateCurve = GameCurve }
+  Enum.LuaCurveType = { Linear = 0, Step = 1 }
+  UnitHealthPercent = function(u, _, curve)
+    return setmetatable({ alpha = curve:Evaluate(((u == "target") and targetHP or playerHP) / 100) }, SEALED)
+  end
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  hasTarget = true
+  playerAuras["Slice and Dice"], targetAuras["Rupture"] = nil, nil
+  -- before Hemorrhage: instead of Slice and Dice
+  use("Rogue - Subtlety")
+  local q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Slice and Dice" and gated and gated[1] and gated[1].spell == "Eviscerate" and gated[1].gate.unit == "target"
+    and gated[1].gate.pct == 25 and not gated[1].gate.above,
+    "Slice and Dice down, target health hidden: Eviscerate handed to the game, to show below 25%")
+  ns.UpdateHelperPopup()
+  local pop = ns.helperPopup
+  local layer = pop.nowLayers and pop.nowLayers[1]
+  check(layer and layer:IsShown() and layer.tex._texture == "icon:Eviscerate" and AlphaOf(layer) == 0,
+    "target at 80%: the game hides it, Slice and Dice shows")
+  check(pop.label:GetText() == "Slice and Dice: it's down, 2 combo points (Eviscerate if your target is below 25%)",
+    "the line says when Eviscerate would show: " .. tostring(pop.label:GetText()))
+  targetHP = 20; ns.UpdateHelperPopup()
+  check(AlphaOf(layer) == 1, "target at 20%: the game shows Eviscerate over Slice and Dice")
+  -- if the game ever shows target health, it's a plain pick
+  targetHidden = false
+  q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Eviscerate" and ns.ComboReason(top) == "Eviscerate: Slice and Dice is down, target below 25%, 2 combo points",
+    "target health readable, 20%: Eviscerate: " .. tostring(ns.ComboReason(top)))
+  targetHP = 80
+  q = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Slice and Dice", "target health readable, 80%: Slice and Dice")
+  targetHidden = true
+  -- Hemorrhage: instead of Rupture, at any combo points
+  level, known.Hemorrhage, combo = 30, true, 3
+  use("Rogue - Subtlety")
+  q, pull, gated, top = ns.HelperQueue(3, true, "priority")
+  check(q[1] == "Ghostly Strike" and gated[1] and gated[1].spell == "Eviscerate",
+    "with Hemorrhage, 3 points, Rupture not on: build, Eviscerate handed to the game: " .. tostring(q[1]))
+  ns.UpdateHelperPopup()
+  check(pop.label:GetText() == "Eviscerate if your target is below 25%", "and the line says so: " .. tostring(pop.label:GetText()))
+  targetAuras["Rupture"] = { expirationTime = now + 10, duration = 16 }
+  q, pull, gated = ns.HelperQueue(3, true, "priority")
+  check(#gated == 0, "Rupture already on: nothing to replace")
+  targetAuras["Rupture"] = nil
+  -- Death Mark: no target-health lines
+  level, known["Death Mark"] = 40, true
+  use("Rogue - Subtlety")
+  local n = 0
+  for _, e in ipairs(ns.compiled.main.priority) do
+    for _, c in ipairs(e.live) do if c.kind == "targethealth" then n = n + 1 end end
+  end
+  check(n == 0, "with Death Mark: the rule is gone (Death Mark at 5, Eviscerate between)")
+  -- back
+  ns.ResolveActive, ns.MakeEnv = realResolve, realEnv
+  inCombat, hasTarget, GetComboPoints, UnitHealth, UnitHealthPercent = saved.combat, saved.target, saved.gcp, saved.uh, saved.uhp
+  C_CurveUtil, Enum.LuaCurveType, issecretvalue = saved.cu, saved.lct, saved.sec
+  ns.Rebuild("test")
 end
 
 -- /tac probe target: can the game show an icon by the target's health?

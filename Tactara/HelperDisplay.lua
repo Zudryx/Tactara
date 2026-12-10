@@ -344,6 +344,15 @@ function ns.UpdateHelperPopup()
   -- enemy picked, not fighting yet: anything your rotation wants up first
   local prep = ns.Reminders and ns.Reminders.PrePullText()
   local why = not pull and ns.ComboReason(topEntry)
+  -- a line the game shows by your target's health (@targethealth): Tactara
+  -- can't tell whether it's showing, so the line says when it would
+  for _, g in ipairs(not pull and gatedNow or {}) do
+    if g.gate and g.gate.unit == "target" then
+      local when = ("%s if your target is below %d%%"):format(g.spell, g.gate.pct)
+      why = why and ("%s (%s)"):format(why, when) or when
+      break
+    end
+  end
   if prep then
     f.label:SetText(prep)
   elseif why then

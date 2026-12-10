@@ -229,6 +229,15 @@ function ns.CheckLive(c)
     local n, above = HealthArg(c)
     if above then return pct >= n end
     return pct < n
+  elseif c.kind == "targethealth" then
+    -- your target's health; the game hides it, so usually nil (see LiveGate)
+    local okE, exists = pcall(function() return UnitExists("target") and not UnitIsDead("target") end)
+    if not (okE and exists) then return false end
+    local pct = ns.UnitHealthPct("target")
+    if not pct then return nil end
+    local n, above = HealthArg(c)
+    if above then return pct >= n end
+    return pct < n
   elseif c.kind == "creature" then
     local ok, kind = pcall(function()
       if not UnitExists("target") then return false end
@@ -254,15 +263,21 @@ function ns.CheckLive(c)
   return true
 end
 
--- Your own health in percent, or nil if the game hides it.
-function ns.PlayerHealthPct()
+-- A unit's health in percent, or nil if the game hides it.
+function ns.UnitHealthPct(unit)
   local ok, pct = pcall(function()
-    local h, m = UnitHealth("player"), UnitHealthMax("player")
+    local h, m = UnitHealth(unit), UnitHealthMax(unit)
+    if ns.IsSecret(h) or ns.IsSecret(m) then return nil end
     if m and m > 0 then return h / m * 100 end
     return nil
   end)
-  if ok then return pct end
+  if ok and not ns.IsSecret(pct) then return pct end
   return nil
+end
+
+-- Your own health in percent, or nil if the game hides it.
+function ns.PlayerHealthPct()
+  return ns.UnitHealthPct("player")
 end
 
 ---------------------------------------------------------------------------
@@ -305,27 +320,31 @@ local function HealthCurve(pct, above)
   return c
 end
 
--- Let the game show `frame` only while your health passes `gate`; no gate:
--- fully shown. If the game refuses, the frame stays hidden (no guessing).
+-- Let the game show `frame` only while your health (or, for a gate with
+-- unit = "target", your target's) passes `gate`; no gate: fully shown. If the
+-- game refuses, the frame stays hidden (no guessing).
 function ns.ApplyHealthGate(frame, gate)
   if not gate then frame:SetAlpha(1) return true end
   local ok = pcall(function()
-    frame:SetAlpha(UnitHealthPercent("player", true, HealthCurve(gate.pct, gate.above)))
+    local unit = gate.unit or "player"
+    if unit ~= "player" and not UnitExists(unit) then frame:SetAlpha(0) return end
+    frame:SetAlpha(UnitHealthPercent(unit, true, HealthCurve(gate.pct, gate.above)))
   end)
   if not ok then frame:SetAlpha(0) end
   return ok
 end
 
 -- Like LiveOK, but a health check the game hides doesn't fail the line if
--- the game can show it by health: true plus a gate { pct, above } then.
+-- the game can show it by health: true plus a gate { pct, above, unit } then
+-- (unit "target" for @targethealth, tested with /tac probe target).
 function ns.LiveGate(entry)
   local gate
   for _, c in ipairs(entry.live) do
     local r = ns.CheckLive(c)
     if r ~= true then
-      if r == nil and c.kind == "health" and not gate and ns.HealthCurvesWork() then
+      if r == nil and (c.kind == "health" or c.kind == "targethealth") and not gate and ns.HealthCurvesWork() then
         local n, above = HealthArg(c)
-        gate = { pct = n, above = above }
+        gate = { pct = n, above = above, unit = c.kind == "targethealth" and "target" or nil }
       else
         return false
       end
@@ -497,6 +516,9 @@ function ns.ComboReason(entry)
       parts[#parts + 1] = (c.arg == entry.spell) and "it's down" or (c.arg .. " is down")
     elseif c.kind == "nodebuff" then
       parts[#parts + 1] = (c.arg == entry.spell) and "not on the target" or (c.arg .. " isn't on the target")
+    elseif c.kind == "targethealth" then
+      local pct, above = HealthArg(c)
+      parts[#parts + 1] = ("target %s %d%%"):format(above and "above" or "below", pct)
     end
   end
   local n, estimated = ns.ComboPoints()

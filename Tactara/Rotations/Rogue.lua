@@ -31,6 +31,9 @@
 --     Eviscerate at 5 while leveling, at 3 or more at level 60.
 --   * Subtlety: Slice and Dice until Hemorrhage (30), then Rupture at 5;
 --     from Death Mark (40, 10 s cooldown) Death Mark at 5, Eviscerate between.
+--     On a target below 25%, Eviscerate at any combo points instead of Slice
+--     and Dice or Rupture (threshold chosen by the author; the guide says
+--     "almost dead").
 -- Out of combat with an enemy targeted, the key puts you in Stealth and
 -- opens with Cheap Shot (from 26). Poisons are up to you.
 
@@ -170,7 +173,7 @@ class: ROGUE
 detect: Hemorrhage
 tree: Subtlety
 weapon: dual
-notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), Ghostly Strike and Shank on cooldown. Spends on Slice and Dice until Hemorrhage, then Rupture at 5 combo points; from 40 Death Mark at 5, Eviscerate while it's on cooldown.
+notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), Ghostly Strike and Shank on cooldown. Spends on Slice and Dice until Hemorrhage, then Rupture at 5 combo points, but Eviscerate instead on a target below 25%; from 40 Death Mark at 5, Eviscerate while it's on cooldown.
 
 [keypress]
 /cast [harm,nodead,stealth] Premeditation
@@ -209,8 +212,13 @@ notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemor
     /cast Sinister Strike
 
 [priority]
+# A target below 25% (Icy Veins: "unless the target is almost dead"):
+# Eviscerate with whatever you have instead of Slice and Dice or Rupture.
+# The game hides target health; it shows this over the icon by it.
+/cast Eviscerate @missing Slice and Dice @combo 1 @targethealth 25 @unless Hemorrhage
 /cast Slice and Dice @missing Slice and Dice @combo 1 @unless Hemorrhage
 /cast Death Mark @combo 5
+/cast Eviscerate @nodebuff Rupture @combo 1 @targethealth 25 @if Rupture @unless Death Mark
 /cast Rupture @nodebuff Rupture @combo 5 @unless Death Mark
 /cast Ghostly Strike
 /cast Shank
