@@ -9,7 +9,11 @@
 --   * Totems have a 1-second global cooldown; buff totems last 5 minutes.
 --     Fire Nova is now a spell that erupts from your Fire totem.
 --   * Weapon imbues last 60 minutes: put yours on before you go out.
---   * Elemental: Lava Burst (40) hits harder on Flame Shocked targets.
+--   * Elemental: Lightning Mastery (40, 2-minute cooldown since December 7) is
+--     15 seconds of faster Lightning Bolts and Chain Lightning without a
+--     cooldown. Lava Burst isn't in the game (not in the talent tree, and no
+--     guide lists it). Call of Thunder halves the Mana cost of both Lightning
+--     spells since December 7.
 --   * Enhancement: Stormstrike every 8 seconds, Rage of the Farseer (40).
 --     Icy Veins' leveling build (November 13) skips Rage of the Farseer and
 --     takes Water Shield at 46 for Mana instead.
@@ -106,28 +110,26 @@ notes: Melee. Pull with Lightning Bolt, then Lightning Shield (Water Shield once
 ns.RegisterBuiltin([=[
 name: Shaman - Elemental
 class: SHAMAN
-detect: Lava Burst
+detect: Lightning Mastery
 tree: Elemental
 weapon: shield
-notes: Caster. Flame Shock up, Lava Burst (40) on cooldown, Lightning Bolt to fill, Chain Lightning now and then. Searing Totem for extra damage while leveling.
+notes: Caster. Searing Totem and Flame Shock up, then Lightning Mastery (40) whenever it's ready and Lightning Bolt to fill. Chain Lightning now and then on one target (not during Lightning Mastery) and all the time on groups.
 
 [opener]
 /cast Flame Shock
     /cast Lightning Bolt
 /cast Searing Totem
-    /cast Lava Burst
     /cast Lightning Bolt
-/cast Lava Burst
+/cast Lightning Mastery
     /cast Lightning Bolt
 
 [loop]
-3x /cast Lava Burst
+7x /cast Lightning Bolt
+1x /cast Lightning Mastery
     /cast Lightning Bolt
-4x /cast Lightning Bolt
 1x /cast Flame Shock
     /cast Lightning Bolt
 1x /cast Chain Lightning
-    /cast Lava Burst
     /cast Lightning Bolt
 1x /cast Earth Shock
     /cast Lightning Bolt
@@ -135,11 +137,13 @@ notes: Caster. Flame Shock up, Lava Burst (40) on cooldown, Lightning Bolt to fi
 [aoe]
 1x /cast Magma Totem
     /cast Searing Totem
+1x /cast Lightning Mastery
+    /cast Chain Lightning
+    /cast Lightning Bolt
 2x /cast Fire Nova
     /cast Chain Lightning
     /cast Lightning Bolt
 3x /cast Chain Lightning
-    /cast Lava Burst
     /cast Lightning Bolt
 1x /cast Flame Shock
     /cast Lightning Bolt
@@ -148,11 +152,15 @@ notes: Caster. Flame Shock up, Lava Burst (40) on cooldown, Lightning Bolt to fi
 /cast Lightning Shield @missing Lightning Shield
 /cast Searing Totem @missing Searing Totem
 /cast Magma Totem @enemies 3 @missing Magma Totem
+/cast Lightning Mastery @enemies 2
 /cast Fire Nova @enemies 3
 /cast Chain Lightning @enemies 2
 /cast Flame Shock @nodebuff Flame Shock
-/cast Lava Burst
-/cast Chain Lightning
+/cast Lightning Mastery
+# On one target Chain Lightning is for between Lightning Masteries: while it's
+# up, faster Lightning Bolts do more. (@enemies 1 keeps this line out of the
+# buff reminders, which list plain @missing lines.)
+/cast Chain Lightning @enemies 1 @missing Lightning Mastery
 /cast Lightning Bolt
 
 [interrupt]

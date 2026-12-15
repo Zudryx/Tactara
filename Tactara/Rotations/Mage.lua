@@ -83,27 +83,37 @@ name: Mage - Fire
 class: MAGE
 detect: Pyroblast
 tree: Fire
-notes: Fireball to fill, Fire Blast on cooldown, Scorch to stack the debuff, Pyroblast (faster with Heating Up), Frostfire Bolt from 40, Combustion on cooldown.
+notes: Fireball to fill (Frostfire Bolt once you have Ice Lance, as in the level 60 Frostfire build), Fire Blast on cooldown, Scorch to stack the debuff, Pyroblast (faster with Heating Up), Combustion on cooldown if you take it.
 
+# A Fire Mage with Ice Lance (Frost, 20) is playing the Frostfire build, whose
+# filler is Frostfire Bolt; every other Fire build fills with Fireball.
 [opener]
 /cast Pyroblast
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
-/cast Fireball
+/cast Frostfire Bolt @if Ice Lance
+    /cast Fireball
 /cast Fire Blast
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
 
 [loop]
-4x /cast Fireball
+4x /cast Frostfire Bolt @if Ice Lance
+    /cast Fireball
 2x /cast Fire Blast
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
 1x /cast Scorch
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
 1x /cast Pyroblast
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
 1x /cast Frostfire Bolt
     /cast Fireball
 1x /cast Combustion
     /cast Fire Blast
+    /cast Frostfire Bolt @if Ice Lance
     /cast Fireball
 
 [aoe]
@@ -124,6 +134,7 @@ notes: Fireball to fill, Fire Blast on cooldown, Scorch to stack the debuff, Pyr
 /cast Arcane Explosion @enemies 3
 /cast Combustion
 /cast Fire Blast
+/cast Frostfire Bolt @if Ice Lance
 /cast Fireball
 /cast Shoot
 # Pyroblast (best with 3 Heating Up) and Scorch (for Improved Scorch) are

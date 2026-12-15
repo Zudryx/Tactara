@@ -1379,9 +1379,39 @@ do
   local arms = ns.Compile(ns.Parse(ns.GetRotationText("Warrior - Arms")), "main", env)
   local si, se = find(arms.priority, "Spearing Strike")
   local mi = find(arms.priority, "Mortal Strike")
-  check(si and mi and si < mi and se.live[1].kind == "creature" and se.live[1].arg == "Giant, Dragonkin",
-    "Arms: Spearing Strike above Mortal Strike on Giants and Dragonkin")
-  check(not keyText(arms):find("Spearing Strike", 1, true), "Arms: Spearing Strike stays out of the key")
+  check(si and mi and si < mi and #se.live == 0,
+    "Arms: Spearing Strike above Mortal Strike on any target (it gives Rage since December 15)")
+  check(keyText(arms):find("Spearing Strike", 1, true), "Arms: the key uses Spearing Strike")
+  -- Elemental: Lightning Mastery on cooldown; Chain Lightning on one target
+  -- only between Lightning Masteries, and never as a buff reminder
+  local function without(...)
+    local no = {}
+    for _, sp in ipairs({ ... }) do no[sp] = true end
+    return { isKnown = function(sp) return not no[sp] end, hasBuff = function() return false end }
+  end
+  local ele = ns.Compile(ns.Parse(ns.GetRotationText("Shaman - Elemental")), "main", env)
+  local cl
+  for _, e in ipairs(ele.priority) do
+    if e.spell == "Chain Lightning" then cl = e end      -- the last one: single target
+  end
+  check(find(ele.priority, "Lightning Mastery") and keyText(ele):find("Lightning Mastery", 1, true)
+    and not keyText(ele):find("Lava Burst", 1, true) and not find(ele.priority, "Lava Burst"),
+    "Elemental: Lightning Mastery in the key and the helper, no Lava Burst")
+  local kinds = {}
+  for _, c in ipairs(cl.live) do kinds[c.kind] = c.arg end
+  check(kinds.missing == "Lightning Mastery" and kinds.enemies, "Elemental: single-target Chain Lightning waits for Lightning Mastery to end")
+  check(ns.BuffDuration("Lightning Mastery") == 15, "Lightning Mastery is timed at 15 seconds")
+  -- Fire: Frostfire Bolt fills in the Frostfire build (it has Ice Lance), Fireball otherwise
+  local ff = ns.Compile(ns.Parse(ns.GetRotationText("Mage - Fire")), "main", env)
+  local fb = ns.Compile(ns.Parse(ns.GetRotationText("Mage - Fire")), "main", without("Ice Lance"))
+  check(find(ff.priority, "Frostfire Bolt") < find(ff.priority, "Fireball"), "Fire with Ice Lance: Frostfire Bolt fills")
+  check(not find(fb.priority, "Frostfire Bolt") and find(fb.priority, "Fireball"), "Fire without Ice Lance: Fireball fills")
+  -- Hunter: Volley (30-second cooldown) right after Multi-Shot on groups
+  for _, name in ipairs({ "Hunter - Beast Mastery", "Hunter - Marksmanship" }) do
+    local h = ns.Compile(ns.Parse(ns.GetRotationText(name)), "main", env)
+    check(find(h.priority, "Volley") == find(h.priority, "Multi-Shot") + 1 and find(h.priority, "Volley") < find(h.priority, "Arcane Shot"),
+      name .. ": Volley before the single-target shots on groups")
+  end
   -- Enhancement: Water Shield replaces Lightning Shield once you have it
   local hasWS = false
   local enhEnv = { isKnown = function(sp) return sp ~= "Water Shield" or hasWS end, hasBuff = function() return false end }

@@ -117,7 +117,7 @@ D.TALENTS = {
   shadow = { {20, "Mind Flay"}, {25, "Vampiric Embrace"}, {30, "Silence"}, {40, "Shadowform"} },
   disc = { {30, "Penance"} },
   holypri = { {20, "Holy Nova"}, {25, "Holy Binding"}, {40, "Prayer of Mending"} },
-  ele = { {15, "Elemental Alacrity"}, {25, "Call of Thunder"}, {30, "Earthbound"}, {30, "Lightning Overload"}, {40, "Lava Burst"} },
+  ele = { {15, "Elemental Alacrity"}, {25, "Call of Thunder"}, {30, "Earthbound"}, {30, "Lightning Overload"}, {40, "Lightning Mastery"} },
   -- Rage of the Farseer: level 60 build; Water Shield: Icy Veins leveling build (46)
   enh = { {20, "Shamanistic Focus"}, {25, "Stormstrike"}, {35, "Maelstrom Weapon"}, {40, "Rage of the Farseer"}, {46, "Water Shield"} },
   resto = { {20, "Water Shield"}, {25, "Mana Tide Totem"}, {40, "Riptide"} },

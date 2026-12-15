@@ -31,11 +31,15 @@ OVERRIDE = {
     # the talent itself is the charge in Forever (Cat and Bear); 16979 is the
     # old Bear-only spell, called "Feral Charge (Bear)" in the game
     "druid": {"Feral Charge": 1238122},
+    # the talent in the tree (tests/talent_fixtures/shaman.lua); 16582 is the
+    # old passive of the same name
+    "shaman": {"Lightning Mastery": 16166},
 }
 DROP = {
     "warrior": ["Raging Blows"],                # 1310315 is the talent Improved Whirlwind
     "rogue": ["Improved Sinister Strike"],      # 13732 is the talent Efficient Strikes
     "mage": ["Polymorph: Pig"],                 # 28285 teaches it; the pig spell is named "Polymorph"
+    "shaman": ["Lava Burst"],                   # not in WoW Forever
     "paladin": ["Blessing of Light", "Blessing of Salvation"],   # not in WoW Forever
 }
 

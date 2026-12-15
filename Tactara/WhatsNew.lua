@@ -8,6 +8,14 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.19.9", lines = {
+    "Rotation review for mid-December: the WoW Forever class changes of December 4, 7 and 15.",
+    "- **Arms Warrior: Spearing Strike on every target.** Since December 15 it gives you 15 Rage instead of costing 15, and comes back every 15 seconds instead of 20. The helper now shows it whenever it's ready, right after Overpower (before, only against Giants and Dragonkin), and the key casts it once per loop. It's a talent you can take from 25, and it needs Battle Stance, which the key keeps you in.",
+    "- **Elemental Shaman: Lightning Mastery is in the rotation** (the talent at the bottom of the Elemental tree, 40). It's 15 seconds of faster Lightning Bolts and Chain Lightning without a cooldown, and since December 7 it's ready every 2 minutes instead of 3. The key and the helper now use it as soon as it's ready. On a single target, the helper sticks to Lightning Bolt while it's up; on groups, Chain Lightning. Lava Burst is gone from the rotation: it isn't in WoW Forever.",
+    "- **Fire Mage, Frostfire build:** with the level 60 Frostfire build (the one with Ice Lance), the key and the helper now fill with Frostfire Bolt instead of Fireball. Every other Fire build still fills with Fireball.",
+    "- **Beast Mastery and Marksmanship Hunters:** Volley has a 30-second cooldown since December 4, so with 4 or more enemies the helper shows it right after Multi-Shot instead of last.",
+    "- The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it, so no talent build changes.",
+  } },
   { version = "0.19.8", lines = {
     "- **Rogues: the helper now shows your combo points and when to spend them.** Your combo points are on the helper's icon (4/5, gold when full), and when it suggests a finisher, a line underneath says why, like \"Slice and Dice: it's down, 2 combo points\" or \"Eviscerate: 5 combo points\". Cat Druids get it too.",
     "- **Rogue finishers follow the current Icy Veins guides** (Combat and Assassination updated December 8-9):",
@@ -23,13 +31,5 @@ ns.WHATS_NEW = {
     "- **Enhancement Shaman now pulls with Lightning Bolt**, Icy Veins' first step at every level, and then starts auto-attack. Before Earth Shock at level 4, Lightning Bolt was your only damage spell and the rotation didn't use it, so the key and the helper showed nothing. Now the helper shows Lightning Bolt out of combat, and the key pulls with it and starts auto-attack. Every other rotation was checked at every level from 1 to 60 and none had the same gap; Tactara's tests now check this on every build.",
     "- New: `/tac probe taint`. If you see an error saying something was \"tainted by 'Tactara'\" (one player saw it on nameplates after changing \"Stack Nameplates\" in the options), run it before you /reload. It looks through the game's own tables for anything an addon has tainted and lists each one with the addon the game blames, in a window you can copy. It also saves the report, so it survives a /reload. Read only: it changes nothing.",
     "- Tactara's tests now check on every build that it never sets a global variable by mistake, a common way for addons to taint Blizzard code.",
-  } },
-  { version = "0.19.6", lines = {
-    "- **Druid talents after the November 25 hotfix.** The talent planner knows the new Balance tree: Improved Wrath is now **Starlight Wrath**, Improved Moonfire is **Moon and Stars**, Improved Starfire stops at 2 points, and Moonfury is gone (**Dreamstate** takes its place).",
-    "- **Balance Druid builds updated.** If you follow one, Tactara asks before switching you to the new version:",
-    "  - **Leveling:** the 5 Moonfury points go into Vengeance (from 48), so Moonkin Form still comes at 53. With only 2 points in Improved Starfire, the last points go into Improved Entangling Roots and Overgrowth.",
-    "  - **Level 60:** Dreamstate 5 where Moonfury was, Improved Starfire 2, and the 3 spare points in Reflection for mana.",
-    "  - Icy Veins hasn't updated its Balance builds for these changes yet. Tactara keeps the rest of their builds as they were and will follow them again once they do.",
-    "- **Restoration Druid builds:** same talents, now under the new name Starlight Wrath. If you follow one, you're asked once, but nothing changes in game.",
   } },
 }
