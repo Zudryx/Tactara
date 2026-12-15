@@ -49,7 +49,7 @@ local DEFAULT_DURATIONS = {
   ["Shadow Word: Pain"] = 18, ["Devouring Plague"] = 24, ["Holy Fire"] = 10, ["Vampiric Embrace"] = 30,
   -- Shaman (shields lose charges as you're hit, so these are rough; totems
   -- are timed from when you drop them)
-  ["Lightning Shield"] = 90, ["Water Shield"] = 90, ["Flame Shock"] = 12,
+  ["Lightning Shield"] = 90, ["Water Shield"] = 90, ["Flame Shock"] = 12, ["Lightning Mastery"] = 15,
   ["Searing Totem"] = 30, ["Magma Totem"] = 20, ["Strength of Earth Totem"] = 300, ["Stoneskin Totem"] = 300,
   ["Windfury Totem"] = 300, ["Grace of Air Totem"] = 300, ["Mana Spring Totem"] = 300, ["Healing Stream Totem"] = 300,
   -- Mage

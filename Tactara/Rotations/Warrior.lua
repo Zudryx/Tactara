@@ -4,8 +4,8 @@
 -- Tactara: built-in Warrior rotations for WoW Forever.
 --
 -- Priorities are based on the WoW Forever Warrior guides on Icy Veins,
--- Warcraft Tavern and Mobalytics (checked November 2026), turned into
--- one-button sequences.
+-- Warcraft Tavern and Mobalytics (checked November 2026; Arms after the
+-- December 15 class changes), turned into one-button sequences.
 --
 -- Each rotation covers level 1-60: spells you haven't learned yet are
 -- skipped automatically, so the same rotation grows as you level.
@@ -26,7 +26,7 @@ detect: Mortal Strike
 tree: Arms
 weapon: two-hand
 default: yes
-notes: Two-hander in Battle Stance. Overpower and Mortal Strike first, Slam to fill, Heroic Strike with spare Rage.
+notes: Two-hander in Battle Stance. Overpower, Spearing Strike (talent, 25) and Mortal Strike first, Slam to fill, Heroic Strike with spare Rage. Spearing Strike gives you 15 Rage, so use it whenever it's ready.
 
 # Every press: charge when out of combat, start auto-attack, stay in Battle Stance.
 [keypress]
@@ -44,6 +44,14 @@ notes: Two-hander in Battle Stance. Overpower and Mortal Strike first, Slam to f
 # Indented lines are fallbacks: if the first spell can't be cast
 # (cooldown, no proc, target above 20%), the next line is tried.
 [loop]
+# Spearing Strike gives 15 Rage since December 15 (15-second cooldown): once
+# per loop is about as often as it comes back.
+1x /cast Spearing Strike
+    /cast Mortal Strike
+    /cast Overpower
+    /cast Execute
+    /cast Slam
+    /cast Heroic Strike @unless Slam
 3x /cast Mortal Strike
     /cast Overpower
     /cast Execute
@@ -89,9 +97,10 @@ notes: Two-hander in Battle Stance. Overpower and Mortal Strike first, Slam to f
 /cast Sweeping Strikes @enemies 2
 /cast Thunder Clap @enemies 3
 /cast Overpower
-# Spearing Strike (talent): Icy Veins puts it above Mortal Strike against
-# Giants and Dragonkin. Battle Stance only.
-/cast Spearing Strike @creature Giant, Dragonkin
+# Spearing Strike (talent, Battle Stance): since December 15 it gives 15 Rage
+# instead of costing 15, every 15 seconds, so it's worth it on any target. It
+# still hits Giants and Dragonkin hardest.
+/cast Spearing Strike
 /cast Mortal Strike
 /cast Execute
 /cast Victory Rush

@@ -8,6 +8,9 @@
 -- on warcraft.wiki.gg (checked November 2026). Forever changes that matter:
 --   * Aimed Shot is trained at level 20 by every Hunter; traps work in combat.
 --   * Summon Hawk (Beast Mastery talent) shares its cooldown with Arcane Shot.
+--   * Volley has a 30-second cooldown since December 4, so on groups it comes
+--     right after Multi-Shot instead of last. Strider Kick shares a cooldown
+--     with Aimed Shot and Multi-Shot since the same day.
 --   * Sniper Shot (Marksmanship capstone) is a big 4-second shot.
 --   * Survival is a melee spec: Strider Kick, Expose Prey (Mongoose Bite
 --     without a dodge) and Lacerating Strikes.
@@ -93,11 +96,11 @@ notes: Pet first: Hunter's Mark, send the pet, Serpent Sting, then Summon Hawk /
 /cast Intimidation
 /cast Serpent Sting @nodebuff Serpent Sting
 /cast Multi-Shot @enemies 3
+/cast Volley @enemies 4
 /cast Summon Hawk
 /cast Arcane Shot
 /cast Aimed Shot
 /cast Multi-Shot
-/cast Volley @enemies 4
 
 # Hunters have no kick: Scatter Shot and Intimidation stop a cast.
 [interrupt]
@@ -176,11 +179,11 @@ notes: Ranged: Aspect of the Hawk and Trueshot Aura up, Hunter's Mark and Serpen
 /cast Rapid Fire
 /cast Serpent Sting @nodebuff Serpent Sting
 /cast Multi-Shot @enemies 3
+/cast Volley @enemies 4
 /cast Sniper Shot
 /cast Aimed Shot
 /cast Arcane Shot
 /cast Multi-Shot
-/cast Volley @enemies 4
 
 [interrupt]
 /cast Scatter Shot

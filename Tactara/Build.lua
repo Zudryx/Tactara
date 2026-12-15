@@ -58,7 +58,7 @@ local TREE_SIGNATURES = {
       "Spirit Tap", "Blackout", "Darkness", "Devouring Contagion", "Early Demise", "Shadow Focus", "Shadow Reach" },
   },
   SHAMAN = {
-    Elemental = { "Lava Burst", "Lightning Overload", "Earthbound", "Elemental Alacrity", "Elemental Fury",
+    Elemental = { "Lightning Mastery", "Lightning Overload", "Earthbound", "Elemental Alacrity", "Elemental Fury",
       "Call of Thunder", "Concussion", "Convection", "Elemental Focus", "Reverberation", "Eye of the Storm",
       "Elemental Reach", "Call of Flame", "Improved Fire Nova", "Elemental Devastation" },
     Enhancement = { "Stormstrike", "Rage of the Farseer", "Maelstrom Weapon", "Improved Stormstrike",
