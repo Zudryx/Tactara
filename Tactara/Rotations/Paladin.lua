@@ -168,6 +168,9 @@ notes: One-hander + shield. Righteous Fury and Seal of Fury (Seal of Righteousne
 /cast Exorcism @creature Undead, Demon
 /cast Holy Wrath @creature Undead, Demon @enemies 3
 /cast Hammer of Wrath
+# One target: Consecration when nothing else is ready and you have the Mana
+# (Icy Veins, November 27, and Wowhead).
+/cast Consecration
 
 [interrupt]
 /cast Hammer of Justice

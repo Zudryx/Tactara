@@ -110,7 +110,7 @@ D.TALENTS = {
   -- talent tiers: T1 = level 10, T2 = 15, ... T7 = 40
   bm = { {25, "Summon Hawk"}, {30, "Intimidation"}, {40, "Bestial Wrath"} },
   mm = { {20, "Lone Wolf"}, {25, "Trueshot Aura"}, {30, "Scatter Shot"}, {40, "Sniper Shot"} },
-  sv = { {20, "Deterrence"}, {25, "Counterattack"}, {30, "Strider Kick"}, {30, "Expose Prey"}, {40, "Lacerating Strikes"} },
+  sv = { {20, "Deterrence"}, {25, "Counterattack"}, {30, "Strider Kick"}, {30, "Expose Prey"}, {40, "Lacerating Strikes"}, {60, "Summon Hawk"} },
   assa = { {25, "Cold Blood"}, {30, "Venom"}, {35, "Seal Fate"}, {40, "Mutilate"} },
   combat = { {20, "Riposte"}, {30, "Blade Flurry"}, {40, "Adrenaline Rush"} },
   sub = { {20, "Premeditation"}, {25, "Ghostly Strike"}, {30, "Preparation"}, {30, "Hemorrhage"}, {40, "Death Mark"} },

@@ -1406,6 +1406,21 @@ do
   local fb = ns.Compile(ns.Parse(ns.GetRotationText("Mage - Fire")), "main", without("Ice Lance"))
   check(find(ff.priority, "Frostfire Bolt") < find(ff.priority, "Fireball"), "Fire with Ice Lance: Frostfire Bolt fills")
   check(not find(fb.priority, "Frostfire Bolt") and find(fb.priority, "Fireball"), "Fire without Ice Lance: Fireball fills")
+  -- Survival: Rapid Fire and Summon Hawk, then Mongoose Bite before Strider Kick
+  local sv = ns.Compile(ns.Parse(ns.GetRotationText("Hunter - Survival")), "main", env)
+  check(find(sv.priority, "Rapid Fire") < find(sv.priority, "Mongoose Bite") and find(sv.priority, "Summon Hawk") < find(sv.priority, "Mongoose Bite")
+    and find(sv.priority, "Mongoose Bite") < find(sv.priority, "Strider Kick"), "Survival: Rapid Fire, Summon Hawk, Mongoose Bite, Strider Kick")
+  check(keyText(sv):find("Rapid Fire", 1, true) and keyText(sv):find("Summon Hawk", 1, true), "Survival: the key uses Rapid Fire and Summon Hawk")
+  -- Enhancement: Flame Shock first at 60, after Stormstrike while leveling
+  local function enhAt(level)
+    return ns.Compile(ns.Parse(ns.GetRotationText("Shaman - Enhancement")), "main",
+      { isKnown = env.isKnown, hasBuff = env.hasBuff, level = level }).priority
+  end
+  check(find(enhAt(60), "Flame Shock") < find(enhAt(60), "Stormstrike"), "Enhancement at 60: Flame Shock before Stormstrike")
+  check(find(enhAt(45), "Flame Shock") > find(enhAt(45), "Stormstrike"), "Enhancement at 45: Flame Shock after Stormstrike")
+  -- Protection Paladin: Consecration on one target only when nothing else is ready
+  local pp = ns.Compile(ns.Parse(ns.GetRotationText("Paladin - Protection")), "main", env)
+  check(pp.priority[#pp.priority].spell == "Consecration" and #pp.priority[#pp.priority].live == 0, "Protection Paladin: Consecration fills last")
   -- Hunter: Volley (30-second cooldown) right after Multi-Shot on groups
   for _, name in ipairs({ "Hunter - Beast Mastery", "Hunter - Marksmanship" }) do
     local h = ns.Compile(ns.Parse(ns.GetRotationText(name)), "main", env)
