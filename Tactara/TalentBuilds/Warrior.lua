@@ -4,7 +4,7 @@
 -- Tactara: recommended Warrior talent builds for WoW Forever, level 10-60.
 --
 -- Point-by-point leveling orders from the Icy Veins leveling guides (November 2026),
--- checked against the talent trees in the game (game build 70888): every
+-- checked against the talent trees in the game (game build 71427): every
 -- row and arrow requirement is met at the level each point is taken.
 --
 -- Open /tac talents to see them on the trees, use one, or copy one and make
