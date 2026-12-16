@@ -11,7 +11,8 @@ Rotation review for mid-December: the WoW Forever class changes of December 4, 7
 - **Survival Hunter** follows Icy Veins' updated rotation: Rapid Fire is in the key and the helper (it speeds up your melee swings too), so is Summon Hawk if you take it, and Mongoose Bite comes before Strider Kick.
 - **Enhancement Shaman:** at 60, the helper puts Flame Shock up before Stormstrike, as Icy Veins and Wowhead do. While leveling it still comes after, to save Mana.
 - **Protection Paladin:** on a single target, the helper shows Consecration when nothing else is ready. Skip it when you're low on Mana.
-- The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it, and no talent build changes in this version.
+- **Balance Druid, level 60 talent build:** now the same as Icy Veins' updated build, in place of our own stopgap after the November 25 talent changes: Heart of the Wild 2 instead of Improved Starfire 2. If you follow it, Tactara asks before switching you.
+- The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it.
 
 ## 0.19.8
 - **Rogues: the helper now shows your combo points and when to spend them.** Your combo points are on the helper's icon (4/5, gold when full), and when it suggests a finisher, a line underneath says why, like "Slice and Dice: it's down, 2 combo points" or "Eviscerate: 5 combo points". Cat Druids get it too.
