@@ -170,8 +170,8 @@ name: Druid - Balance (level 60)
 class: DRUID
 tree: Balance
 level: 60
-source: Icy Veins level 60 build "Balance Default - Eclipse & DoTs" (38/0/13), November 2026; since the November 25 talent changes Moonfury's spot is Dreamstate and Improved Starfire stops at 2, so 3 points go to Reflection (Icy Veins' pick for spare points when mana is short)
-notes: Moonkin Form at the bottom of Balance, plus Restoration for Nature's Focus, Naturalist and Reflection.
+source: Icy Veins level 60 build "Balance Default - Eclipse & DoTs" (36/0/15), updated November 26, 2026
+notes: Moonkin Form at the bottom of Balance, plus Restoration for Nature's Focus, Naturalist, Reflection and Heart of the Wild.
 order:
 Starlight Wrath 5
 Genesis 5
@@ -182,12 +182,12 @@ Nature's Reach 2
 Nature's Splendor
 Insect Swarm
 Vengeance 5
-Improved Starfire 2
 Nature's Grace
 Eclipse 3
 Dreamstate 5
 Moonkin Form
 Nature's Focus 5
+Heart of the Wild 2
 Naturalist 5
 Reflection 3
 ]=])
