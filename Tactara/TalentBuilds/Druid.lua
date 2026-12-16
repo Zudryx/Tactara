@@ -47,29 +47,32 @@ ns.RegisterTalentBuild([=[
 name: Druid - Balance
 class: DRUID
 tree: Balance
-source: Icy Veins leveling build (38/0/13), November 2026; since the November 25 talent changes (Moonfury gone, Improved Starfire 2 points), those 8 points go to Vengeance, Improved Entangling Roots and Overgrowth
-notes: Insect Swarm at 33, Nature's Grace at 38, Vengeance from 48 and Moonkin Form at 53, with Restoration for Nature's Focus and Naturalist.
+source: Icy Veins leveling build (33/0/18), updated November 26, 2026
+notes: Insect Swarm at 25, Nature's Grace at 38, Eclipse from 39 and Moonkin Form at 48, with Restoration for Nature's Focus, Reflection and Naturalist.
 order:
 Starlight Wrath 5
-Nature's Focus 5
-Reflection 3
 Nature's Reach 2
-Nature's Majesty 2
 Moonglow
+Nature's Majesty 2
 Nature's Splendor
 Moonglow 2
-Moon and Stars 2
+Genesis 2
 Insect Swarm
-Genesis 4
+Nature's Focus 5
+Reflection 3
+Genesis 3
+Moon and Stars
 Nature's Grace
-Genesis
-Naturalist 5
 Eclipse 3
-Vengeance 5
-Moonkin Form
+Moon and Stars
 Improved Starfire 2
-Improved Entangling Roots 3
-Overgrowth 2
+Vengeance 3
+Moonkin Form
+Vengeance 2
+Naturalist 2
+Bloom
+Naturalist 3
+Heart of the Wild 4
 ]=])
 
 ns.RegisterTalentBuild([=[
@@ -141,26 +144,26 @@ name: Druid - Feral Bear (level 60)
 class: DRUID
 tree: Feral
 level: 60
-source: Icy Veins level 60 build "Bear Tank Only" (9/32/10), November 2026
-notes: Primal Bite at the bottom of Feral, plus Restoration for Heart of the Wild and Naturalist; Balance for Genesis and Nature's Majesty.
+source: Icy Veins level 60 build "Bear Tank Focused" (0/41/10), updated December 13, 2026
+notes: Built to tank: Natural Reaction for dodge, with Primal Bite and Shifting Power at the bottom of Feral, plus Restoration for Heart of the Wild and Naturalist.
 order:
 Ferocity 5
 Feral Swiftness 2
 Feral Instinct 3
 Thick Hide 3
+Shredding Attacks 3
 Savage Fury 2
 Feral Charge
 Sharpened Claws 2
 Predatory Strikes 3
 Lacerate
-Blood Frenzy
+Predatory Discipline
 Leader of the Pack
 Natural Instinct 2
 Rend and Tear 5
+Natural Reaction 5
 Primal Bite
-Genesis 5
-Nature's Majesty 2
-Nature's Reach 2
+Shifting Power
 Heart of the Wild 5
 Naturalist 5
 ]=])

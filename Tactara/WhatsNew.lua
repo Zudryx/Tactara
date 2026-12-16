@@ -17,7 +17,12 @@ ns.WHATS_NEW = {
     "- **Survival Hunter** follows Icy Veins' updated rotation: Rapid Fire is in the key and the helper (it speeds up your melee swings too), so is Summon Hawk if you take it, and Mongoose Bite comes before Strider Kick.",
     "- **Enhancement Shaman:** at 60, the helper puts Flame Shock up before Stormstrike, as Icy Veins and Wowhead do. While leveling it still comes after, to save Mana.",
     "- **Protection Paladin:** on a single target, the helper shows Consecration when nothing else is ready. Skip it when you're low on Mana.",
-    "- **Balance Druid, level 60 talent build:** now the same as Icy Veins' updated build, in place of our own stopgap after the November 25 talent changes: Heart of the Wild 2 instead of Improved Starfire 2. If you follow it, Tactara asks before switching you.",
+    "- **Talent builds updated to the latest Icy Veins guides** (changed November 26 to December 13). If you follow one of these, Tactara asks before switching you to the new version:",
+    "  - **Balance Druid:** both builds are now Icy Veins' own, in place of our stopgap after the November 25 talent changes. Leveling: Insect Swarm at 25 and Moonkin Form at 48 (they were 33 and 53). Level 60: Heart of the Wild 2 instead of Improved Starfire 2.",
+    "  - **Feral Bear** (level 60): all in on tanking, with Natural Reaction, Shredding Attacks and Shifting Power in place of the points in Balance.",
+    "  - **Assassination Rogue** (level 60): Aggression 3 and Efficient Strikes 2 come in; Weapon Expertise, Lightning Reflexes and Improved Expose Armor go.",
+    "  - **Enhancement Shaman:** leveling takes Anticipation, Convection and Improved Reincarnation instead of Elemental Weapons, Concussion and Totemic Focus. Level 60 moves 2 points from Elemental Weapons to Ancestral Knowledge.",
+    "  - **Holy Paladin** (level 60): Sanctified Judgement 3 instead of Improved Judgement 2 and Guardian's Favor.",
     "- The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it.",
   } },
   { version = "0.19.8", lines = {

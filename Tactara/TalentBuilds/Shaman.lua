@@ -17,14 +17,14 @@ ns.RegisterTalentBuild([=[
 name: Shaman - Enhancement
 class: SHAMAN
 tree: Enhancement
-source: Icy Veins leveling build (11/29/11), updated November 13, 2026
-notes: Built for Mana. Shamanistic Focus at 20, Stormstrike at 25, Improved Stormstrike at 30 and Mindfulness at 38, one point in Maelstrom Weapon at 43, Water Shield at 46 and Elemental Focus at 57.
+source: Icy Veins leveling build (11/29/11), updated December 7, 2026
+notes: Built for Mana. Shamanistic Focus at 20, Stormstrike at 25, Improved Stormstrike at 30 and Mindfulness at 38, one point in Maelstrom Weapon at 43, Water Shield at 46, then Convection and Elemental Focus (57).
 order:
 Thundering Strikes 5
 Mental Dexterity 3
 Ancestral Knowledge 2
 Shamanistic Focus
-Elemental Weapons 3
+Anticipation 3
 Ancestral Knowledge
 Stormstrike
 Improved Ghost Wolf 2
@@ -35,9 +35,9 @@ Tidal Focus 5
 Mindfulness 3
 Mental Quickness 2
 Maelstrom Weapon
-Totemic Focus 2
+Improved Reincarnation 2
 Water Shield
-Concussion 5
+Convection 5
 Elemental Devastation 3
 Call of Flame 2
 Elemental Focus
@@ -110,13 +110,13 @@ name: Shaman - Enhancement (level 60)
 class: SHAMAN
 tree: Enhancement
 level: 60
-source: Icy Veins level 60 build "Standard Endgame PvE" (17/34/0), November 2026
+source: Icy Veins level 60 build "Standard Endgame PvE" (17/34/0), updated December 7, 2026
 notes: Rage of the Farseer at the bottom of Enhancement, plus Elemental for Concussion and Elemental Devastation.
 order:
 Thundering Strikes 5
-Ancestral Knowledge 3
+Ancestral Knowledge 5
 Mental Dexterity 3
-Elemental Weapons 3
+Elemental Weapons
 Shamanistic Focus
 Flurry 5
 Stormstrike

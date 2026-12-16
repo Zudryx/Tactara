@@ -170,8 +170,8 @@ name: Paladin - Holy (level 60)
 class: PALADIN
 tree: Holy
 level: 60
-source: Icy Veins level 60 build "Light's Vigil" (31/8/12), updated November 16, 2026
-notes: Light's Vigil at the bottom of Holy, plus Retribution for Benediction and Conviction; Protection for Divine Intellect and Sacred Duty.
+source: Icy Veins level 60 build "Light's Vigil" (31/7/13), updated November 28, 2026
+notes: Light's Vigil at the bottom of Holy, plus Retribution for Benediction, Conviction and Sanctified Judgement; Protection for Divine Intellect and Sacred Duty.
 order:
 Spiritual Focus 5
 Healing Light 3
@@ -187,10 +187,9 @@ Boundless Light 2
 Holy Power 5
 Light's Vigil
 Divine Intellect 5
-Guardian's Favor
 Sacred Duty 2
 Benediction 5
-Improved Judgement 2
 Conviction 3
+Sanctified Judgement 3
 Pursuit of Justice 2
 ]=])
