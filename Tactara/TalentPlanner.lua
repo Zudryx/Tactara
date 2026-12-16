@@ -18,6 +18,12 @@ local ICON, GAP = 34, 10
 local CELL = ICON + GAP
 local QUESTION_MARK = 134400
 
+-- Top to bottom in the 600-high window: the trees (a title and 7 rows), the
+-- text about the build, then the talent points line (its top is at -508).
+P.TREES_TOP = -66
+P.INFO_TOP = P.TREES_TOP - 20 - 7 * CELL - 4
+P.INFO_HEIGHT = 504 + P.INFO_TOP
+
 local frame, selected, statusText
 local treePanels, talentButtons, lines = {}, {}, {}
 local listButtons, orderLines = {}, {}
@@ -405,9 +411,9 @@ local function DrawHeader()
     table.insert(parts, 1, fits and "|cffffd100For level 60.|r"
       or "|cffffd100For level 60. Your talents don't fit it: unlearn them at your class trainer (it costs gold), then use this build and click Learn all.|r")
   end
-  if selected.source then parts[#parts + 1] = selected.source end
+  if selected.source then parts[#parts] = parts[#parts] .. "  |cff888888|||r  " .. selected.source end
   if selected.notes then parts[#parts + 1] = selected.notes end
-  ui.info:SetText(table.concat(parts, "  |cff888888|||r  "))
+  ui.info:SetText(table.concat(parts, "\n"))
 end
 
 local function DrawButtons()
@@ -417,10 +423,12 @@ local function DrawButtons()
     ui.use:SetText("Switch to update")
     ui.use:SetEnabled(true)
     ui.keep:Show()
+    ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 308, 76)   -- beside "Keep mine"
   else
     ui.use:SetText(isActive and "Using this build" or "Use this build")
     ui.use:SetEnabled(selected ~= nil and not isActive)
     ui.keep:Hide()
+    ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 210, 76)
   end
   local unspent = P.tree and P.tree.unspent or 0
   local canLearn = isActive and unspent > 0 and not T.blocked
@@ -538,17 +546,22 @@ local function Build()
     end
   end)
   ui.name:SetScript("OnEscapePressed", function(self) self:ClearFocus(); if selected then self:SetText(selected.name) end end)
-  ui.info = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  ui.info:SetPoint("TOPLEFT", frame, "TOPLEFT", 212, -58)
-  ui.info:SetWidth(560)
-  ui.info:SetJustifyH("LEFT")
 
   -- trees
   ui.treeArea = CreateFrame("Frame", nil, frame)
-  ui.treeArea:SetPoint("TOPLEFT", frame, "TOPLEFT", 210, -80)
+  ui.treeArea:SetPoint("TOPLEFT", frame, "TOPLEFT", 210, P.TREES_TOP)
   ui.treeArea:SetSize(3 * (4 * CELL + 16), 7 * CELL + 30)
   ui.noTree = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   ui.noTree:SetPoint("CENTER", ui.treeArea, "CENTER")
+
+  -- about the build: under the trees, where a long text has room. The fixed
+  -- height cuts off anything longer instead of running into the line below.
+  ui.info = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  ui.info:SetPoint("TOPLEFT", frame, "TOPLEFT", 212, P.INFO_TOP)
+  ui.info:SetWidth(560)
+  ui.info:SetHeight(P.INFO_HEIGHT)
+  ui.info:SetJustifyH("LEFT")
+  ui.info:SetJustifyV("TOP")
 
   -- the build point by point
   local orderTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")

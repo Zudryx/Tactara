@@ -17,6 +17,7 @@ Rotation review for mid-December: the WoW Forever class changes of December 4, 7
   - **Assassination Rogue** (level 60): Aggression 3 and Efficient Strikes 2 come in; Weapon Expertise, Lightning Reflexes and Improved Expose Armor go.
   - **Enhancement Shaman:** leveling takes Anticipation, Convection and Improved Reincarnation instead of Elemental Weapons, Concussion and Totemic Focus. Level 60 moves 2 points from Elemental Weapons to Ancestral Knowledge.
   - **Holy Paladin** (level 60): Sanctified Judgement 3 instead of Improved Judgement 2 and Guardian's Favor.
+- **Talent planner:** the text about a build is now below the trees, so a long one no longer runs over the tree names and talent icons. When Tactara has an update for your build, the **Keep mine** button no longer covers your talent points.
 - The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it.
 
 ## 0.19.8
