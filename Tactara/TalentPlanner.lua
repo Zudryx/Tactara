@@ -547,6 +547,21 @@ local function Build()
   end)
   ui.name:SetScript("OnEscapePressed", function(self) self:ClearFocus(); if selected then self:SetText(selected.name) end end)
 
+  -- to the rotation window, the way its Talents button comes here
+  ui.rotations = Button(frame, "Rotations", 90)
+  ui.rotations:SetPoint("TOPLEFT", frame, "TOPLEFT", 690, -32)
+  ui.rotations:SetScript("OnClick", function()
+    frame:Hide()
+    ns.Editor.Show()
+  end)
+  ui.rotations:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Rotations")
+    GameTooltip:AddLine("Your rotation as text: see it, pick another one, edit it or write your own (/tac).", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  ui.rotations:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
   -- trees
   ui.treeArea = CreateFrame("Frame", nil, frame)
   ui.treeArea:SetPoint("TOPLEFT", frame, "TOPLEFT", 210, P.TREES_TOP)
