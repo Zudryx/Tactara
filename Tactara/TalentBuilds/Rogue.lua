@@ -151,30 +151,31 @@ name: Rogue - Assassination (level 60)
 class: ROGUE
 tree: Assassination
 level: 60
-source: Icy Veins level 60 build "Mutilate Assassination" (33/18/0), November 2026
-notes: Mutilate at the bottom of Assassination, plus Combat for Coup de Grace and Puncturing Wounds.
+source: Icy Veins level 60 build "Mutilate Assassination" (31/19/1), updated December 12, 2026
+notes: Mutilate at the bottom of Assassination, plus Combat for Aggression, Precision and Puncturing Wounds; Subtlety for Opportunity.
 order:
 Malice 5
 Ruthlessness 3
-Improved Expose Armor 2
 Improved Slice and Dice 3
+Vigor
 Blood Splatter
 Lethality 2
-Vile Poisons 5
+Vile Poisons 3
 Cold Blood
-Improved Poisons
+Improved Poisons 2
 Relentless Strikes 5
 Venom
 Seal Fate 3
 Mutilate
 Coup de Grace 3
-Lightning Reflexes 2
+Efficient Strikes 2
 Puncturing Wounds 3
 Precision 3
 Endurance 2
 Composure 2
 Flawless Execution
-Weapon Expertise 2
+Aggression 3
+Opportunity
 ]=])
 
 ns.RegisterTalentBuild([=[
