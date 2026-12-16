@@ -2457,6 +2457,12 @@ do
     "planner list: leveling, then level 60: " .. list)
   local ui = P.debug.ui
   check(ui.orderTitle:GetText() == "Point by point (level 60)" and ui.info:GetText():find("For level 60%."), "level 60 build: numbered by point, says it's for 60: " .. tostring(ui.info:GetText()))
+  -- the Rotations button opens the rotation window, whose Talents button comes back
+  ui.rotations:GetScript("OnClick")(ui.rotations)
+  check(not TactaraTalentPlanner:IsShown() and TactaraEditor:IsShown(), "Rotations: planner closes, rotation window opens")
+  ns.Editor.buttons.talents:GetScript("OnClick")(ns.Editor.buttons.talents)
+  check(TactaraTalentPlanner:IsShown() and not TactaraEditor:IsShown() and P.Selected().name == "Warrior - Arms (level 60)",
+    "Talents: back to the planner, on the same build")
   -- the text about the build sits under the trees and fits there, for every
   -- build of every class, even with both notices above it
   check(P.INFO_TOP <= P.TREES_TOP - 20 - 7 * 44 + 10 and P.INFO_TOP - P.INFO_HEIGHT >= -508, "build text: between the trees and the talent points line")
