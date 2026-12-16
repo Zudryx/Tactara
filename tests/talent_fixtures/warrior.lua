@@ -1,16 +1,16 @@
--- The real Warrior talent tree from WoW Forever (game build 70888), as read by
--- /tac probe talents on a level 12 Warrior. Made by tests/make_talent_fixture.py.
+-- The real Warrior talent tree from WoW Forever (game build 71427), as read by
+-- /tac probe talents on a level 13 Warrior. Made by tests/make_talent_fixture.py.
 -- id, x, y, rank, max, name, spell id, arrows to.
 return {
   class = "WARRIOR",
   { id = 105958, x = 1020, y = 2130, rank = 1, max = 3, name = "Improved Heroic Strike", spell = 12282, to = {  } },
   { id = 105957, x = 1620, y = 2130, rank = 0, max = 5, name = "Deflection", spell = 16462, to = {  } },
-  { id = 105956, x = 2220, y = 2130, rank = 1, max = 3, name = "Improved Rend", spell = 12286, to = { 105950 } },
+  { id = 105956, x = 2220, y = 2130, rank = 2, max = 3, name = "Improved Rend", spell = 12286, to = { 105950 } },
   { id = 105938, x = 5620, y = 2130, rank = 0, max = 5, name = "Booming Voice", spell = 12321, to = {  } },
   { id = 105939, x = 6220, y = 2130, rank = 0, max = 5, name = "Cruelty", spell = 12320, to = {  } },
   { id = 105974, x = 9080, y = 2130, rank = 1, max = 2, name = "Improved Bloodrage", spell = 12301, to = {  } },
   { id = 105976, x = 9680, y = 2130, rank = 0, max = 5, name = "Shield Specialization", spell = 12298, to = { 105971 } },
-  { id = 113570, x = 10280, y = 2130, rank = 0, max = 5, name = "Iron Will", spell = 12962, to = {  } },
+  { id = 113570, x = 10280, y = 2130, rank = 0, max = 3, name = "Iron Will", spell = 12962, to = {  } },
   { id = 105955, x = 1020, y = 2730, rank = 0, max = 2, name = "Improved Charge", spell = 12285, to = {  } },
   { id = 105954, x = 1620, y = 2730, rank = 0, max = 3, name = "Improved Tactical Mastery", spell = 12295, to = { 105951 } },
   { id = 105952, x = 2820, y = 2730, rank = 0, max = 2, name = "Improved Overpower", spell = 12290, to = {  } },
