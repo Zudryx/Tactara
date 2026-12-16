@@ -1807,10 +1807,13 @@ do
   local T = ns.Talents
   local FIX = dofile(root .. "/../tests/talent_fixtures/warrior.lua")
   local byId, order = {}, {}
+  -- A level 12 Warrior with these 3 points, whatever the character that made
+  -- the probe report had learned.
+  local START = { ["Improved Heroic Strike"] = 1, ["Improved Rend"] = 1, ["Improved Bloodrage"] = 1 }
   local function reset()
     byId, order = {}, {}
     for _, n in ipairs(FIX) do
-      byId[n.id] = { id = n.id, x = n.x, y = n.y, rank = n.rank, max = n.max, name = n.name, spell = n.spell, to = n.to, staged = 0 }
+      byId[n.id] = { id = n.id, x = n.x, y = n.y, rank = START[n.name] or 0, max = n.max, name = n.name, spell = n.spell, to = n.to, staged = 0 }
       order[#order + 1] = n.id
     end
   end
