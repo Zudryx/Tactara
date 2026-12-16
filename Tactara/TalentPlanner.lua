@@ -45,6 +45,16 @@ local function Button(parent, text, width)
   return b
 end
 
+-- Where a step is in its build: the level you take it at, or for a level 60
+-- build (learned all at once after a respec) which point it is.
+local function StepNumber(step)
+  return T.IsLevel60(selected) and step.index or step.level
+end
+
+local function StepWord()
+  return T.IsLevel60(selected) and "point" or "level"
+end
+
 -- The build to show for a name: the version you're following if it's the
 -- build you use (it can be older than Tactara's updated one), else the build.
 local function Resolve(name)
@@ -99,13 +109,13 @@ function P.AddPoint(node)
   local sim = T.Simulate(picks, tree)
   local last = sim.steps[#picks]
   if last.err then
-    Status(("Can't add %s at level %d: %s."):format(node.name, last.level, last.err), true)
+    Status(("Can't add %s at %s %d: %s."):format(node.name, StepWord(), StepNumber(last), last.err), true)
     return false
   end
   local b = Editable()
   b.picks = picks
   Save(b)
-  Status(("Level %d: %s %d/%d."):format(last.level, node.name, last.rank, node.max))
+  Status(("%s %d: %s %d/%d."):format(T.IsLevel60(selected) and "Point" or "Level", StepNumber(last), node.name, last.rank, node.max))
   return true
 end
 
@@ -121,7 +131,8 @@ function P.RemovePoint(node)
   Save(b)
   local sim = P.tree and T.Simulate(b.picks, P.tree)
   if sim and sim.firstError then
-    Status(("Took a point out of %s. Level %d no longer works: %s."):format(node.name, sim.firstError.level, sim.firstError.err), true)
+    Status(("Took a point out of %s. %s %d no longer works: %s."):format(node.name, T.IsLevel60(selected) and "Point" or "Level",
+      StepNumber(sim.firstError), sim.firstError.err), true)
   else
     Status(("Took a point out of %s."):format(node.name))
   end
@@ -145,7 +156,7 @@ local function TalentTooltip(btn)
   GameTooltip:AddLine(("Learned: %d/%d"):format(node.rank, node.max), 1, 1, 1)
   local levels = btn.levels or {}
   if #levels > 0 then
-    GameTooltip:AddLine(("In this build: %d/%d, at level %s"):format(#levels, node.max, table.concat(levels, ", ")), 0.4, 0.8, 1)
+    GameTooltip:AddLine(("In this build: %d/%d, at %s %s"):format(#levels, node.max, StepWord(), table.concat(levels, ", ")), 0.4, 0.8, 1)
   else
     GameTooltip:AddLine("Not in this build", 0.6, 0.6, 0.6)
   end
@@ -199,7 +210,7 @@ local function DrawTrees()
     for _, step in ipairs(sim.steps) do
       if step.node and not step.err then
         levels[step.node.id] = levels[step.node.id] or {}
-        table.insert(levels[step.node.id], step.level)
+        table.insert(levels[step.node.id], StepNumber(step))   -- same numbers as the list
       end
     end
   end
@@ -288,7 +299,7 @@ local function DrawOrder()
     local at60 = T.IsLevel60(selected)
     for _, step in ipairs(sim.steps) do
       local line
-      local n = at60 and step.index or step.level
+      local n = StepNumber(step)
       if step.err then
         line = ("|cffff7070%d  %s - %s|r"):format(n, step.name, step.err)
       else
@@ -411,7 +422,12 @@ local function DrawHeader()
     table.insert(parts, 1, fits and "|cffffd100For level 60.|r"
       or "|cffffd100For level 60. Your talents don't fit it: unlearn them at your class trainer (it costs gold), then use this build and click Learn all.|r")
   end
-  if selected.source then parts[#parts] = parts[#parts] .. "  |cff888888|||r  " .. selected.source end
+  if selected.source then
+    local source = selected.source
+    local s, e = source:find(" (" .. split .. ")", 1, true)      -- the split is already in front of it
+    if s then source = source:sub(1, s - 1) .. source:sub(e + 1) end
+    parts[#parts] = parts[#parts] .. "  |cff888888|||r  " .. source
+  end
   if selected.notes then parts[#parts + 1] = selected.notes end
   ui.info:SetText(table.concat(parts, "\n"))
 end

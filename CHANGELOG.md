@@ -18,7 +18,7 @@ Rotation review for mid-December: the WoW Forever class changes of December 4, 7
   - **Enhancement Shaman:** leveling takes Anticipation, Convection and Improved Reincarnation instead of Elemental Weapons, Concussion and Totemic Focus. Level 60 moves 2 points from Elemental Weapons to Ancestral Knowledge.
   - **Holy Paladin** (level 60): Sanctified Judgement 3 instead of Improved Judgement 2 and Guardian's Favor.
 - **Talent planner:** a new **Rotations** button opens the rotation window, the way that window's **Talents** button opens the planner.
-- **Talent planner:** the text about a build is now below the trees, so a long one no longer runs over the tree names and talent icons. When Tactara has an update for your build, the **Keep mine** button no longer covers your talent points.
+- **Talent planner:** the text about a build is now below the trees, so a long one no longer runs over the tree names and talent icons. On level 60 builds, the numbers on the icons now match the list on the right. When Tactara has an update for your build, the **Keep mine** button no longer covers your talent points.
 - The December 15 changes also made Warrior's Iron Will a 3-point talent. None of Tactara's builds use it.
 
 ## 0.19.8

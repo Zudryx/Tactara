@@ -2457,6 +2457,19 @@ do
     "planner list: leveling, then level 60: " .. list)
   local ui = P.debug.ui
   check(ui.orderTitle:GetText() == "Point by point (level 60)" and ui.info:GetText():find("For level 60%."), "level 60 build: numbered by point, says it's for 60: " .. tostring(ui.info:GetText()))
+  -- the icons count points like the list does; the split is written once
+  local function IconNumber(name)
+    for _, b in ipairs(P.debug.buttons) do
+      if b.node and b.node.name == name and b:IsShown() then return b.first:GetText(), b end
+    end
+  end
+  check(IconNumber("Improved Heroic Strike") == "1" and IconNumber("Mortal Strike") == "32", "level 60 build: icons count points ("
+    .. tostring(IconNumber("Improved Heroic Strike")) .. ", " .. tostring(IconNumber("Mortal Strike")) .. ")")
+  local _, splits = ui.info:GetText():gsub("32/17/2", "")
+  check(splits == 1 and ui.info:GetText():find('"Mortal Strike Two Handed", ', 1, true), "the split is shown once: " .. ui.info:GetText())
+  P.Select("Warrior - Arms")
+  check(IconNumber("Improved Rend") == "10" and IconNumber("Mortal Strike") == "40", "leveling build: icons count levels")
+  P.Select("Warrior - Arms (level 60)")
   -- the Rotations button opens the rotation window, whose Talents button comes back
   ui.rotations:GetScript("OnClick")(ui.rotations)
   check(not TactaraTalentPlanner:IsShown() and TactaraEditor:IsShown(), "Rotations: planner closes, rotation window opens")
