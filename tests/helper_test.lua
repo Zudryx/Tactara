@@ -2457,6 +2457,27 @@ do
     "planner list: leveling, then level 60: " .. list)
   local ui = P.debug.ui
   check(ui.orderTitle:GetText() == "Point by point (level 60)" and ui.info:GetText():find("For level 60%."), "level 60 build: numbered by point, says it's for 60: " .. tostring(ui.info:GetText()))
+  -- the text about the build sits under the trees and fits there, for every
+  -- build of every class, even with both notices above it
+  check(P.INFO_TOP <= P.TREES_TOP - 20 - 7 * 44 + 10 and P.INFO_TOP - P.INFO_HEIGHT >= -508, "build text: between the trees and the talent points line")
+  local function Rows(text)        -- about 100 characters fit on a line
+    local n = 0
+    for line in (text .. "\n"):gmatch("(.-)\n") do n = n + math.max(1, math.ceil(#line / 100)) end
+    return n
+  end
+  local notices = "Tactara has updated this build. You're still following the version you picked.\n"
+    .. "For level 60. Your talents don't fit it: unlearn them at your class trainer (it costs gold), then use this build and click Learn all.\n"
+  local seenBuilds, tooLong = 0, {}
+  for _, c in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+    for _, b in ipairs(T.BuildsForClass(c)) do
+      if b.builtin then
+        seenBuilds = seenBuilds + 1
+        local text = notices .. "51 points (31/19/1)  |  " .. (b.source or "") .. "\n" .. (b.notes or "")
+        if Rows(text) * 12 > P.INFO_HEIGHT then tooLong[#tooLong + 1] = b.name .. " (" .. Rows(text) .. " lines)" end
+      end
+    end
+  end
+  check(seenBuilds >= 55 and #tooLong == 0, "build text fits for all " .. seenBuilds .. " builds: " .. table.concat(tooLong, ", "))
   ui.copy:GetScript("OnClick")(ui.copy)
   local copied = P.Selected()
   check(copied and not copied.builtin and T.IsLevel60(copied) and copied.name == "Warrior - Arms (level 60) 2", "a copy of a level 60 build stays level 60: " .. tostring(copied and copied.name))
