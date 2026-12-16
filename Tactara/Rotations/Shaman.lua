@@ -94,9 +94,14 @@ notes: Melee. Pull with Lightning Bolt, then Lightning Shield (Water Shield once
 /cast Searing Totem @missing Searing Totem
 /cast Magma Totem @enemies 3 @missing Magma Totem
 /cast Fire Nova @enemies 3
+# At 60 Flame Shock goes up first (Icy Veins and Wowhead, December 2026).
+# While leveling it waits for Stormstrike, to save Mana.
+/cast Flame Shock @nodebuff Flame Shock @level 60
 /cast Rage of the Farseer
 /cast Stormstrike
-/cast Flame Shock @nodebuff Flame Shock
+/cast Flame Shock @nodebuff Flame Shock @level below 60
+# Icy Veins also casts Lightning Bolt at 5 Maelstrom Weapon stacks. The game
+# hides your buffs in a fight, so the helper can't count them: watch for it.
 /cast Earth Shock
 
 [interrupt]

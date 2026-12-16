@@ -199,7 +199,7 @@ name: Hunter - Survival
 class: HUNTER
 detect: Strider Kick
 tree: Survival
-notes: Melee Hunter: shoot as they come in, then Strider Kick, Mongoose Bite, Raptor Strike and Immolation Trap at your feet in melee. Aspect of the Beast from 30 (Aspect of the Hawk before). Keeps your pet out; if you take Lone Wolf, it stops asking for one.
+notes: Melee Hunter: shoot as they come in, then Mongoose Bite, Strider Kick, Raptor Strike and Immolation Trap at your feet in melee, Summon Hawk if you take it. Rapid Fire speeds up your melee swings too. Aspect of the Beast from 30 (Aspect of the Hawk before). Keeps your pet out; if you take Lone Wolf, it stops asking for one.
 
 [keypress]
 /petattack [harm,nodead]
@@ -218,11 +218,19 @@ notes: Melee Hunter: shoot as they come in, then Strider Kick, Mongoose Bite, Ra
 
 # Melee spells come first: at range they fail and the shots behind them fire.
 [loop]
-3x /cast Strider Kick
-    /cast Mongoose Bite
+3x /cast Mongoose Bite
+    /cast Strider Kick
     /cast Raptor Strike
     /cast Arcane Shot
     /cast Aimed Shot
+1x /cast Rapid Fire
+    /cast Strider Kick
+    /cast Raptor Strike
+    /cast Arcane Shot
+1x /cast Summon Hawk
+    /cast Strider Kick
+    /cast Raptor Strike
+    /cast Arcane Shot
 3x /cast Counterattack
     /cast Mongoose Bite
     /cast Raptor Strike
@@ -260,9 +268,14 @@ notes: Melee Hunter: shoot as they come in, then Strider Kick, Mongoose Bite, Ra
 /cast Aspect of the Monkey @missing Aspect of the Monkey @unless Aspect of the Hawk
 /cast Hunter's Mark @nodebuff Hunter's Mark
 /cast Explosive Trap @enemies 3
+# Icy Veins (November 30): Rapid Fire is the spec's main cooldown (faster melee
+# swings too); Summon Hawk if you have it, then Mongoose Bite, Strider Kick and
+# Raptor Strike as they come up.
+/cast Rapid Fire
+/cast Summon Hawk
 /cast Counterattack
-/cast Strider Kick
 /cast Mongoose Bite
+/cast Strider Kick
 /cast Raptor Strike
 /cast Immolation Trap
 /cast Serpent Sting @nodebuff Serpent Sting

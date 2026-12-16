@@ -15,7 +15,7 @@ These are the steps the scheduled rotation review follows. A person can follow t
 
 For every class in `Tactara/Rotations/` (all nine classes), check the current **WoW Forever** guides for each spec:
 
-- Icy Veins (`icy-veins.com/wow-forever/...`). Use web search results only. Icy Veins blocks automated page reading: don't try to get around that and don't scrape it.
+- Icy Veins (`icy-veins.com/wow-forever/...`). Start with its changelog (`icy-veins.com/wow-forever/changelog`): it dates every guide page change and links the current page. Open only the rotation, talent and leveling pages that changed since the last review, with the normal web page reader. A date at the top of a page can be older than its newest changelog entry, so go by the changelog. If a page refuses to load, look for its current link once in the changelog or a search, then skip it and say so; don't work around a block.
 - Warcraft Tavern (`warcrafttavern.com/forever/...`)
 - Wowhead (WoW Forever guides)
 - Mobalytics and Method (WoW Forever), when they have a guide for that spec
@@ -100,5 +100,5 @@ Where the builds come from: the Icy Veins leveling guide for each spec (`icy-vei
 
 Level 60 builds (`level: 60`, named "<Class> - <Spec> (level 60)") come from the first build on each Icy Veins spec page (`icy-veins.com/wow-forever/<spec>-<class>-<role>-pve-spec-builds-talents`; for Druid, the Cat DPS and Bear Tank builds). Those calculator links keep the final 51 points but not in an order the game would take, so Tactara lists them top row first, its main tree before the others. The tests check them like the leveling builds, except that a level 60 build only needs its own tree to have the most points (some don't go 31 deep). The tests check that every build is legal on the real tree, has 51 points, matches the split on its `source:` line and puts at least 31 points in its tree. The one exception is Shaman - Enhancement: since November 13, 2026 the Icy Veins leveling build stops at 29 in Enhancement and spends the rest on Mana talents.
 
-To re-check the builds, read every `data-talentcalculator-pointsurl` on the 27 leveling pages and the spec build pages (each page's "Last Updated" date shows which ones changed) and compare each string with the one the build was made from. A changed leveling build replaces the order in `Tactara/TalentBuilds/<Class>.lua` under the same name: players following the old version are asked before anything switches.
+To re-check the builds, use the Icy Veins changelog to see which leveling and spec build pages changed, then compare each changed page's `data-talentcalculator-pointsurl` with the one the build was made from. The normal web page reader gives a page's text but not its talent trees (no points, no calculator string). When that's all you have, don't guess: list the changed builds in the pull request and ask the owner for a screenshot of the finished tree (level 60) or the point order (leveling). A changed leveling build replaces the order in `Tactara/TalentBuilds/<Class>.lua` under the same name: players following the old version are asked before anything switches.
 
