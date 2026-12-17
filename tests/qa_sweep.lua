@@ -328,6 +328,8 @@ function GetSpellInfo(x)
   if not n then return nil end
   return n, nil, "icon:" .. n, 0, 0, 0, ID_BY_NAME[n] or 0
 end
+function GetSpellBaseCooldown() return S.auras == "hidden" and secret(6000) or 6000, 1500 end
+function UnitPowerType() return 1, "RAGE" end
 local CD = {}        -- spell -> "ready" / "cooldown" / "hidden"
 local US = {}        -- spell -> "yes" / "power" / "no" / "hidden"
 C_Spell = {

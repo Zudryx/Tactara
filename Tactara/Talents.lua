@@ -260,7 +260,8 @@ function T.UpdateSummary(old, new, tree)
   local lines = {}
   for i = 1, math.max(#old.picks, #new.picks) do
     if old.picks[i] ~= new.picks[i] then
-      lines[#lines + 1] = ("From level %d it takes %s (yours: %s)."):format(T.FIRST_LEVEL + i - 1,
+      lines[#lines + 1] = ("From %s %d it takes %s (yours: %s)."):format(T.IsLevel60(new) and "point" or "level",
+        T.IsLevel60(new) and i or T.FIRST_LEVEL + i - 1,
         new.picks[i] or "nothing", old.picks[i] or "nothing")
       break
     end
@@ -409,7 +410,7 @@ function T.PromptUpdate()
   if InCombatLockdown() then promptWaiting = true return end
   promptWaiting = false
   local tree = T.ReadTree()
-  local text = ("Tactara's |cffffd100%s|r talent build has been updated.\n\n%s\n\nSwitch to the new version, or keep following the one you picked? Until you choose, Tactara keeps following yours.")
+  local text = ("Tactara's |cffffd100%s|r talent build has been updated.\n\n%s\n\nSwitch to the new version, or keep following the one you picked? Until you choose, Tactara keeps following yours.\n\nTo see the changes on your talent trees first, pick Later and type |cffffd100/tac talents|r.")
     :format(old.name, T.UpdateSummary(old, old.newer, tree))
   ns.Print(("Tactara's %s talent build has been updated. You're still following your version: choose in the popup or in /tac talents."):format(old.name))
   if StaticPopupDialogs and StaticPopup_Show then
@@ -706,6 +707,17 @@ function T.Progress(build, tree)
     if node.rank > (sim.ranks[node.id] or 0) then offPlan[#offPlan + 1] = node.name end
   end
   return { sim = sim, pending = pending, offPlan = offPlan, next = pending[1] }
+end
+
+-- Points per talent (by node) in a build after its first `steps` picks
+-- (all of them without `steps`). Picks the game wouldn't take don't count.
+function T.PointsAt(build, tree, steps)
+  local counts = {}
+  for _, step in ipairs(T.Simulate(build.picks, tree).steps) do
+    if step.index > (steps or math.huge) then break end
+    if step.node and not step.err then counts[step.node.id] = (counts[step.node.id] or 0) + 1 end
+  end
+  return counts
 end
 
 -- A build made from the talents you have now, in an order the game would

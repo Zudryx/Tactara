@@ -31,6 +31,7 @@ Rotations are built from the WoW Forever class guides and include Forever's new 
 ## Plan your talents
 
 - **Talent planner:** `/tac talents`, or the **Tactara planner** button at the bottom of your talent window, shows your three talent trees with a build laid out point by point from level 10 to 60.
+- **See your build at any level:** drag the level slider to see the talents you'd have from 10 to 60. When Tactara updates the build you follow, the trees mark what would change before you decide.
 - **Follow Tactara's build or make your own.** Every spec of every class has a recommended leveling build and a level 60 raid and dungeon build, both from Icy Veins and checked point by point against the game's trees. At 60, Tactara asks once whether to look at the level 60 build for your spec. Start a build from scratch, copy one of Tactara's, or start from the talents you already have so there's no need to respec. The planner only lets you add points the game would take.
 - **Learn with one click.** **Learn next** and **Learn all** spend your points on the build you picked. You can also have Tactara learn them when you level up (off by default, never in combat). Otherwise you get a reminder, and the next talent glows in your talent window.
 - **Dual spec:** each spec keeps its own build and rotation choice, and Tactara switches with you.
@@ -54,6 +55,7 @@ Rotations are built from the WoW Forever class guides and include Forever's new 
 - **Sound alerts:** pick a sound for when the interrupt or defensive slot lights up. Off until you choose one.
 - **Defensives that work with hidden health:** WoW Forever hides your health from addons, so Tactara hands each defensive to the game with its health line, and the game shows the icon when you're low. Tactara never reads your health.
 - **Helper icons work like action buttons:** each shows its keybind and a cooldown sweep. It turns red when your target is out of range, blue when you're short on mana, rage or energy, and grey when it can't be used.
+- **It tells you why:** a short line under the helper gives the reason for its first icon, like "Mortal Strike: off cooldown". You can turn it off.
 - **Works with your bars:** the glow works on Blizzard's action bars and the popular action bar addons, and with spells inside your own macros. It only draws on top of your buttons and never changes them.
 
 ## Games in other languages

@@ -2,6 +2,11 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.20.0
+- **The helper says why.** The line under the helper popup now gives a reason for every suggestion, not just Rogue and Cat finishers: "Rend: missing or running out on the target", "Mortal Strike: off cooldown", "Overpower: lit up by a dodge or a proc", "Thunder Clap: 3 or more enemies". When the game hides what Tactara would need to know, it says "nothing better is ready" instead of guessing. Turn it off on the settings page (Suggestions, **Say why**) or with `/tac reasons`.
+- **Talent planner: see what an update changes.** When Tactara has updated the build you follow, the trees mark the differences: a green **+2** where the new version takes more points, a red **-3** where it takes fewer. Point at a talent for both numbers. Then choose **Switch to update** or **Keep mine** as before.
+- **Talent planner: a level slider.** On leveling builds, drag it to any level from 10 to 60 to see the talents you'd have then. The ones still to come stay grey with the level you take them at. The mouse wheel moves one level at a time.
+
 ## 0.19.9
 Rotation review for mid-December: the WoW Forever class changes of December 4, 7 and 15, and the Icy Veins rotation updates since November 24.
 - **Arms Warrior: Spearing Strike on every target.** Since December 15 it gives you 15 Rage instead of costing 15, and comes back every 15 seconds instead of 20. The helper now shows it whenever it's ready, right after Overpower (before, only against Giants and Dragonkin), and the key casts it once per loop. It's a talent you can take from 25, and it needs Battle Stance, which the key keeps you in.

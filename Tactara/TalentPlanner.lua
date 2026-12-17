@@ -29,6 +29,7 @@ local treePanels, talentButtons, lines = {}, {}, {}
 local listButtons, orderLines = {}, {}
 local ui = {}
 local clearArmed, deleteArmed = false, false
+local viewLevel            -- the level slider; nil = the whole build
 
 local function SafeFrame(ftype, name, parent, template)
   if template then
@@ -53,6 +54,13 @@ end
 
 local function StepWord()
   return T.IsLevel60(selected) and "point" or "level"
+end
+
+-- How many of the build's picks the trees show: all, or the ones you'd have
+-- at the slider's level (the first point comes at level 10).
+local function ViewSteps()
+  if not viewLevel or not selected or T.IsLevel60(selected) then return nil end
+  return viewLevel - T.FIRST_LEVEL + 1
 end
 
 -- The build to show for a name: the version you're following if it's the
@@ -114,6 +122,7 @@ function P.AddPoint(node)
   end
   local b = Editable()
   b.picks = picks
+  P.SetViewLevel(nil)      -- the new point goes at the end: show it
   Save(b)
   Status(("%s %d: %s %d/%d."):format(T.IsLevel60(selected) and "Point" or "Level", StepNumber(last), node.name, last.rank, node.max))
   return true
@@ -128,6 +137,7 @@ function P.RemovePoint(node)
   if not found then return false end
   local b = Editable()
   table.remove(b.picks, found)
+  P.SetViewLevel(nil)
   Save(b)
   local sim = P.tree and T.Simulate(b.picks, P.tree)
   if sim and sim.firstError then
@@ -160,6 +170,12 @@ local function TalentTooltip(btn)
   else
     GameTooltip:AddLine("Not in this build", 0.6, 0.6, 0.6)
   end
+  if btn.inView and btn.inView < #levels then
+    GameTooltip:AddLine(("At level %d: %d/%d"):format(viewLevel, btn.inView, node.max), 1, 1, 1)
+  end
+  if btn.newPoints then
+    GameTooltip:AddLine(("Tactara's update: %d/%d (yours: %d/%d)"):format(btn.newPoints, node.max, btn.inView or #levels, node.max), 0.4, 1, 0.4)
+  end
   GameTooltip:AddLine("Click: add a point   Right-click: take one back", 0.6, 0.8, 1)
   GameTooltip:Show()
 end
@@ -179,6 +195,8 @@ local function MakeTalentButton(parent)
   b.rank:SetPoint("BOTTOMRIGHT", 3, -3)
   b.first = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   b.first:SetPoint("TOPLEFT", 1, -1)
+  b.change = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")   -- +2 / -3: what an update changes
+  b.change:SetPoint("TOPRIGHT", 5, 5)
   b:SetScript("OnClick", function(self, mouse)
     if mouse == "RightButton" then P.RemovePoint(self.node) else P.AddPoint(self.node) end
   end)
@@ -205,7 +223,10 @@ local function DrawTrees()
   end
   ui.noTree:Hide()
   local sim = selected and T.Simulate(selected.picks, tree)
-  local levels = {}
+  local levels, steps = {}, ViewSteps()
+  local now = selected and T.PointsAt(selected, tree, steps) or {}
+  -- your build has an update: what it would change on the trees
+  local new = selected and selected.outdated and selected.newer and T.PointsAt(selected.newer, tree, steps)
   if sim then
     for _, step in ipairs(sim.steps) do
       if step.node and not step.err then
@@ -229,7 +250,8 @@ local function DrawTrees()
     panel:ClearAllPoints()
     panel:SetPoint("TOPLEFT", ui.treeArea, "TOPLEFT", (t - 1) * (4 * CELL + 16), 0)
     panel:Show()
-    local planned = sim and (sim.perTree[t] or 0) or 0
+    local planned = 0
+    for _, node in ipairs(tr.nodes) do planned = planned + (now[node.id] or 0) end
     panel.title:SetText(("%s  %d"):format(tr.name, planned))
     local pos = {}
     for _, node in ipairs(tr.nodes) do
@@ -244,10 +266,15 @@ local function DrawTrees()
       b.node = node
       b.levels = levels[node.id] or {}
       b.icon:SetTexture(SpellIcon(node.spellID))
-      local inBuild = #b.levels
+      local inBuild = now[node.id] or 0            -- at the slider's level
+      local later = inBuild == 0 and #b.levels > 0  -- in the build, but not yet
+      b.inView = inBuild
       b.icon:SetDesaturated(inBuild == 0)
       b.icon:SetAlpha(inBuild == 0 and 0.45 or 1)
-      if inBuild > 0 then
+      if later then
+        b.rank:SetText("")
+        b.first:SetText(("|cff999999%d|r"):format(b.levels[1]))
+      elseif inBuild > 0 then
         local color = node.rank >= inBuild and "|cff40ff40" or (inBuild >= node.max and "|cffffd100" or "|cffffffff")
         b.rank:SetText(("%s%d/%d|r"):format(color, inBuild, node.max))
         b.first:SetText(tostring(b.levels[1]))
@@ -259,6 +286,18 @@ local function DrawTrees()
         b.border:SetColorTexture(0.3, 0.75, 1, 1)
       else
         b.border:SetColorTexture(0, 0, 0, 0.8)
+      end
+      local change = new and (new[node.id] or 0) - inBuild or 0
+      b.newPoints = change ~= 0 and (new[node.id] or 0) or nil
+      if change > 0 then
+        b.change:SetText(("|cff40ff40+%d|r"):format(change))
+        b.border:SetColorTexture(0.2, 0.9, 0.2, 1)
+        b.icon:SetAlpha(1)
+      elseif change < 0 then
+        b.change:SetText(("|cffff5050%d|r"):format(change))
+        b.border:SetColorTexture(0.95, 0.2, 0.2, 1)
+      else
+        b.change:SetText("")
       end
       b:Show()
     end
@@ -297,6 +336,7 @@ local function DrawOrder()
     local have = {}
     -- level 60 builds are learned all at once after a respec: number the points
     local at60 = T.IsLevel60(selected)
+    local shown = ViewSteps() or math.huge
     for _, step in ipairs(sim.steps) do
       local line
       local n = StepNumber(step)
@@ -306,6 +346,7 @@ local function DrawOrder()
         have[step.node.id] = (have[step.node.id] or 0) + 1
         local learned = step.node.rank >= have[step.node.id]
         local color = learned and "|cff40ff40" or (step.index == nextIndex and "|cff4dc0ff" or "|cffffffff")
+        if step.index > shown then color = "|cff777777" end       -- after the slider's level
         line = ("%s%d  %s %d/%d%s|r"):format(color, n, step.node.name, step.rank, step.node.max,
           step.index == nextIndex and "  < next" or "")
       end
@@ -415,7 +456,17 @@ local function DrawHeader()
   local split = P.tree and T.Split(selected, P.tree) or "?"
   local parts = { ("%s points (%s)"):format(#selected.picks, split) }
   if selected.outdated then
-    table.insert(parts, 1, "|cffffd100Tactara has updated this build. You're still following the version you picked.|r")
+    local what = "Same talents, in a different order."
+    if P.tree then
+      local old, new = T.PointsAt(selected, P.tree), T.PointsAt(selected.newer, P.tree)
+      for _, node in ipairs(P.tree.list) do
+        if (old[node.id] or 0) ~= (new[node.id] or 0) then
+          what = "On the trees, |r|cff40ff40+|r|cffffd100 and |r|cffff5050-|r|cffffd100 show what the update changes."
+          break
+        end
+      end
+    end
+    table.insert(parts, 1, "|cffffd100Tactara has updated this build. You're still following your version. " .. what .. "|r")
   end
   if T.IsLevel60(selected) then
     local fits = P.tree and #T.Progress(selected, P.tree).offPlan == 0
@@ -431,6 +482,24 @@ local function DrawHeader()
   if selected.notes then parts[#parts + 1] = selected.notes end
   ui.info:SetText(table.concat(parts, "\n"))
 end
+
+local function DrawSlider()
+  local use = selected ~= nil and not T.IsLevel60(selected) and P.tree ~= nil
+  if use then ui.level:Show(); ui.levelLabel:Show() else ui.level:Hide(); ui.levelLabel:Hide() end
+  ui.levelLabel:SetText(viewLevel and ("At level |cffffd100%d|r"):format(viewLevel) or "Whole build")
+end
+
+-- Show the build as it is at this level (nil, or 60: the whole build).
+function P.SetViewLevel(level)
+  level = tonumber(level)
+  if level then level = math.max(T.FIRST_LEVEL, math.floor(level + 0.5)) end
+  if level and level >= T.MAX_LEVEL then level = nil end
+  if level == viewLevel then return end
+  viewLevel = level
+  if ui.level then ui.level:SetValue(level or T.MAX_LEVEL) end
+  P.Refresh()
+end
+function P.ViewLevel() return viewLevel end
 
 local function DrawButtons()
   local active = T.ActiveBuild()
@@ -477,6 +546,7 @@ function P.Refresh()
   if selected then selected = Resolve(selected.name) end
   DrawList()
   DrawHeader()
+  DrawSlider()
   DrawTrees()
   DrawOrder()
   DrawButtons()
@@ -562,6 +632,37 @@ local function Build()
     end
   end)
   ui.name:SetScript("OnEscapePressed", function(self) self:ClearFocus(); if selected then self:SetText(selected.name) end end)
+
+  -- the level slider: your talents at that level, for leveling builds. Drawn
+  -- here rather than from a game template, so it looks the same whatever the
+  -- client has.
+  ui.levelLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  ui.levelLabel:SetPoint("TOP", frame, "TOPLEFT", 582, -30)
+  ui.level = CreateFrame("Slider", nil, frame)
+  ui.level:SetOrientation("HORIZONTAL")
+  ui.level:SetSize(180, 16)
+  ui.level:SetPoint("TOPLEFT", frame, "TOPLEFT", 492, -43)
+  ui.level:SetHitRectInsets(0, 0, -4, -2)
+  local track = ui.level:CreateTexture(nil, "BACKGROUND")
+  track:SetPoint("LEFT", 2, 0)
+  track:SetPoint("RIGHT", -2, 0)
+  track:SetHeight(4)
+  track:SetColorTexture(0.35, 0.35, 0.35, 0.9)
+  ui.level:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+  ui.level:SetMinMaxValues(T.FIRST_LEVEL, T.MAX_LEVEL)
+  ui.level:SetValueStep(1)
+  ui.level:SetObeyStepOnDrag(true)
+  ui.level:SetValue(T.MAX_LEVEL)
+  ui.level:EnableMouseWheel(true)
+  ui.level:SetScript("OnValueChanged", function(_, value) P.SetViewLevel(value) end)
+  ui.level:SetScript("OnMouseWheel", function(_, delta) P.SetViewLevel((viewLevel or T.MAX_LEVEL) + delta) end)
+  ui.level:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("Your talents at a level")
+    GameTooltip:AddLine("Drag to see which talents this build has at any level from 10 to 60. The mouse wheel moves one level at a time.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  ui.level:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   -- to the rotation window, the way its Talents button comes here
   ui.rotations = Button(frame, "Rotations", 90)
@@ -777,6 +878,7 @@ function P.Show()
     end
     selected = pick and Resolve(pick)
   end
+  P.SetViewLevel(nil)
   frame:Show()
   P.Refresh()
 end

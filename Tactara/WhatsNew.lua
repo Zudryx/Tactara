@@ -8,6 +8,11 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.20.0", lines = {
+    "- **The helper says why.** The line under the helper popup now gives a reason for every suggestion, not just Rogue and Cat finishers: \"Rend: missing or running out on the target\", \"Mortal Strike: off cooldown\", \"Overpower: lit up by a dodge or a proc\", \"Thunder Clap: 3 or more enemies\". When the game hides what Tactara would need to know, it says \"nothing better is ready\" instead of guessing. Turn it off on the settings page (Suggestions, **Say why**) or with `/tac reasons`.",
+    "- **Talent planner: see what an update changes.** When Tactara has updated the build you follow, the trees mark the differences: a green **+2** where the new version takes more points, a red **-3** where it takes fewer. Point at a talent for both numbers. Then choose **Switch to update** or **Keep mine** as before.",
+    "- **Talent planner: a level slider.** On leveling builds, drag it to any level from 10 to 60 to see the talents you'd have then. The ones still to come stay grey with the level you take them at. The mouse wheel moves one level at a time.",
+  } },
   { version = "0.19.9", lines = {
     "Rotation review for mid-December: the WoW Forever class changes of December 4, 7 and 15, and the Icy Veins rotation updates since November 24.",
     "- **Arms Warrior: Spearing Strike on every target.** Since December 15 it gives you 15 Rage instead of costing 15, and comes back every 15 seconds instead of 20. The helper now shows it whenever it's ready, right after Overpower (before, only against Giants and Dragonkin), and the key casts it once per loop. It's a talent you can take from 25, and it needs Battle Stance, which the key keeps you in.",
@@ -37,10 +42,5 @@ ns.WHATS_NEW = {
     "- New: `/tac probe target` tests that the game still shows icons by your target's health.",
     "- `/tac probe`: the game's hidden-value checks that need more than a unit now say \"needs more than a unit\" instead of a red error.",
     "- Rotations: new checks `@level 60` / `@level below 60` (use a line only from a level, or before it) and `@targethealth 25` (only when your target is below 25%).",
-  } },
-  { version = "0.19.7", lines = {
-    "- **Enhancement Shaman now pulls with Lightning Bolt**, Icy Veins' first step at every level, and then starts auto-attack. Before Earth Shock at level 4, Lightning Bolt was your only damage spell and the rotation didn't use it, so the key and the helper showed nothing. Now the helper shows Lightning Bolt out of combat, and the key pulls with it and starts auto-attack. Every other rotation was checked at every level from 1 to 60 and none had the same gap; Tactara's tests now check this on every build.",
-    "- New: `/tac probe taint`. If you see an error saying something was \"tainted by 'Tactara'\" (one player saw it on nameplates after changing \"Stack Nameplates\" in the options), run it before you /reload. It looks through the game's own tables for anything an addon has tainted and lists each one with the addon the game blames, in a window you can copy. It also saves the report, so it survives a /reload. Read only: it changes nothing.",
-    "- Tactara's tests now check on every build that it never sets a global variable by mistake, a common way for addons to taint Blizzard code.",
   } },
 }

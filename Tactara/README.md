@@ -53,6 +53,7 @@ Every class has a rotation for each spec, built from the WoW Forever guides:
 - **Healers** (Holy Paladin, Discipline and Holy Priest, Restoration Shaman and Druid): the key can't choose who to heal, so these rotations are the solo damage you level with. You heal your group with your own keys. Self-heals still show up as orange suggestions when you're hurt.
 - **Pets** (Hunter, Warlock): every press sends your pet in, and the helper reminds you when your pet is missing.
 - **Rogues and Cat Druids:** the key can't change during a fight, so it mixes about four builders per finisher. The helper reads your combo points: it shows them on its icon (4/5) and picks the finisher the guides call for, with a line underneath saying why ("Slice and Dice: it's down, 2 combo points"). If the game ever hides them, Tactara counts your builders instead and marks the number with ~.
+- **Why this spell:** the line under the helper popup says why its first icon is there ("Rend: missing or running out on the target", "Mortal Strike: off cooldown"). If the game hides what Tactara would need to know, it just says nothing better is ready. Turn it off with `/tac reasons` or on the settings page.
 - **Forms and stances** (Warrior, Druid, Priest's Shadowform): the key moves you into the right one. Druids: after a heal in caster form, the next press shifts back.
 - **Channels** (Mind Flay, Drain Life, Arcane Missiles): pressing again during the channel cuts it short. Let it finish when you can.
 - **Ground spells** (Blizzard, Flamestrike, Rain of Fire, Volley, Hurricane) need you to aim, so they're only suggested by the helper for groups.
@@ -102,7 +103,8 @@ The `/tac` commands still work, and both always show the same settings.
   - If WoW ever stops addons from learning talents, Tactara says so once and keeps the glow.
 - **Dual spec:** each spec keeps its own build (and its own rotation choice). When you switch specs, Tactara switches too and tells you which build it's following.
 - **First time on a character,** Tactara asks once whether to open the planner. Below level 10 you can pick **At level 10** to be asked when your first talent point arrives. Turn it off for all characters on the settings page.
-- **When Tactara updates a build you're following,** nothing changes under you: you keep following the version you picked, and Tactara asks once whether to **Switch**, decide **Later**, or **Keep mine** (saved as your own build, which never changes). It says where the build changed and whether the new version needs a respec. The planner shows the same choice.
+- **When Tactara updates a build you're following,** nothing changes under you: you keep following the version you picked, and Tactara asks once whether to **Switch**, decide **Later**, or **Keep mine** (saved as your own build, which never changes). It says where the build changed and whether the new version needs a respec. The planner shows the same choice, and marks the differences on the trees: a green **+2** where the new version takes more points, a red **-3** where it takes fewer.
+- **Level slider:** on leveling builds, drag it (or use the mouse wheel) to see the talents you'd have at any level from 10 to 60.
 - The build list is grouped: **Leveling**, **Level 60** and **Yours**.
 - The level-by-level list (point by point for level 60 builds) shows what you've learned (green) and what's next (blue). Talents you have that the build doesn't use show their points in red on the trees.
 
@@ -174,6 +176,7 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 | `/tac icons` [`helper` / `key`] `1`-`10` / `all` | How many icons each display shows |
 | `/tac fade` [`helper` / `key`] `show` / `fade` / `hide` | How the displays look between fights; `/tac fade 40` sets how visible see-through is |
 | `/tac interrupts` / `/tac defensives` | Red interrupt / orange defensive suggestions on or off |
+| `/tac reasons` | The line under the helper that says why it picked the spell, on or off |
 | `/tac sound` `interrupt` / `defensive` / `buffs` <sound> / `off` | A sound when that slot lights up, or with buff reminders; `/tac sound` lists the sounds, `/tac sound test` plays them |
 | `/tac buffs` (or `/tac prepull`) `on` / `helper` / `off` | Buff reminders before and after a fight: under the helper and in chat, under the helper only, or off |
 | `/tac supplies` | Ammo, Soul Shards, reagents or totems running low (`on` / `helper` / `off`: the reminder; `ammo 300` / `shards 3`: your limits) |

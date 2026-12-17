@@ -1556,6 +1556,45 @@ do
   local pop = ns.helperPopup
   check(pop.combo:IsShown() and pop.combo:GetText() == "5/5", "the count on the icon: " .. tostring(pop.combo:GetText()))
   check(pop.label:GetText() == "Eviscerate: 5 combo points", "the reason under it: " .. tostring(pop.label:GetText()))
+  -- a reason for every other suggestion too
+  do
+    local function Why(line, usable, baseCD, cd)
+      local e = ns.Compile(ns.Parse("name: t\n[priority]\n/cast " .. line), "main", { isKnown = function() return true end }).priority[1]
+      local rU, rI, rB, rC, rP = C_Spell.IsSpellUsable, C_Spell.GetSpellInfo, GetSpellBaseCooldown, C_Spell.GetSpellCooldown, UnitPowerType
+      C_Spell.IsSpellUsable = function() if usable == "hidden" then error("secret") end return usable == "yes", usable == "power" end
+      C_Spell.GetSpellInfo = function() return { spellID = 1 } end
+      GetSpellBaseCooldown = function() return baseCD or 0, 1500 end
+      C_Spell.GetSpellCooldown = function() if cd == "hidden" then error("secret") end return cd or { isActive = false, isOnGCD = false } end
+      UnitPowerType = function() return 1, "RAGE" end
+      local text = ns.PickReason(e)
+      C_Spell.IsSpellUsable, C_Spell.GetSpellInfo, GetSpellBaseCooldown, C_Spell.GetSpellCooldown, UnitPowerType = rU, rI, rB, rC, rP
+      return text
+    end
+    for _, t in ipairs({
+      { "Rend: missing or running out on the target", "Rend @nodebuff Rend", "yes" },
+      { "Battle Shout: missing or running out", "Battle Shout @missing Battle Shout", "yes" },
+      { "Battle Shout: missing or running out, waiting for Rage", "Battle Shout @missing Battle Shout", "power" },
+      { "Mortal Strike: off cooldown", "Mortal Strike", "yes", 6000 },
+      { "Mortal Strike: waiting for Rage", "Mortal Strike", "power", 6000 },
+      { "Mortal Strike: nothing better is ready", "Mortal Strike", "yes", 6000, "hidden" },
+      { "Heroic Strike: nothing better is ready", "Heroic Strike", "yes", 0 },
+      { "Overpower: lit up by a dodge or a proc", "Overpower", "yes", 5000 },
+      { "Overpower: nothing better is ready", "Overpower", "hidden", 5000, "hidden" },
+      { "Execute: the target is low on health", "Execute", "yes" },
+      { "Thunder Clap: 3 or more enemies", "Thunder Clap @enemies 3", "yes" },
+      { "Exorcism: for this kind of target (Undead, Demon)", "Exorcism @creature Undead, Demon", "yes" },
+      { "Call Pet: your pet isn't out", "Call Pet @nopet", "yes" },
+      { "Chain Lightning: Lightning Mastery isn't up", "Chain Lightning @enemies 1 @missing Lightning Mastery", "yes" },
+    }) do
+      local got = Why(t[2], t[3], t[4], t[5])
+      check(got == t[1], ("reason: %s (got %s)"):format(t[1], tostring(got)))
+    end
+    check(ns.PickReason({ spell = "Slam", live = {}, notReady = true }) == "Slam: not ready yet" and ns.PickReason(nil) == nil, "reason: nothing ready yet")
+    SlashCmdList["TACTARA"]("reasons off")
+    check(TactaraCharDB.helperReasons == false and not pop.label:GetText():find("Eviscerate"), "/tac reasons off: no line")
+    SlashCmdList["TACTARA"]("reasons on")
+    check(TactaraCharDB.helperReasons == true and pop.label:GetText() == "Eviscerate: 5 combo points", "/tac reasons on: back")
+  end
   -- the game hides them: Tactara's own count, marked ~
   GetComboPoints = function() return "SECRET" end
   ns.TrackCast("Eviscerate"); ns.TrackCast("Sinister Strike"); ns.TrackCast("Sinister Strike")
@@ -1657,7 +1696,7 @@ do
   check(q[1] == "Ghostly Strike" and gated[1] and gated[1].spell == "Eviscerate",
     "with Hemorrhage, 3 points, Rupture not on: build, Eviscerate handed to the game: " .. tostring(q[1]))
   ns.UpdateHelperPopup()
-  check(pop.label:GetText() == "Eviscerate if your target is below 25%", "and the line says so: " .. tostring(pop.label:GetText()))
+  check(pop.label:GetText() == "Ghostly Strike: nothing better is ready (Eviscerate if your target is below 25%)", "and the line says so: " .. tostring(pop.label:GetText()))
   targetAuras["Rupture"] = { expirationTime = now + 10, duration = 16 }
   q, pull, gated = ns.HelperQueue(3, true, "priority")
   check(#gated == 0, "Rupture already on: nothing to replace")
@@ -2310,6 +2349,20 @@ do
   P.Select("Warrior - Update Test")
   check(P.Selected().outdated and P.debug.ui.use._text == "Switch to update" and P.debug.ui.keep:IsShown(),
     "planner: your version, with Switch to update and Keep mine")
+  -- what the update changes is marked on the trees: yours has Deflection 5 and
+  -- Improved Overpower 2, the update Deflection 4 and Improved Tactical Mastery 3
+  local function Mark(name)
+    for _, b in ipairs(P.debug.buttons) do
+      if b.node and b.node.name == name and b:IsShown() then return b.change:GetText(), b.newPoints end
+    end
+  end
+  check(Mark("Improved Tactical Mastery") == "|cff40ff40+3|r" and Mark("Improved Overpower") == "|cffff5050-2|r"
+    and Mark("Deflection") == "|cffff5050-1|r" and Mark("Improved Rend") == "" and select(2, Mark("Improved Rend")) == nil,
+    "update marks: +3, -2, -1, nothing: " .. tostring(Mark("Improved Tactical Mastery")) .. " " .. tostring(Mark("Improved Overpower")) .. " " .. tostring(Mark("Deflection")))
+  check(P.debug.ui.info:GetText():find("show what the update changes", 1, true), "and the text says what + and - are")
+  P.SetViewLevel(16)
+  check(Mark("Improved Tactical Mastery") == "" and Mark("Deflection") == "", "at level 16 both versions are the same")
+  P.SetViewLevel(nil)
 
   -- Switch
   dlg.OnAccept()
@@ -2467,8 +2520,33 @@ do
     .. tostring(IconNumber("Improved Heroic Strike")) .. ", " .. tostring(IconNumber("Mortal Strike")) .. ")")
   local _, splits = ui.info:GetText():gsub("32/17/2", "")
   check(splits == 1 and ui.info:GetText():find('"Mortal Strike Two Handed", ', 1, true), "the split is shown once: " .. ui.info:GetText())
+  check(not ui.level:IsShown(), "no level slider for a level 60 build")
+  check((select(2, IconNumber("Mortal Strike"))).change:GetText() == "", "no update marks without an update")
   P.Select("Warrior - Arms")
   check(IconNumber("Improved Rend") == "10" and IconNumber("Mortal Strike") == "40", "leveling build: icons count levels")
+  -- the level slider
+  local function Rank(name) local _, b = IconNumber(name); return b.rank:GetText(), b.inView end
+  check(ui.level:IsShown() and ui.levelLabel:GetText() == "Whole build" and select(2, Rank("Mortal Strike")) == 1, "slider: starts at the whole build")
+  ui.level:GetScript("OnValueChanged")(ui.level, 25)
+  local rank, inView = Rank("Deep Wounds")
+  check(P.ViewLevel() == 25 and ui.levelLabel:GetText():find("25") and inView == 2 and rank:find("2/3"), "level 25: Deep Wounds 2/3: " .. tostring(rank))
+  check(select(2, Rank("Mortal Strike")) == 0 and Rank("Mortal Strike") == "" and IconNumber("Mortal Strike") == "|cff99999940|r",
+    "level 25: Mortal Strike still to come, at 40: " .. tostring(IconNumber("Mortal Strike")))
+  check(ui.orderText:GetText():find("|cff77777726  ", 1, true) and not ui.orderText:GetText():find("|cff77777725  ", 1, true), "list: levels after 25 are grey")
+  ui.level:GetScript("OnMouseWheel")(ui.level, -1)
+  check(P.ViewLevel() == 24, "mouse wheel: one level")
+  P.SetViewLevel(3)
+  check(P.ViewLevel() == 10, "not below 10")
+  P.SetViewLevel(60)
+  check(P.ViewLevel() == nil and select(2, Rank("Mortal Strike")) == 1, "60 is the whole build")
+  -- adding a point goes back to the whole build, so you see it
+  local mine = T.SaveCustom({ name = "Slider Test", class = "WARRIOR", picks = { "Deflection" } })
+  P.Select(mine.name)
+  P.SetViewLevel(10)
+  local _, btn = IconNumber("Improved Rend")
+  P.AddPoint(btn.node)
+  check(P.ViewLevel() == nil and #P.Selected().picks == 2, "adding a point shows the whole build")
+  T.DeleteCustom("Slider Test")
   P.Select("Warrior - Arms (level 60)")
   -- the Rotations button opens the rotation window, whose Talents button comes back
   ui.rotations:GetScript("OnClick")(ui.rotations)
@@ -2484,7 +2562,7 @@ do
     for line in (text .. "\n"):gmatch("(.-)\n") do n = n + math.max(1, math.ceil(#line / 100)) end
     return n
   end
-  local notices = "Tactara has updated this build. You're still following the version you picked.\n"
+  local notices = "Tactara has updated this build. You're still following your version. On the trees, + and - show what the update changes.\n"
     .. "For level 60. Your talents don't fit it: unlearn them at your class trainer (it costs gold), then use this build and click Learn all.\n"
   local seenBuilds, tooLong = 0, {}
   for _, c in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do

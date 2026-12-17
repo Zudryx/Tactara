@@ -458,6 +458,7 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
         if LiveOK(e) and #e.live == 0 then q[1] = e.spell break end
       end
       q[1] = q[1] or comp.priority[1].spell
+      topEntry = { spell = q[1], live = {}, notReady = true }
     end
   elseif #comp.steps > 0 then
     local i = ClampIdx(comp)
@@ -526,6 +527,79 @@ function ns.ComboReason(entry)
   parts[#parts + 1] = ("%s%d combo point%s"):format(estimated and "~" or "", n, n == 1 and "" or "s")
   if not ns.IsFinisher(entry.spell) then parts[#parts + 1] = "finisher next" end
   return ("%s: %s"):format(entry.spell, table.concat(parts, ", "))
+end
+
+-- Why the helper shows any [priority] line: "Rend: missing or running out on
+-- the target", "Mortal Strike: off cooldown". Only says what Tactara knows:
+-- when the game hides a cooldown or whether a spell is usable, it falls back
+-- to "nothing better is ready", which is how the line was picked.
+local REACTIVE = {        -- spells the game only lets you use after something
+  ["Overpower"] = "lit up by a dodge or a proc", ["Execute"] = "the target is low on health",
+  ["Hammer of Wrath"] = "the target is low on health", ["Victory Rush"] = "you just got a kill",
+  ["Revenge"] = "after a block, dodge or parry", ["Riposte"] = "after a parry", ["Counterattack"] = "after a parry",
+}
+local POWER_NAMES = { RAGE = "Rage", ENERGY = "Energy", MANA = "Mana", FOCUS = "Focus" }
+
+local function PowerName()
+  local ok, name = pcall(function()
+    local _, token = UnitPowerType("player")
+    if ns.IsSecret(token) then return nil end
+    return POWER_NAMES[token]
+  end)
+  return ok and name or "resources"
+end
+
+-- Has a real cooldown, and the game says it isn't running.
+local function OffCooldown(name)
+  local ok, yes = pcall(function()
+    local info = C_Spell.GetSpellInfo(name)
+    local base = GetSpellBaseCooldown(info.spellID)
+    if ns.IsSecret(base) or not (base and base > 1500) then return false end
+    local cd = C_Spell.GetSpellCooldown(name)
+    if ns.IsSecret(cd.isActive) or ns.IsSecret(cd.duration) then return false end
+    if cd.isActive == nil and cd.duration == nil then return false end
+    return not OnCooldown(name)
+  end)
+  return ok and yes or false
+end
+
+function ns.PickReason(entry)
+  if not entry or not entry.live then return nil end
+  if entry.notReady then return entry.spell .. ": not ready yet" end
+  local combo = ns.ComboReason(entry)
+  if combo then return combo end
+  local parts = {}
+  for _, c in ipairs(entry.live) do
+    local own = c.arg == entry.spell
+    if c.kind == "missing" then
+      parts[#parts + 1] = own and "missing or running out" or (c.arg .. " isn't up")
+    elseif c.kind == "nodebuff" then
+      parts[#parts + 1] = own and "missing or running out on the target" or (c.arg .. " isn't on the target")
+    elseif c.kind == "enemies" then
+      local n = tonumber(c.arg:match("%d+")) or 2
+      if n > 1 then parts[#parts + 1] = ("%d or more enemies"):format(n) end
+    elseif c.kind == "creature" then
+      parts[#parts + 1] = "for this kind of target (" .. c.arg .. ")"
+    elseif c.kind == "nopet" then
+      parts[#parts + 1] = "your pet isn't out"
+    elseif c.kind == "health" or c.kind == "targethealth" then
+      local pct, above = HealthArg(c)
+      parts[#parts + 1] = ("%s health %s %d%%"):format(c.kind == "health" and "your" or "target", above and "above" or "below", pct)
+    end
+  end
+  local state = UsableState(entry.spell)
+  if state == "power" then
+    parts[#parts + 1] = "waiting for " .. PowerName()
+  elseif #parts == 0 then
+    local reactive = state == "yes" and REACTIVE[ns.Locale.English(entry.spell)]
+    parts[1] = reactive or (OffCooldown(entry.spell) and "off cooldown") or "nothing better is ready"
+  end
+  return ("%s: %s"):format(entry.spell, table.concat(parts, ", "))
+end
+
+-- Worth saying why: you're fighting or have an enemy targeted.
+function ns.WantsReason()
+  return InCombat() or HasHostileTarget()
 end
 
 -- What the bar highlight should point at right now (spell name or nil).
