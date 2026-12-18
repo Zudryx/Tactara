@@ -1509,7 +1509,7 @@ do
   ns.Rebuild("test")
   local key = frames.TactaraMainButton
   check(ns.compiled.main.hold and key._attrs.hold == nil and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
-  SlashCmdList["TACTARA"]("hold on")
+  SlashCmdList["TACTARA"]("`hold on`")        -- pasted with its quote marks
   local text = key._attrs.hold or ""
   check(text == "/startattack [nostealth]\n/cast Ghostly Strike\n/cast Shank\n/castsequence reset=combat Sinister Strike, Slice and Dice, "
     .. "Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate\n/cast Sinister Strike", "hold: the macro at 28: " .. text)
@@ -1536,6 +1536,21 @@ do
   inCombat = false
   fire("PLAYER_REGEN_ENABLED")
   check(key._attrs.hold == nil and key._attrs.idx == 1, "hold: off after the fight")
+  -- unknown commands say what was typed and which build answered
+  chat = {}
+  SlashCmdList["TACTARA"]("holdd")
+  check(table.concat(chat, " "):find('Unknown command "holdd" (Tactara ' .. ns.VERSION, 1, true), "unknown command: " .. table.concat(chat, " "))
+  -- /reload after an update: Hold.lua isn't loaded, the key still works
+  do
+    local h, on, set = ns.Hold, ns.HoldOn, ns.SetHold
+    ns.Hold, ns.HoldOn, ns.SetHold = { Press = function() end, Reset = function() end }, function() return nil end, nil
+    chat = {}
+    SlashCmdList["TACTARA"]("hold")
+    check(table.concat(chat, " "):find("closed and started again", 1, true), "hold without Hold.lua: says to restart WoW")
+    ns.Rebuild("test")
+    check(click(key, true) == key._attrs.step1, "and the key works")
+    ns.Hold, ns.HoldOn, ns.SetHold = h, on, set
+  end
   -- a rotation without [hold] works as always
   ns.ResolveActive = function() return "Warrior - Arms", false end
   SlashCmdList["TACTARA"]("hold on")

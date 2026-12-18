@@ -20,6 +20,11 @@
 
 local ADDON, ns = ...
 
+-- Replaced by Hold.lua. Updating with the game open and then typing /reload
+-- doesn't load a file that's new in the .toc, and the key must still work.
+ns.Hold = { Press = function() end, Reset = function() end }
+ns.HoldOn = function() return nil end
+
 -- Accept one half of each press, load the step, advance.
 --
 -- Outside a fight the key stays at the start: with no living enemy targeted

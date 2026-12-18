@@ -548,7 +548,8 @@ local HELP = {
 }
 
 local function HandleSlash(msg)
-  msg = ns.trim(msg or "")
+  -- copied commands can bring quote marks or a no-break space along
+  msg = ns.trim((msg or ""):gsub("\194\160", " "):gsub("`", ""):gsub("\226\128[\152\153\156\157]", ""))
   local cmd, rest = msg:match("^(%S*)%s*(.-)$")
   cmd = (cmd or ""):lower()
 
@@ -802,7 +803,9 @@ local function HandleSlash(msg)
     ns.Print((cmd == "interrupts" and "Interrupt suggestions " or "Defensive suggestions ") .. (cur and "on." or "off."))
   elseif cmd == "hold" then
     local v = rest:lower()
-    if v == "on" then ns.SetHold(true) elseif v == "off" then ns.SetHold(false) else ns.SetHold(not TactaraCharDB.holdCast) end
+    if not ns.SetHold then
+      ns.Print("Hold until cast needs WoW to be closed and started again after the update: /reload doesn't load new files.")
+    elseif v == "on" then ns.SetHold(true) elseif v == "off" then ns.SetHold(false) else ns.SetHold(not TactaraCharDB.holdCast) end
   elseif cmd == "reasons" or cmd == "reason" or cmd == "why" then
     local v = rest:lower()
     local cur = TactaraCharDB.helperReasons
@@ -878,7 +881,7 @@ local function HandleSlash(msg)
     TactaraDB.debug = not TactaraDB.debug
     ns.Print("Debug " .. (TactaraDB.debug and "on" or "off"))
   else
-    ns.Print("Unknown command. /tac help for the list.")
+    ns.Print(("Unknown command \"%s\" (Tactara %s). /tac help for the list."):format(cmd, ns.VersionText()))
   end
 end
 

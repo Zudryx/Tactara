@@ -226,7 +226,7 @@ local function BuildVertical()
   KeyRow("interrupt", "Interrupt key", "Casts the best interrupt you have." .. HOW)
   Button("Give keys back", "Remove", "Removes all Tactara keys. Each key goes back to what it did before.",
     function() ns.Unbind("all") end)
-  if ns.GetClassToken() == "ROGUE" then       -- the only class with [hold] sections so far
+  if ns.GetClassToken() == "ROGUE" and ns.SetHold then       -- the only class with [hold] sections so far
     Check(TactaraCharDB, "holdCast", "Hold until cast",
       "In a fight, the key waits on each builder and finisher until it's cast, so presses without enough Energy don't skip ahead. Shank and other skills with a cooldown are tried first on every press.\n\nOff: the key moves one step per press. Also /tac hold.", false,
       function() ns.SetHold(TactaraCharDB.holdCast) end)
