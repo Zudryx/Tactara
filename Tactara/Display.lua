@@ -167,7 +167,7 @@ function ns.KeyQueue(n, all)
     pull = true
   end
   local idx = btn:GetAttribute("idx") or 1
-  if idx < 1 or idx > #comp.steps then idx = 1 end
+  if idx < 1 or idx > #comp.steps or not inCombat then idx = 1 end   -- outside a fight the key plays step 1
   q[#q + 1] = ns.PickForStep(comp, idx)
   local seen = { [idx] = true }
   for _ = 1, n + #comp.steps do

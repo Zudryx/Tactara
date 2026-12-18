@@ -21,6 +21,14 @@
 local ADDON, ns = ...
 
 -- Accept one half of each press, load the step, advance.
+--
+-- Outside a fight the key stays at the start: with no living enemy targeted
+-- it doesn't move at all, and on an enemy every press plays the first step
+-- until the fight starts, which then goes on with the second. So extra
+-- presses after a kill, or while you run up to the next enemy, don't use up
+-- the opener. [combat] and [harm] are macro conditions: the game doesn't let
+-- this snippet see cooldowns, the time or whether a cast worked (checked in
+-- Blizzard's RestrictedEnvironment.lua for WoW Forever, December 2026).
 local PRE_CLICK = [=[
   local want = self:GetAttribute("useKeyDown")
   if want ~= nil then
@@ -30,11 +38,13 @@ local PRE_CLICK = [=[
   local n = self:GetAttribute("numSteps") or 0
   if n < 1 then return false end
   local idx = self:GetAttribute("idx") or 1
-  if idx < 1 or idx > n then idx = 1 end
+  local fighting = SecureCmdOptionParse("[combat] 1; 0") == "1"
+  if idx < 1 or idx > n or not fighting then idx = 1 end
   self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
   self:SetAttribute("lastIdx", idx)
   local nxt = idx + 1
   if nxt > n then nxt = self:GetAttribute("loopStart") or 1 end
+  if not fighting and SecureCmdOptionParse("[harm,nodead] 1; 0") ~= "1" then nxt = 1 end
   self:SetAttribute("idx", nxt)
 ]=]
 

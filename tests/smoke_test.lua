@@ -75,6 +75,13 @@ DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) table.insert(chat, m) end }
 C_Timer = { After = function(d, f) table.insert(timers, f) end }
 local function runTimers() local n = 0 while #timers > 0 and n < 100 do n = n + 1; table.remove(timers, 1)() end end
 function InCombatLockdown() return inCombat end
+local enemyTargeted = false
+-- the two macro conditions the key's snippet asks about
+function SecureCmdOptionParse(o)
+  if o == "[combat] 1; 0" then return inCombat and "1" or "0" end
+  if o == "[harm,nodead] 1; 0" then return enemyTargeted and "1" or "0" end
+  error("condition not in the stand-in: " .. tostring(o))
+end
 function UnitClass() return "Warrior", "WARRIOR", 1 end
 function UnitExists(u) return false end
 function UnitCanAttack() return false end
@@ -164,6 +171,7 @@ print("chat after login:"); for _, m in ipairs(chat) do print("  " .. m) end
 chat = {}
 
 -- key-down press fires; key-up of the same press is ignored
+inCombat = true
 local first = click(main, true)
 check(first and first:find("Battle Shout"), "first press = opener Battle Shout: " .. tostring(first))
 check(click(main, false) == nil, "key-up half ignored")
@@ -179,6 +187,7 @@ SlashCmdList.TACTARA("errors")
 -- loops back to loopStart, never back to opener
 for _ = 1, 20 do local c = click(main, true); check(not c:find("Battle Shout"), "opener not repeated in loop") end
 check(ns.display and ns.display.icons[1]._texture ~= nil, "display updated")
+inCombat = false
 
 ---------------------------------------------------------------------------
 -- Level up to 4 out of combat: Rend + Charge appear
@@ -204,6 +213,18 @@ inCombat = false
 fire("PLAYER_REGEN_ENABLED")
 check(main._attrs.idx == 1, "sequence restarts at opener after combat")
 check(main._attrs.numSteps ~= before or true, "rebuilt after combat")
+
+-- Pressing on after the fight (reported December 2026: the key didn't seem to
+-- reset): with no enemy it stays at the start, on an enemy it plays step 1
+-- until the fight starts, and the fight goes on from step 2.
+local step1, step2 = main._attrs.step1, main._attrs.step2
+for _ = 1, 4 do check(click(main, true) == step1 and main._attrs.idx == 1, "no enemy: the key stays at the start") end
+enemyTargeted = true
+for _ = 1, 3 do check(click(main, true) == step1 and main._attrs.idx == 2, "enemy, no fight yet: step 1 each press") end
+inCombat = true
+check(click(main, true) == step2 and main._attrs.idx ~= 2, "fight started: step 2")
+inCombat, enemyTargeted = false, false
+check(click(main, true) == step1 and main._attrs.idx == 1, "fight over: back to step 1 even before the reset event")
 
 ---------------------------------------------------------------------------
 -- @ifmissing: Battle Shout drops out of the opener while the buff is up

@@ -224,6 +224,12 @@ function UnitIsUnit(a, b) return a == b end
 function UnitOnTaxi() return false end
 function IsMounted() return S.mounted and true or false end
 function InCombatLockdown() return S.combat and true or false end
+-- the two macro conditions the key's snippet asks about
+function SecureCmdOptionParse(o)
+  if o == "[combat] 1; 0" then return S.combat and "1" or "0" end
+  if o == "[harm,nodead] 1; 0" then return S.target and "1" or "0" end
+  error("condition not in the stand-in: " .. tostring(o))
+end
 function UnitAffectingCombat(u) return S.combat and true or false end
 function UnitCreatureType(u)
   if u ~= "target" or not S.target then return nil end

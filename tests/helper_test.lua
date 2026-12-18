@@ -174,6 +174,12 @@ C_Spell.IsSpellUsable = function(name)
   return u[1], u[2]
 end
 local hasTarget = false
+-- the two macro conditions the key's snippet asks about
+function SecureCmdOptionParse(o)
+  if o == "[combat] 1; 0" then return inCombat and "1" or "0" end
+  if o == "[harm,nodead] 1; 0" then return hasTarget and "1" or "0" end
+  error("condition not in the stand-in: " .. tostring(o))
+end
 local nameplates = 0
 local playerAuras, targetAuras = {}, {}
 function UnitExists(u)
