@@ -2539,12 +2539,24 @@ do
   check(select(2, Rank("Mortal Strike")) == 0 and Rank("Mortal Strike") == "" and IconNumber("Mortal Strike") == "|cff99999940|r",
     "level 25: Mortal Strike still to come, at 40: " .. tostring(IconNumber("Mortal Strike")))
   check(ui.orderText:GetText():find("|cff77777726  ", 1, true) and not ui.orderText:GetText():find("|cff77777725  ", 1, true), "list: levels after 25 are grey")
+  -- it highlights the talent taken at that level, not your next point (25:
+  -- Spearing Strike; next for this character: Improved Rend)
+  local function Marked()
+    local out = {}
+    for _, b in ipairs(P.debug.buttons) do if b:IsShown() and b.marked then out[#out + 1] = b.node.name end end
+    return table.concat(out, ",")
+  end
+  check(Marked() == "Spearing Strike" and ui.orderText:GetText():find("|cff4dc0ff25  Spearing Strike 1/1  <|r", 1, true)
+    and not ui.orderText:GetText():find("< next", 1, true), "level 25: Spearing Strike is the one highlighted: " .. Marked())
   ui.level:GetScript("OnMouseWheel")(ui.level, -1)
   check(P.ViewLevel() == 24, "mouse wheel: one level")
+  check(Marked() == "Deep Wounds", "level 24: Deep Wounds: " .. Marked())
   P.SetViewLevel(3)
   check(P.ViewLevel() == 10, "not below 10")
   P.SetViewLevel(60)
   check(P.ViewLevel() == nil and select(2, Rank("Mortal Strike")) == 1, "60 is the whole build")
+  local nextUp = T.Progress(T.ActiveBuild(), P.tree).next
+  check(Marked() == nextUp.node.name and ui.orderText:GetText():find("< next", 1, true), "whole build: your next point again: " .. Marked())
   -- adding a point goes back to the whole build, so you see it
   local mine = T.SaveCustom({ name = "Slider Test", class = "WARRIOR", picks = { "Deflection" } })
   P.Select(mine.name)

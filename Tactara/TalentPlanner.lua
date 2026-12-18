@@ -235,7 +235,15 @@ local function DrawTrees()
       end
     end
   end
-  local nextStep = selected and T.ActiveBuild() and T.ActiveBuild().name == selected.name and T.Progress(selected, tree).next
+  -- the highlighted talent: with the slider, the one taken at its level;
+  -- otherwise your next point, on the build you follow
+  local marked
+  if steps then
+    marked = sim.steps[steps]
+    if marked and marked.err then marked = nil end
+  elseif selected and T.ActiveBuild() and T.ActiveBuild().name == selected.name then
+    marked = T.Progress(selected, tree).next
+  end
   local bi, li = 0, 0
   for t, tr in ipairs(tree.trees) do
     local panel = treePanels[t]
@@ -282,8 +290,10 @@ local function DrawTrees()
         b.rank:SetText(node.rank > 0 and ("|cffff7070%d/%d|r"):format(node.rank, node.max) or "")
         b.first:SetText("")
       end
-      if nextStep and nextStep.node == node then
+      b.marked = marked ~= nil and marked.node == node
+      if b.marked then
         b.border:SetColorTexture(0.3, 0.75, 1, 1)
+        b.icon:SetAlpha(1)      -- solid, so the color only shows around it
       else
         b.border:SetColorTexture(0, 0, 0, 0.8)
       end
@@ -346,9 +356,12 @@ local function DrawOrder()
         have[step.node.id] = (have[step.node.id] or 0) + 1
         local learned = step.node.rank >= have[step.node.id]
         local color = learned and "|cff40ff40" or (step.index == nextIndex and "|cff4dc0ff" or "|cffffffff")
-        if step.index > shown then color = "|cff777777" end       -- after the slider's level
-        line = ("%s%d  %s %d/%d%s|r"):format(color, n, step.node.name, step.rank, step.node.max,
-          step.index == nextIndex and "  < next" or "")
+        local tag = step.index == nextIndex and "  < next" or ""
+        if ViewSteps() then                                       -- the slider's level, and what comes after it
+          tag = step.index == shown and "  <" or ""
+          if step.index == shown then color = "|cff4dc0ff" elseif step.index > shown then color = "|cff777777" end
+        end
+        line = ("%s%d  %s %d/%d%s|r"):format(color, n, step.node.name, step.rank, step.node.max, tag)
       end
       text[#text + 1] = line
     end
