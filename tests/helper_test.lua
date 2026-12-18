@@ -1567,13 +1567,14 @@ do
   K.Event("UI_ERROR_MESSAGE", 1, "Ability is not ready yet.")
   K.Before(key, true); K.Event("UNIT_SPELLCAST_SENT", "player", "x", "guid", "Slam"); K.After(key, true)
   K.Event("UNIT_SPELLCAST_SENT", "player", "x", "guid", "Hamstring")
+  K.Event("UNIT_SPELLCAST_SENT", "player", "x", "guid", first)
   inCombat = false
   K.Event("PLAYER_REGEN_ENABLED"); runTimers()
   check(title == "Tactara key probe" and not K.on, "key probe: the report opens after the fight")
   text = text or ""
   check(text:find("2 presses, 1 casts", 1, true), "key probe: one line per press, not per half of it: " .. text:sub(1, 400))
   for _, want in ipairs({ "PRESS step 1, out of combat", first .. " on cooldown", "CAST Rend", "game says: Ability is not ready yet.", "the key sent: Slam",
-    "sent by something else: Hamstring", "fight starts", "step 1 = " }) do
+    "sent by something else: Hamstring", "sent, probably queued by the key: " .. first, "fight starts", "step 1 = " }) do
     check(text:find(want, 1, true), "key probe: shows " .. want .. ": " .. text)
   end
   ns.ShowCopyText, inCombat, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable, C_Spell.GetSpellName = realShow, savedCombat, savedCd, savedUse, realName
@@ -1601,17 +1602,21 @@ do
   inCombat, hasTarget = false, true
   ns.Rebuild("test")
   local key = frames.TactaraMainButton
-  check(ns.compiled.main.hold and key._attrs.hold == nil and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
+  check(ns.compiled.main.hold and (key._attrs.numHold or 0) == 0 and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
   SlashCmdList["TACTARA"]("`hold on`")        -- pasted with its quote marks
-  local text = key._attrs.hold or ""
-  check(text == "/startattack [nostealth]\n/cast Ghostly Strike\n/cast Shank\n/castsequence reset=combat Sinister Strike, Slice and Dice, "
-    .. "Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate\n/cast Sinister Strike", "hold: the macro at 28: " .. text)
+  local attack = "/startattack [nostealth]\n"
+  local text = attack .. "/castsequence reset=combat Sinister Strike, Slice and Dice, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate"
+  local turns = { text, attack .. "/cast Ghostly Strike", text, attack .. "/cast Shank", text, attack .. "/cast Sinister Strike" }
+  check(key._attrs.numHold == 6, "hold: six turns at 28: " .. tostring(key._attrs.numHold))
   check(click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "hold: before the fight, step 1 as always")
   inCombat = true
-  for _ = 1, 5 do check(click(key, true) == text, "hold: the same macro on every press of the fight") end
+  for i = 1, 14 do
+    local got, want = click(key, true), turns[(i - 1) % 6 + 1]
+    check(got == want, "hold: press " .. i .. " of the fight: " .. tostring(got))
+  end
   ns.lastClicked = key
   local function Bar() return table.concat(ns.KeyQueue(3), ",") end
-  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: five presses without a cast don't move the key bar: " .. Bar())
+  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: presses without a cast don't move the key bar: " .. Bar())
   local function Cast(n) ns.Hold.frame._scripts.OnEvent(ns.Hold.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", n) end
   Cast("Shank")
   check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: Shank isn't in the sequence")
@@ -1625,10 +1630,10 @@ do
   click(key, true); Cast("Sinister Strike")
   check(Bar():find("^Slice and Dice"), "hold: second time around")
   SlashCmdList["TACTARA"]("hold off")
-  check(key._attrs.hold == text and ns.rebuildAfterCombat, "hold: switched off in a fight, it waits for the end")
+  check(key._attrs.hold1 == text and ns.rebuildAfterCombat, "hold: switched off in a fight, it waits for the end")
   inCombat = false
   fire("PLAYER_REGEN_ENABLED")
-  check(key._attrs.hold == nil and key._attrs.idx == 1, "hold: off after the fight")
+  check(key._attrs.hold1 == nil and key._attrs.hold6 == nil and key._attrs.numHold == 0 and key._attrs.holdTurn == 1 and key._attrs.idx == 1, "hold: off after the fight")
   -- unknown commands say what was typed and which build answered
   chat = {}
   SlashCmdList["TACTARA"]("holdd")
@@ -1647,7 +1652,7 @@ do
   -- a rotation without [hold] works as always
   ns.ResolveActive = function() return "Warrior - Arms", false end
   SlashCmdList["TACTARA"]("hold on")
-  check(ns.compiled.main.hold == nil and key._attrs.hold == nil, "hold: nothing for a rotation without it")
+  check(ns.compiled.main.hold == nil and key._attrs.numHold == 0, "hold: nothing for a rotation without it")
   SlashCmdList["TACTARA"]("hold off")
   local long = ns.Compile(ns.Parse("name: t\n[hold]\n20x /cast Sinister Strike\n/cast Eviscerate"), "main", ns.MakeEnv())
   check(long.hold == nil and long.holdTooLong and long.warnings[1]:find("[hold]", 1, true), "hold: too long for the game, not used")

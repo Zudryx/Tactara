@@ -4,7 +4,7 @@ Each `## x.y.z` section becomes the release notes for that version.
 
 ## 0.21.0
 - **Rogues: Hold until cast (new, off by default).** Normally the one-button key moves one step per press, so pressing without enough Energy skips ahead and finishers can come with only a point or two. With this on, the key waits on each builder and finisher until it's really cast: Sinister Strike, Slice and Dice, three more Sinister Strikes, Eviscerate, and around again, with your spec's own skills (Hemorrhage, Rupture, Death Mark, Mutilate) once you have them.
-  - Shank, Ghostly Strike and Riposte are tried first on every press. Adrenaline Rush, Blade Flurry and Cold Blood are up to you while it's on.
+  - Shank, Ghostly Strike and Riposte get the presses in between, so a skill on cooldown never holds up the rest. Adrenaline Rush, Blade Flurry and Cold Blood are up to you while it's on.
   - Before the fight nothing changes: Stealth and your opener work as always.
   - Turn it on at Esc > Options > AddOns > Tactara, under Keys, or with `/tac hold`. The key bar shows what it's waiting on.
   - It uses the game's own cast sequence, and one press is still one press. The AoE key doesn't change.

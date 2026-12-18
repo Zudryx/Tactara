@@ -42,7 +42,7 @@
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
 -- In [hold] (Hold until cast, see Hold.lua):
---   @first / @last               tried on every press, before / after the sequence
+--   @first / @last               gets its own turn, between presses of the sequence
 
 local ADDON, ns = ...
 ns = ns or {}
@@ -441,7 +441,7 @@ function ns.Compile(rot, which, env)
   out.openerCount = #opener
   out.loopCount = #loop
 
-  -- Hold until cast: one macro for the whole fight (see Hold.lua). Steps
+  -- Hold until cast: a few macros that take turns (see Hold.lua). Steps
   -- count in order, "4x" = four times in a row; of a step's lines the first
   -- one you know is used. Over the game's macro length: not used at all.
   if which ~= "aoe" and #rot.sections.hold > 0 then
@@ -465,13 +465,17 @@ function ns.Compile(rot, which, env)
       end
     end
     if #seq > 1 then
-      local L = {}
-      for _, list in ipairs({ pre, firstCmds, { "/castsequence reset=combat " .. table.concat(seq, ", ") }, last }) do
-        for _, cmd in ipairs(list) do L[#L + 1] = cmd end
-      end
-      local text = table.concat(L, "\n")
+      -- one skill per press: the game ends a press at the first /cast that
+      -- can't go off, so lines behind it would never be tried
+      local function turn(cmd) return #pre > 0 and (table.concat(pre, "\n") .. "\n" .. cmd) or cmd end
+      local text = turn("/castsequence reset=combat " .. table.concat(seq, ", "))
       if #text <= ns.MACRO_SOFT_LIMIT then
-        out.hold = { text = text, first = first, seq = seq }
+        local turns = {}
+        for _, list in ipairs({ firstCmds, last }) do
+          for _, cmd in ipairs(list) do turns[#turns + 1] = text; turns[#turns + 1] = turn(cmd) end
+        end
+        if #turns == 0 then turns[1] = text end
+        out.hold = { turns = turns, first = first, seq = seq }
       else
         out.holdTooLong = true
         out.warnings[#out.warnings + 1] = ("[hold] is %d characters (over %d), so Hold until cast isn't used"):format(#text, ns.MACRO_SOFT_LIMIT)

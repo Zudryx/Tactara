@@ -5,14 +5,19 @@
 --
 -- The key normally moves one step per press, because the game doesn't let it
 -- see whether a cast worked. The game's own /castsequence does wait for each
--- cast. With this on, every press during a fight runs one macro, made from
--- the rotation's [hold] section (ns.Compile):
---   the @first lines   tried on every press (skills with a cooldown)
+-- cast. With this on, the presses of a fight take turns, made from the
+-- rotation's [hold] section (ns.Compile):
 --   /castsequence      builders and finishers, each waiting until it's cast
+--   the @first lines   skills with a cooldown, one on each press in between
 --   the @last lines    when the sequence's spell can't be cast for another
 --                      reason than Energy (a finisher after a missed builder)
--- The macro is the same for the whole fight. Before the fight the key works
--- as always. One press is still one press: nothing is cast without it.
+-- like this: sequence, Shank, sequence, Ghostly Strike, sequence, Sinister
+-- Strike, and around. One skill per press, because the game ends a press at
+-- the first /cast that can't go off: with all of them in one macro (tests 88
+-- to 91), Ghostly Strike's cooldown kept everything behind it from being
+-- tried (recorded with /tac probe key, December 18, 2026).
+-- Before the fight the key works as always. One press is still one press:
+-- nothing is cast without it.
 --
 -- For the key bar, Tactara follows the sequence from your own casts. It does
 -- not ask the game (QueryCastSequence): that touches tables Blizzard's secure

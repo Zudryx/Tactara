@@ -86,8 +86,8 @@ notes: Sinister Strike to build, Slice and Dice up, Eviscerate at 5 combo points
 1x /cast Eviscerate
     /cast Sinister Strike
 
-# Hold until cast (off by default; see Hold.lua): Shank and Riposte on every press when
-# they're ready, then builders and finishers, each one until it's cast. A
+# Hold until cast (off by default; see Hold.lua): builders and finishers, each one
+# until it's cast, and Shank and Riposte on presses in between. A
 # finisher with no combo points (a missed builder) can't be cast; Sinister
 # Strike gets it going again. It has to cost more Energy than the finishers,
 # or it would take the Energy one is waiting for. Big cooldowns are up to you.

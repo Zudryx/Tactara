@@ -1305,7 +1305,8 @@ local function Accepted(down) return (down and true or false) == (ns.useKeyDown 
 function K.Before(button, down)
   if not K.on or not Accepted(down) then return end
   K.pressing, K.state = true, {}
-  local texts = { button:GetAttribute("hold") or "" }
+  local texts = {}
+  for i = 1, button:GetAttribute("numHold") or 0 do texts[#texts + 1] = button:GetAttribute("hold" .. i) or "" end
   for i = 1, button:GetAttribute("numSteps") or 0 do texts[#texts + 1] = button:GetAttribute("step" .. i) or "" end
   for _, s in ipairs(MacroSpells(table.concat(texts, "\n"))) do
     K.state[s] = ns.OnCooldown(s) and "on cooldown" or STATE[ns.UsableState(s)] or "can't tell"
@@ -1323,10 +1324,14 @@ function K.After(button, down)
   for _, s in ipairs(list) do parts[#parts + 1] = s .. " " .. (K.state[s] or "?") end
   local cp = ns.ComboPoints and ns.ComboPoints()
   if ns.IsSecret(cp) then cp = nil end
-  local label = ("PRESS %s%s, %s%s: %s"):format(ns.IsAoEButton(button) and "AoE " or "", idx == 0 and "hold" or ("step " .. tostring(idx)),
+  local which = idx == 0 and ("hold " .. ((button:GetAttribute("holdTurn") or 1) - 1)) or ("step " .. tostring(idx))
+  if ns.IsAoEButton(button) then which = "AoE " .. which end
+  K.lastSpells = {}
+  for _, s in ipairs(list) do K.lastSpells[s] = GetTime() end
+  local label = ("PRESS %s, %s%s: %s"):format(which,
     InCombatLockdown() and "in combat" or "out of combat", cp and (", combo points " .. tostring(cp)) or "", table.concat(parts, " | "))
   if K.log[K.press.at] then K.log[K.press.at] = K.log[K.press.at]:sub(1, 8) .. label end
-  K.macros[idx == 0 and "hold" or ("step " .. tostring(idx))] = text
+  K.macros[which] = text
   K.presses = K.presses + 1
   -- first skill on cooldown, a later one ready, nothing cast in the last
   -- second and a half: did the game go on to the later one?
@@ -1351,7 +1356,11 @@ function K.Event(event, ...)
     local _, _, _, id = ...
     local name = ProbeSpell(id)
     if K.pressing then K.press.tried[#K.press.tried + 1] = name end
-    Note(("    %s: %s"):format(K.pressing and "the key sent" or "sent by something else", name))
+    -- the game queues a skill pressed at the end of the global cooldown and
+    -- sends it when that ends, after the press
+    local pressed = K.lastSpells and K.lastSpells[name]
+    Note(("    %s: %s"):format(K.pressing and "the key sent" or pressed and GetTime() - pressed < 0.6 and "sent, probably queued by the key"
+      or "sent by something else", name))
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, id = ...
     K.lastCast, K.casts = GetTime(), K.casts + 1
@@ -1381,7 +1390,7 @@ function K.Start()
   K.on, K.pressing, K.fought, K.more = true, false, InCombatLockdown() and true or false, nil
   K.run = (K.run or 0) + 1
   K.log, K.macros, K.presses, K.casts, K.fallback, K.fellThrough = {}, {}, 0, 0, 0, 0
-  K.start, K.lastCast = GetTime(), 0
+  K.start, K.lastCast, K.lastSpells = GetTime(), 0, nil
   if not keyFrame then
     keyFrame = CreateFrame("Frame")
     K.frame = keyFrame

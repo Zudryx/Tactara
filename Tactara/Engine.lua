@@ -45,12 +45,16 @@ local PRE_CLICK = [=[
   if n < 1 then return false end
   local idx = self:GetAttribute("idx") or 1
   local fighting = SecureCmdOptionParse("[combat] 1; 0") == "1"
-  local hold = self:GetAttribute("hold")
-  if fighting and hold then                 -- Hold until cast: one macro for the whole fight
-    self:SetAttribute("macrotext", hold)
+  local turns = self:GetAttribute("numHold") or 0
+  if fighting and turns > 0 then            -- Hold until cast: its macros take turns
+    local t = self:GetAttribute("holdTurn") or 1
+    if t < 1 or t > turns then t = 1 end
+    self:SetAttribute("macrotext", self:GetAttribute("hold" .. t))
     self:SetAttribute("lastIdx", 0)
+    self:SetAttribute("holdTurn", t + 1)
     return
   end
+  self:SetAttribute("holdTurn", 1)
   if idx < 1 or idx > n or not fighting then idx = 1 end
   self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
   self:SetAttribute("lastIdx", idx)
@@ -284,7 +288,10 @@ function ns.Rebuild(reason)
 
   ApplyToButton(ns.mainButton, main)
   local hold = ns.HoldOn(main)
-  ns.mainButton:SetAttribute("hold", hold and hold.text or nil)
+  local turns = hold and hold.turns or {}
+  for i = 1, math.max(#turns, ns.mainButton:GetAttribute("numHold") or 0) do ns.mainButton:SetAttribute("hold" .. i, turns[i]) end
+  ns.mainButton:SetAttribute("numHold", #turns)
+  ns.mainButton:SetAttribute("holdTurn", 1)
   ns.Hold.Reset()
   ApplyToButton(ns.aoeButton, aoe)
   local im = main.interruptMacro or ""
@@ -368,9 +375,9 @@ function ns.PrintSequence(comp, title, isAoE)
   end
   local hold = not isAoE and ns.HoldOn(comp)
   if hold then
-    ns.Print("  |cff4dc0ffHold until cast|r is on. Before the fight: step 1. During it, every press:")
-    if #hold.first > 0 then ns.Print("    first, if ready: " .. table.concat(hold.first, ", ")) end
-    ns.Print("    then, each one until it's cast: " .. table.concat(hold.seq, ", "))
+    ns.Print("  |cff4dc0ffHold until cast|r is on. Before the fight: step 1. During it:")
+    ns.Print("    each one until it's cast: " .. table.concat(hold.seq, ", "))
+    if #hold.first > 0 then ns.Print("    on presses in between, if ready: " .. table.concat(hold.first, ", ")) end
     return
   end
   for i, st in ipairs(comp.steps) do

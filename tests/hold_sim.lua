@@ -3,9 +3,15 @@
 
 -- Hold until cast (Tactara/Hold.lua): plays the Rogue key through simulated
 -- fights. Loaded by tests/level_coverage.lua. Energy, the global cooldown,
--- missed attacks and combo points are modelled; /castsequence follows the
--- game's rules (moves on only when its spell is cast, starts over after the
--- fight). Energy costs are Classic's where WoW Forever's aren't known.
+-- missed attacks and combo points are modelled. Energy costs are Classic's
+-- where WoW Forever's aren't known. Macros follow what the game did in the
+-- owner's /tac probe key recording (December 18, 2026):
+--   * the first /cast that can't go off ends that press: later lines are
+--     never tried, even when they're ready
+--   * in the last 0.4 seconds of the global cooldown one skill is queued; a
+--     second one fails
+--   * /castsequence moves on only when its spell is cast, and starts over
+--     after the fight
 
 local COST = { ["Sinister Strike"] = 40, Hemorrhage = 30, Mutilate = 60, Eviscerate = 35, ["Slice and Dice"] = 25,
   Rupture = 25, ["Death Mark"] = 35, Shank = 20, ["Ghostly Strike"] = 40, Riposte = 10, ["Cold Blood"] = 0,
@@ -15,17 +21,16 @@ local CD = { Shank = 12, ["Ghostly Strike"] = 20, Riposte = 6, ["Death Mark"] = 
 local GIVES = { ["Sinister Strike"] = 1, Hemorrhage = 1, Mutilate = 2, Shank = 1, ["Ghostly Strike"] = 1 }
 local FINISHER = { Eviscerate = true, ["Slice and Dice"] = true, Rupture = true, ["Death Mark"] = true }
 
--- comp: the compiled rotation; hold: play its hold macro, else its steps.
+-- comp: the compiled rotation; hold: play its hold turns, else its steps.
 -- o: miss (chance), keep (combo points stay when the target changes), seconds,
--- enemy (seconds each one lives), pull (enemies per fight)
+-- enemy (seconds each one lives), pull (enemies per fight), every (seconds
+-- between presses), other (casts outside the sequence don't move it on)
 return function(comp, hold, o)
   local now, energy, cp, gcd, cds = 0, 100, 0, 0, {}
-  local seqIdx, step, target, r = 1, comp.loopStart, 0, { casts = 0, gap = 0, finishers = {}, evis = 0, evisCP = 0 }
-  local lastCast, resets = 0, ""
-  local function Try(s)
-    if now < gcd or (cds[s] or 0) > now or energy < (COST[s] or 0) then return false end
-    if s == "Riposte" and math.random() > 0.02 then return false end       -- only after a parry
-    if FINISHER[s] and cp == 0 then return false end
+  local seqIdx, step, turn, target = 1, comp.loopStart, 1, 0
+  local r = { casts = 0, gap = 0, finishers = {}, uses = {}, evis = 0, evisCP = 0 }
+  local lastCast, queued = 0, nil
+  local function Land(s, fromSeq)
     energy = energy - (COST[s] or 0)
     gcd, cds[s] = now + 1, now + (CD[s] or 0)
     if FINISHER[s] then
@@ -35,37 +40,46 @@ return function(comp, hold, o)
     elseif GIVES[s] and math.random() >= o.miss then
       cp = math.min(5, cp + GIVES[s])
     end
+    if hold and s == comp.hold.seq[seqIdx] and (fromSeq or not o.other) then seqIdx = seqIdx % #comp.hold.seq + 1 end
+    r.uses[s] = (r.uses[s] or 0) + 1
     r.casts, r.gap, lastCast = r.casts + 1, math.max(r.gap, now - lastCast), now
+  end
+  local function Try(s, fromSeq)                             -- false: the press ends here
+    if queued or gcd - now > 0.4 or (cds[s] or 0) > math.max(now, gcd) or energy < (COST[s] or 0) then return false end
+    if s == "Riposte" and math.random() > 0.02 then return false end       -- only after a parry
+    if FINISHER[s] and cp == 0 then return false end
+    if gcd > now then queued = { s, fromSeq } else Land(s, fromSeq) end
     return true
   end
-  local lines = {}
-  for line in (hold and comp.hold.text or ""):gmatch("[^\n]+") do lines[#lines + 1] = line end
+  local nextPress, every = 0, o.every or 0.3
   while now < o.seconds do
-    if hold then                                            -- one press: the macro's lines in order
-      for _, line in ipairs(lines) do
-        local reset, list = line:match("^/castsequence reset=(%S+) (.+)$")
-        resets = reset or resets
-        if list then
-          local seq = {}
-          for s in (list .. ", "):gmatch("(.-), ") do seq[#seq + 1] = s end
-          if Try(seq[seqIdx]) then seqIdx = seqIdx % #seq + 1 end
-        else
-          local s = line:match("^/cast (.+)$")
-          if s then Try(s) end
-        end
-      end
-    else                                                    -- one press: one step, cast or not
-      for _, s in ipairs(comp.steps[step].spells) do if Try(s) then break end end
-      step = step < #comp.steps and step + 1 or comp.loopStart
+    if queued and now >= gcd then
+      local s, fromSeq = queued[1], queued[2]
+      queued = nil
+      Land(s, fromSeq)
     end
-    now = now + 0.25                                        -- four presses a second
-    energy = math.min(100, energy + 2.5)
+    if now >= nextPress then
+      nextPress = nextPress + every
+      if hold then
+        for line in comp.hold.turns[turn]:gmatch("[^\n]+") do
+          local list, s = line:match("^/castsequence reset=combat (.+)$"), line:match("^/cast (.+)$")
+          if list then s = comp.hold.seq[seqIdx] end
+          if s and not Try(s, list ~= nil) then break end
+        end
+        turn = turn % #comp.hold.turns + 1
+      else
+        for _, s in ipairs(comp.steps[step].spells) do if not Try(s) then break end end
+        step = step < #comp.steps and step + 1 or comp.loopStart
+      end
+    end
+    now = now + 0.05
+    energy = math.min(100, energy + 0.5)
     if math.floor(now / o.enemy) ~= target then             -- a new enemy
       target = math.floor(now / o.enemy)
-      local over = target % o.pull == 0                     -- and the fight is over: rest, then the next pull
-      if over then energy, step = 100, comp.loopStart end
-      if over or resets:find("target") then seqIdx = 1 end
-      if over or not o.keep then cp = 0 end
+      if target % o.pull == 0 then                          -- and the fight is over: rest, then the next pull
+        energy, step, turn, seqIdx, queued = 100, comp.loopStart, 1, 1, nil
+        cp = 0
+      elseif not o.keep then cp = 0 end
     end
   end
   r.gap = math.max(r.gap, now - lastCast)
