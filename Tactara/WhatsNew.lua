@@ -14,6 +14,8 @@ ns.WHATS_NEW = {
     "  - Before the fight nothing changes: Stealth and your opener work as always.",
     "  - Turn it on at Esc > Options > AddOns > Tactara, under Keys, or with `/tac hold`. The key bar shows what it's waiting on.",
     "  - It uses the game's own cast sequence, and one press is still one press. The AoE key doesn't change.",
+    "- **The key bar shows what your first press really does.** Out of Stealth, a Rogue's key goes into Stealth first, but the bar jumped straight to Garrote or Cheap Shot. Now it shows Stealth, then the opener, and once you're in Stealth, the opener first. The helper does the same.",
+    "- **The first step after the pull isn't skipped anymore.** When the key opened with Garrote, Cheap Shot, Faerie Fire or Lightning Bolt, the fight went on with the second step. Now it starts with the first. Charge is unchanged.",
   } },
   { version = "0.20.0", lines = {
     "- **The helper says why.** The line under the helper popup now gives a reason for every suggestion, not just Rogue and Cat finishers: \"Rend: missing or running out on the target\", \"Mortal Strike: off cooldown\", \"Overpower: lit up by a dodge or a proc\", \"Thunder Clap: 3 or more enemies\". When the game hides what Tactara would need to know, it says \"nothing better is ready\" instead of guessing. Turn it off on the settings page (Suggestions, **Show the reason under the helper**) or with `/tac reasons`.",

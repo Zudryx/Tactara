@@ -272,6 +272,42 @@ local function LineAllowed(line, env, ignoreBuffs)
 end
 ns.LineAllowed = LineAllowed
 
+-- The presses that start a fight, in order, for how you are right now: a
+-- Rogue out of Stealth goes into Stealth first, then Garrote or Cheap Shot;
+-- in Stealth it's straight to the opener.
+function ns.PullQueue(comp)
+  local out = {}
+  if not comp then return out end
+  local ok, hidden = pcall(function() return IsStealthed() and true or false end)
+  hidden = ok and hidden
+  local function first(skip)
+    for _, p in ipairs(comp.pulls or {}) do if p.need ~= skip then return p end end
+  end
+  local a = first(hidden and "nostealth" or "stealth")
+  if a then
+    out[1] = a.spell
+    if a.need == "nostealth" then
+      for _, p in ipairs(comp.pulls) do if p.need == "stealth" then out[2] = p.spell break end end
+    end
+  end
+  return out
+end
+
+-- Where the fight goes on after a press outside it. An opener that uses the
+-- global cooldown (Garrote, Faerie Fire, Lightning Bolt) is all that press
+-- can cast, so step 1 is still to come. Charge doesn't, so step 1 goes with
+-- it; and without an opener (Stealth alone isn't one), step 1 is what starts
+-- the fight.
+local NO_GCD_PULL = { Charge = true }
+function ns.StepAfterPull(comp)
+  for _, p in ipairs(comp and comp.pulls or {}) do
+    if p.need ~= "nostealth" then
+      return NO_GCD_PULL[ns.Locale and ns.Locale.English(p.spell) or p.spell] and 2 or 1
+    end
+  end
+  return 2
+end
+
 -- Nothing to cast yet but a pull (Enhancement Shaman before Earth Shock at 4:
 -- Lightning Bolt to pull, then auto-attack). The key still sends the
 -- [keypress] lines and the displays show the pull out of combat.
@@ -307,7 +343,7 @@ ns.WeightedOrder = WeightedOrder
 function ns.Compile(rot, which, env)
   local out = {
     steps = {}, loopStart = 1, openerCount = 0, loopCount = 0,
-    spells = {}, warnings = {}, aoeFallback = false,
+    spells = {}, warnings = {}, aoeFallback = false, pulls = {},
   }
   if not rot then return out end
 
@@ -330,12 +366,17 @@ function ns.Compile(rot, which, env)
     if LineAllowed(line, env) then
       prefix[#prefix + 1] = line.cmd
       noteSpells(line)
-      if not out.pull and line.spells then
+      if line.spells then
         local conds = line.cmd:match("^/%a+%s*(%b[])")
         conds = conds and conds:lower()
         if conds and conds:find("[%[,]%s*nocombat%s*[%],]") and conds:find("[%[,]%s*harm%s*[%],]") then
           for _, s in ipairs(line.spells) do
-            if env.isKnown(s) then out.pull = s break end
+            if env.isKnown(s) then
+              out.pull = out.pull or s
+              out.pulls[#out.pulls + 1] = { spell = s,
+                need = conds:find("[%[,]%s*nostealth%s*[%],]") and "nostealth" or conds:find("[%[,]%s*stealth%s*[%],]") and "stealth" or nil }
+              break
+            end
           end
         end
       end

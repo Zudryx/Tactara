@@ -1494,6 +1494,57 @@ do
   check(ns.activeName == realActive, "back to the test's own rotation")
 end
 
+-- What the first press does (reported December 2026): out of Stealth a Rogue's
+-- key casts Stealth, so the key bar and helper show Stealth, then the opener.
+do
+  local realResolve, realEnv, savedCombat, savedTarget, realStealth = ns.ResolveActive, ns.MakeEnv, inCombat, hasTarget, IsStealthed
+  local realName, realLast = C_Spell.GetSpellName, ns.lastClicked
+  local have = { ["Sinister Strike"] = true, Eviscerate = true, ["Slice and Dice"] = true, Stealth = true, Garrote = true, Charge = true, Rend = true, ["Heroic Strike"] = true }
+  local rotation, hidden = "Rogue - Subtlety", false
+  function IsStealthed() return hidden end
+  ns.MakeEnv = function() return { isKnown = function(sp) return have[sp] == true end, hasBuff = function() return false end, level = 28 } end
+  ns.ResolveActive = function() return rotation, false end
+  C_Spell.GetSpellName = function(id) return id end
+  inCombat, hasTarget = false, true
+  ns.Rebuild("test")
+  local key = frames.TactaraMainButton
+  ns.lastClicked = key
+  local function Bar(n) return table.concat(ns.KeyQueue(n or 3), ",") end
+  local step1 = ns.PickForStep(ns.compiled.main, 1)
+  check(Bar() == "Stealth,Garrote," .. step1 and select(2, ns.KeyQueue(3)), "pull: Stealth, Garrote, step 1: " .. Bar())
+  check(Bar(1) == "Stealth", "pull: one icon shows Stealth")
+  local hq = ns.HelperQueue(3, true, "priority")
+  check(hq[1] == "Stealth" and hq[2] == "Garrote" and hq[3] ~= "Garrote", "pull: the helper too: " .. table.concat(hq, ","))
+  hidden = true
+  check(Bar(2) == "Garrote," .. step1, "pull: in Stealth, straight to Garrote: " .. Bar(2))
+  for _ = 1, 3 do check(click(key, true) == key._attrs.step1 and key._attrs.idx == 1, "pull: Garrote fills its press, the fight starts at step 1") end
+  inCombat, hidden = true, false
+  check(Bar(1) == step1 and click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "pull: in the fight, step 1, then 2")
+  inCombat = false
+  SlashCmdList["TACTARA"]("hold on")
+  check(Bar() == "Stealth,Garrote,Sinister Strike", "pull with Hold on: " .. Bar())
+  hidden = true
+  check(Bar(2) == "Garrote,Sinister Strike", "pull with Hold on, in Stealth: " .. Bar(2))
+  SlashCmdList["TACTARA"]("hold off")
+  -- a game that hides it from addons: shown as out of Stealth, no error
+  function IsStealthed() error("secret") end
+  check(Bar(1) == "Stealth", "pull: no error when the game won't say")
+  IsStealthed = function() return hidden end
+  -- before the first opener, Stealth isn't one: step 1 starts the fight
+  have.Garrote = nil
+  ns.Rebuild("test")
+  check(click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "pull: Stealth without an opener, the fight goes on with step 2")
+  hidden = true
+  check(Bar(1) == ns.PickForStep(ns.compiled.main, 1) and not select(2, ns.KeyQueue(1)), "pull: no opener, in Stealth: step 1")
+  -- Charge doesn't use the global cooldown: step 1 goes with it
+  rotation = "Warrior - Arms"
+  ns.Rebuild("test")
+  check(Bar(1) == "Charge" and click(key, true) and key._attrs.idx == 2, "pull: Charge, then step 2")
+  ns.ResolveActive, ns.MakeEnv, C_Spell.GetSpellName, ns.lastClicked, IsStealthed = realResolve, realEnv, realName, realLast, realStealth
+  inCombat, hasTarget = savedCombat, savedTarget
+  ns.Rebuild("test")
+end
+
 -- Hold until cast (Hold.lua): the same macro on every press of a fight, the
 -- key bar following your casts, and nothing changed while it's off.
 do

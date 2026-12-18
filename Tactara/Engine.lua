@@ -29,7 +29,8 @@ ns.HoldOn = function() return nil end
 --
 -- Outside a fight the key stays at the start: with no living enemy targeted
 -- it doesn't move at all, and on an enemy every press plays the first step
--- until the fight starts, which then goes on with the second. So extra
+-- until the fight starts, which then goes on with the second (or with the
+-- first after a pull that fills that press: ns.StepAfterPull). So extra
 -- presses after a kill, or while you run up to the next enemy, don't use up
 -- the opener. [combat] and [harm] are macro conditions: the game doesn't let
 -- this snippet see cooldowns, the time or whether a cast worked (checked in
@@ -55,7 +56,9 @@ local PRE_CLICK = [=[
   self:SetAttribute("lastIdx", idx)
   local nxt = idx + 1
   if nxt > n then nxt = self:GetAttribute("loopStart") or 1 end
-  if not fighting and SecureCmdOptionParse("[harm,nodead] 1; 0") ~= "1" then nxt = 1 end
+  if not fighting then
+    if SecureCmdOptionParse("[harm,nodead] 1; 0") ~= "1" or self:GetAttribute("afterPull") == 1 then nxt = 1 end
+  end
   self:SetAttribute("idx", nxt)
 ]=]
 
@@ -190,6 +193,7 @@ local function ApplyToButton(b, comp)
   for i = n + 1, old do b:SetAttribute("step" .. i, nil) end
   b:SetAttribute("numSteps", n)
   b:SetAttribute("loopStart", comp and comp.loopStart or 1)
+  b:SetAttribute("afterPull", ns.StepAfterPull(comp))
   b:SetAttribute("idx", 1)
   b:SetAttribute("macrotext", "")
   return true
@@ -356,7 +360,8 @@ function ns.PrintSequence(comp, title, isAoE)
   local note = (isAoE and comp.aoeFallback) and " (no [aoe] section, using [loop])" or ""
   ns.Print(("%s - %s%s"):format(title, ns.activeName or "?", note))
   if comp.pull then
-    ns.Print(("  0. |cffff8800pull|r %s (first press while out of combat)"):format(comp.pull))
+    local pulls = ns.PullQueue(comp)
+    ns.Print(("  0. |cffff8800pull|r %s (first press while out of combat)"):format(#pulls > 0 and table.concat(pulls, ", then ") or comp.pull))
   end
   if comp.prefix and #comp.prefix > 0 then
     ns.Print("  every press: " .. table.concat(comp.prefix, " ; "))

@@ -430,9 +430,11 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
     end
     return q, pull
   end
-  if not InCombat() and comp.pull and (forDisplay or ns.SpellReady(comp.pull)) then
-    q[1] = comp.pull
-    pull = true
+  if not InCombat() then
+    for _, s in ipairs(ns.PullQueue(comp)) do
+      if #q < n and (forDisplay or ns.SpellReady(s)) then q[#q + 1] = s end
+    end
+    pull = #q > 0
   end
   local usePriority
   if forceMode == "priority" then
@@ -446,7 +448,7 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
     cands, gated, candE = ns.PriorityCandidates(comp, n)
     if pull then gated = nil end
     for i, s in ipairs(cands) do
-      if #q < n and s ~= q[1] then
+      if #q < n and s ~= q[1] and not (pull and s == q[2] and i <= 2) then
         q[#q + 1] = s
         if #q == 1 then topEntry = candE and candE[i] end
       end
@@ -938,6 +940,7 @@ for _, e in ipairs({ "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE
   "UPDATE_SHAPESHIFT_FORM", "PLAYER_ENTERING_WORLD", "ACTIONBAR_HIDEGRID" }) do
   Reg(e)
 end
+Reg("UPDATE_STEALTH")   -- the key bar shows Stealth, then the opener
 -- mounting, and taking or leaving a flight path (for "hide while mounted")
 for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELL_UPDATE_COOLDOWN", "SPELL_UPDATE_USABLE",
   "PLAYER_REGEN_DISABLED", "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED" }) do
