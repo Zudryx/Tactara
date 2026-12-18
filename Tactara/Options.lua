@@ -315,7 +315,7 @@ local function BuildVertical()
     function() end)
 
   Header("Suggestions")
-  Check(TactaraCharDB, "helperReasons", "Say why", "A short line under the helper popup with the reason for its first icon, like \"Rend: missing or running out on the target\".", true, Refresh)
+  Check(TactaraCharDB, "helperReasons", "Show the reason under the helper", "A short line under the helper popup with the reason for its first icon, like \"Rend: missing or running out on the target\".", true, Refresh)
   Check(TactaraCharDB, "interrupts", "Suggest interrupts", "A red slot when your target is casting something you can stop.", true, Refresh)
   Check(TactaraCharDB, "defensives", "Suggest defensives", "An orange slot when you're low on health and a defensive or self-heal is ready.\n\nWoW Forever hides your health from addons, so the game itself shows or hides these icons at the right health. Tactara never reads it, so they get no glow on your bars.", true, Refresh)
   local function SoundChoices()

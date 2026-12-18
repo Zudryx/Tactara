@@ -343,7 +343,7 @@ function ns.UpdateHelperPopup()
 
   -- enemy picked, not fighting yet: anything your rotation wants up first
   local prep = ns.Reminders and ns.Reminders.PrePullText()
-  -- why the first icon is there (settings page: "Say why", /tac reasons)
+  -- why the first icon is there (settings page: "Show the reason under the helper", /tac reasons)
   local reasons = TactaraCharDB.helperReasons ~= false
   local why = reasons and not pull and ns.WantsReason() and ns.PickReason(topEntry) or nil
   -- a line the game shows by your target's health (@targethealth): Tactara
