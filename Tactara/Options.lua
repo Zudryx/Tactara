@@ -410,7 +410,7 @@ local function BuildCanvas()
   f.name = "Tactara"
   local title = f:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("TOPLEFT", 16, -16)
-  title:SetText("Tactara " .. ns.VERSION)
+  title:SetText("Tactara " .. ns.VersionText())
   local body = f:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   body:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
   body:SetJustifyH("LEFT")

@@ -58,7 +58,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
+          N: ${{ github.run_number }}
         run: |
+          # test builds show their number in game: "0.20.0 (test 85)"
+          if [ "$GITHUB_REF_NAME" = "testing" ]; then
+            sed -i "s/^ns\.TEST_BUILD = nil/ns.TEST_BUILD = $N/" Tactara/Core.lua
+            grep -q "^ns\.TEST_BUILD = $N" Tactara/Core.lua
+          fi
           # the license and name/logo notice travel with every download
           cp LICENSE Tactara/LICENSE.txt && cp NOTICE.md Tactara/NOTICE.md
           zip -r "Tactara-$VERSION.zip" Tactara -x "*.DS_Store"

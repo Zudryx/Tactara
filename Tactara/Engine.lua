@@ -360,7 +360,7 @@ end
 function ns.Diagnose()
   local P = ns.Print
   local build = GetBuildInfo and select(4, GetBuildInfo())
-  P(("diagnostics - Tactara %s, game interface %s"):format(ns.VERSION, tostring(build)))
+  P(("diagnostics - Tactara %s, game interface %s"):format(ns.VersionText(), tostring(build)))
   P(("  key-down setting (ActionButtonUseKeyDown): %s"):format(ns.cvarKeyDown and "ON" or "OFF"))
   P(("  Tactara fires on: %s%s"):format(ns.useKeyDown and "key down (always)" or "key up",
     (not ns.useKeyDown and ns.cvarKeyDown) and " |cffff5555- won't cast while the game setting is ON; use /tac keydown auto|r" or ""))

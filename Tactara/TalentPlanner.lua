@@ -600,7 +600,7 @@ local function Build()
 
   local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   title:SetPoint("TOP", frame, "TOP", 0, -6)
-  ns.Style.Title(frame, title, "Tactara " .. ns.VERSION .. " - talent planner")
+  ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - talent planner")
 
   -- builds list
   local listTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")

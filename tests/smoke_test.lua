@@ -168,6 +168,10 @@ check(main._attrs.numSteps and main._attrs.numSteps > 0, "main button has steps 
 check(main._attrs.useKeyDown == true, "useKeyDown synced from cvar")
 check(ns.activeName == "Warrior - Arms", "auto-picked default Arms at L3, got " .. tostring(ns.activeName))
 print("chat after login:"); for _, m in ipairs(chat) do print("  " .. m) end
+check(ns.TEST_BUILD == nil and ns.VersionText() == ns.VERSION, "no test number in the source")
+ns.TEST_BUILD = 85
+check(ns.VersionText() == ns.VERSION .. " (test 85)", "test builds show their number")
+ns.TEST_BUILD = nil
 chat = {}
 
 -- key-down press fires; key-up of the same press is ignored

@@ -578,7 +578,7 @@ function ns.ProbeTalents()
 
   local version, build, _, iface = GetBuildInfo()
   local _, class = UnitClass("player")
-  add(("Tactara %s talent probe. Read only: nothing was learned or changed."):format(ns.VERSION))
+  add(("Tactara %s talent probe. Read only: nothing was learned or changed."):format(ns.VersionText()))
   add(("game %s (%s), interface %s, %s level %s"):format(tostring(version), tostring(build), tostring(iface), tostring(class),
     tostring(UnitLevel and UnitLevel("player"))))
 
@@ -762,7 +762,7 @@ function ns.ProbeReminders()
   local R = ns.Reminders
   local version, build = GetBuildInfo()
   local _, class = UnitClass("player")
-  add(("Tactara %s reminders probe. Read only: nothing was cast or changed."):format(ns.VERSION))
+  add(("Tactara %s reminders probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
   add(("game %s (%s), %s level %s, rotation: %s"):format(tostring(version), tostring(build), tostring(class),
     tostring(UnitLevel("player")), tostring(ns.activeName)))
   local have, missing = {}, {}
@@ -929,7 +929,7 @@ function ns.ProbeLocale()
   local Loc = ns.Locale
   local version, build = GetBuildInfo()
   local _, class = UnitClass("player")
-  add(("Tactara %s language probe. Read only: nothing was changed."):format(ns.VERSION))
+  add(("Tactara %s language probe. Read only: nothing was changed."):format(ns.VersionText()))
   add(("game %s (%s), language %s, %s"):format(tostring(version), tostring(build), tostring(Loc.locale), tostring(class)))
 
   local total, same, different, unknown = 0, 0, {}, {}
@@ -1170,7 +1170,7 @@ function ns.TaintReport(job, seconds)
   local L = {}
   local function add(s) L[#L + 1] = s end
   local version, build = GetBuildInfo()
-  add(("Tactara %s taint check. Read only: nothing was changed."):format(ns.VERSION))
+  add(("Tactara %s taint check. Read only: nothing was changed."):format(ns.VersionText()))
   local where = "open world"
   if GetInstanceInfo then
     local ok, name, kind = pcall(GetInstanceInfo)

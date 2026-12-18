@@ -31,7 +31,7 @@ function ns.LauncherTooltip(owner, anchor)
   local tip = GameTooltip
   if not tip then return end
   tip:SetOwner(owner or UIParent, anchor or "ANCHOR_LEFT")
-  tip:AddLine("Tactara " .. ns.VERSION)
+  tip:AddLine("Tactara " .. ns.VersionText())
   tip:AddLine(ns.activeName or "No rotation yet", 1, 1, 1)
   tip:AddLine("Left-click: rotation editor", 0.6, 0.8, 1)
   tip:AddLine("Right-click: settings", 0.6, 0.8, 1)

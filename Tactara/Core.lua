@@ -6,6 +6,11 @@
 local ADDON, ns = ...
 
 ns.VERSION = "0.20.0"
+ns.TEST_BUILD = nil   -- the release workflow puts the number here in test builds
+-- "0.20.0", or "0.20.0 (test 85)" so you can tell test builds apart
+function ns.VersionText()
+  return ns.TEST_BUILD and ("%s (test %d)"):format(ns.VERSION, ns.TEST_BUILD) or ns.VERSION
+end
 ns.builtin = {}        -- [name] = rotation text shipped with the addon
 ns.builtinOrder = {}   -- names in load order
 ns.compiled = {}       -- .main / .aoe compiled sequences
@@ -468,7 +473,7 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     ns.Options.Register()
     ns.UpdateMinimapButton()
     ns.RequestRebuild("login", 1)
-    ns.Print(("v%s loaded. Type |cffffd100/tac|r to open the editor, |cffffd100/tac help|r for commands."):format(ns.VERSION))
+    ns.Print(("v%s loaded. Type |cffffd100/tac|r to open the editor, |cffffd100/tac help|r for commands."):format(ns.VersionText()))
     return
   elseif event == "PLAYER_REGEN_ENABLED" then
     ns.OnCombatEnd()
