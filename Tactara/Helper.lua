@@ -460,6 +460,8 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
       q[1] = q[1] or comp.priority[1].spell
       topEntry = { spell = q[1], live = {}, notReady = true }
     end
+  elseif InCombat() and ns.HoldOn(comp) and (H.button or ns.mainButton) == ns.mainButton then
+    for _, s in ipairs(ns.HoldQueue(ns.HoldOn(comp), all and math.huge or n - #q, all)) do q[#q + 1] = s end
   elseif #comp.steps > 0 then
     local i = ClampIdx(comp)
     q[#q + 1] = ns.PickForStep(comp, i)

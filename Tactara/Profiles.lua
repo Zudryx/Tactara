@@ -22,7 +22,7 @@ Pr.KEYS = {
   "binds", "keyDown",
   "display", "helperPos", "displayScale", "helperScale", "showHelper", "showDisplay", "locked",
   "helperIdle", "keyIdle", "fadeAlpha", "displayStyle", "keyIcons", "helperIcons", "helperCooldowns", "helperTint",
-  "highlight", "helperMode", "interrupts", "defensives", "helperReasons", "interruptSound", "defensiveSound",
+  "highlight", "helperMode", "interrupts", "defensives", "helperReasons", "holdCast", "interruptSound", "defensiveSound",
   "minimapButton", "minimapAngle",
   "talentAutoLearn", "talentGlow", "talentReminders", "talentButton", "trainerReminder", "prePull", "buffSound", "buffLow", "supplies", "ammoLow", "shardLow", "hideMounted",
 }

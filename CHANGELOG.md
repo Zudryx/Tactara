@@ -2,6 +2,13 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.21.0
+- **Rogues: Hold until cast (new, off by default).** Normally the one-button key moves one step per press, so pressing without enough Energy skips ahead and finishers can come with only a point or two. With this on, the key waits on each builder and finisher until it's really cast: Sinister Strike, Slice and Dice, three more Sinister Strikes, Eviscerate, and around again, with your spec's own skills (Hemorrhage, Rupture, Death Mark, Mutilate) once you have them.
+  - Shank, Ghostly Strike and Riposte are tried first on every press. Adrenaline Rush, Blade Flurry and Cold Blood are up to you while it's on.
+  - Before the fight nothing changes: Stealth and your opener work as always.
+  - Turn it on at Esc > Options > AddOns > Tactara, under Keys, or with `/tac hold`. The key bar shows what it's waiting on.
+  - It uses the game's own cast sequence, and one press is still one press. The AoE key doesn't change.
+
 ## 0.20.0
 - **The helper says why.** The line under the helper popup now gives a reason for every suggestion, not just Rogue and Cat finishers: "Rend: missing or running out on the target", "Mortal Strike: off cooldown", "Overpower: lit up by a dodge or a proc", "Thunder Clap: 3 or more enemies". When the game hides what Tactara would need to know, it says "nothing better is ready" instead of guessing. Turn it off on the settings page (Suggestions, **Show the reason under the helper**) or with `/tac reasons`.
 - **Fixed: the one-button key didn't start over after a fight.** It did reset when combat ended, but every extra press after the kill, or while running to the next enemy, moved it on again, so the next fight began in the middle. Now it stays at the start while no enemy is targeted, and plays its first step until the fight begins. The key bar shows the same.

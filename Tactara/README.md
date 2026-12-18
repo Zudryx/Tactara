@@ -53,6 +53,7 @@ Every class has a rotation for each spec, built from the WoW Forever guides:
 - **Healers** (Holy Paladin, Discipline and Holy Priest, Restoration Shaman and Druid): the key can't choose who to heal, so these rotations are the solo damage you level with. You heal your group with your own keys. Self-heals still show up as orange suggestions when you're hurt.
 - **Pets** (Hunter, Warlock): every press sends your pet in, and the helper reminds you when your pet is missing.
 - **Rogues and Cat Druids:** the key can't change during a fight, so it mixes about four builders per finisher. The helper reads your combo points: it shows them on its icon (4/5) and picks the finisher the guides call for, with a line underneath saying why ("Slice and Dice: it's down, 2 combo points"). If the game ever hides them, Tactara counts your builders instead and marks the number with ~.
+- **Hold until cast (Rogues, off by default):** normally each press moves the key one step, cast or not. With this on, a fight uses the game's own cast sequence instead: the key waits on each builder and finisher until it's cast, so pressing without Energy doesn't skip ahead. Skills with a cooldown (Shank, Ghostly Strike, Riposte) are tried first on every press; big cooldowns are up to you. Turn it on with `/tac hold` or on the settings page under Keys. At 40, Assassination needs daggers for it (Mutilate).
 - **Why this spell:** the line under the helper popup says why its first icon is there ("Rend: missing or running out on the target", "Mortal Strike: off cooldown"). If the game hides what Tactara would need to know, it just says nothing better is ready. Turn it off with `/tac reasons` or on the settings page.
 - **Forms and stances** (Warrior, Druid, Priest's Shadowform): the key moves you into the right one. Druids: after a heal in caster form, the next press shifts back.
 - **Channels** (Mind Flay, Drain Life, Arcane Missiles): pressing again during the channel cuts it short. Let it finish when you can.
@@ -176,6 +177,7 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 | `/tac icons` [`helper` / `key`] `1`-`10` / `all` | How many icons each display shows |
 | `/tac fade` [`helper` / `key`] `show` / `fade` / `hide` | How the displays look between fights; `/tac fade 40` sets how visible see-through is |
 | `/tac interrupts` / `/tac defensives` | Red interrupt / orange defensive suggestions on or off |
+| `/tac hold` | Rogues: the key waits on each builder and finisher until it's cast, on or off |
 | `/tac reasons` | The line under the helper that says why it picked the spell, on or off |
 | `/tac sound` `interrupt` / `defensive` / `buffs` <sound> / `off` | A sound when that slot lights up, or with buff reminders; `/tac sound` lists the sounds, `/tac sound test` plays them |
 | `/tac buffs` (or `/tac prepull`) `on` / `helper` / `off` | Buff reminders before and after a fight: under the helper and in chat, under the helper only, or off |
@@ -232,6 +234,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 
 - `@ifmissing Buff`: only cast if that buff is missing or about to run out. This is checked out of combat, before each fight.
 - `[priority]` section (rotation helper): one spell per line, best first. Live checks: `@missing Buff` (not on you), `@nodebuff Debuff` (your debuff not on the target), `@enemies 3` (at least 3 enemies nearby). If WoW hides what a check needs, that line is skipped.
+- `[hold]` (optional): what the key does in a fight with **Hold until cast** on. Steps go in order, each waiting until it's cast; `3x` is three in a row, and of a step's lines the first one you know is used. `@first` lines are tried before it on every press, `@last` lines after it. The whole section has to fit in one 255-character macro; `/tac steps` shows the result.
 - `[interrupt]`: interrupts, best first (helper + interrupt key). `[defensive]`: defensives with checks like `@health 30`.
 - `@health 35`: only when your health is below 35%. `@health above 60`: only when it's 60% or more.
 - `@targethealth 25`: only when your target's health is below 25% (`@targethealth above 80` works too). WoW Forever hides target health from addons, so the game shows the helper's icon by it instead, the same way as `@health`.

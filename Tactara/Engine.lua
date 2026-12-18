@@ -39,6 +39,12 @@ local PRE_CLICK = [=[
   if n < 1 then return false end
   local idx = self:GetAttribute("idx") or 1
   local fighting = SecureCmdOptionParse("[combat] 1; 0") == "1"
+  local hold = self:GetAttribute("hold")
+  if fighting and hold then                 -- Hold until cast: one macro for the whole fight
+    self:SetAttribute("macrotext", hold)
+    self:SetAttribute("lastIdx", 0)
+    return
+  end
   if idx < 1 or idx > n or not fighting then idx = 1 end
   self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
   self:SetAttribute("lastIdx", idx)
@@ -122,11 +128,12 @@ function ns.OnSequenceClick(button, down)
     ns.Debug(("%s %s: %s"):format(
       ns.IsAoEButton(button) and "AoE" or "Main",
       isDown and "key down" or "key up",
-      accepted and ("step " .. tostring(idx) .. " -> " .. (step and step.label or "?")) or "ignored (other half of the press)"))
+      accepted and (idx == 0 and "hold until cast" or ("step " .. tostring(idx) .. " -> " .. (step and step.label or "?"))) or "ignored (other half of the press)"))
     if accepted then ns.debugPressTime = GetTime() end
   end
   if not accepted then return end
   ns.lastClicked = button
+  ns.Hold.Press(button)
   ns.HelperSync(button)
   ns.HelperRefresh()
 end
@@ -267,6 +274,9 @@ function ns.Rebuild(reason)
   local aoe = ns.Compile(rot, "aoe", env)
 
   ApplyToButton(ns.mainButton, main)
+  local hold = ns.HoldOn(main)
+  ns.mainButton:SetAttribute("hold", hold and hold.text or nil)
+  ns.Hold.Reset()
   ApplyToButton(ns.aoeButton, aoe)
   local im = main.interruptMacro or ""
   ApplyToButton(ns.interruptButton, { steps = (im ~= "") and { { text = im } } or {}, loopStart = 1 })
@@ -345,6 +355,13 @@ function ns.PrintSequence(comp, title, isAoE)
   end
   if comp.prefix and #comp.prefix > 0 then
     ns.Print("  every press: " .. table.concat(comp.prefix, " ; "))
+  end
+  local hold = not isAoE and ns.HoldOn(comp)
+  if hold then
+    ns.Print("  |cff4dc0ffHold until cast|r is on. Before the fight: step 1. During it, every press:")
+    if #hold.first > 0 then ns.Print("    first, if ready: " .. table.concat(hold.first, ", ")) end
+    ns.Print("    then, each one until it's cast: " .. table.concat(hold.seq, ", "))
+    return
   end
   for i, st in ipairs(comp.steps) do
     local tag = (i == comp.loopStart and comp.loopCount > 0) and "|cff00ff00loop>|r " or ""

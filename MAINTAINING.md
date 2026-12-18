@@ -30,6 +30,7 @@ Write rotations in our own format and our own words. Never copy guide text into 
 - Sections: `[keypress]`, `[opener]`, `[loop]`, `[aoe]`, `[priority]`, `[interrupt]`, `[defensive]`. The format is in `Tactara/README.md` and at the top of `Tactara/Parser.lua`.
 - `tree:` = the talent tree's name. `weapon:` = two-hand / dual / shield. New talent trees need their signature talents added to `TREE_SIGNATURES` in `Tactara/Build.lua`.
 - Buffs and debuffs used with `@missing` / `@nodebuff` need a duration in `DEFAULT_DURATIONS` in `Tactara/Tracker.lua`.
+- `[hold]` (Rogues) is the Hold until cast sequence: see the notes at the top of `Tactara/Hold.lua`. Keep it under 255 characters at every level, put skills with a cooldown on `@first` lines (in the sequence they'd block it), and make an `@last` line cost at least as much Energy as every finisher. `tests/level_coverage.lua` plays it through simulated fights (`tests/hold_sim.lua`).
 - Keep stuns and crowd control commented out (`# /cast ...`) unless the guide treats them as part of the normal rotation.
 
 ## 3. Test

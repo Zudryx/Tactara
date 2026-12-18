@@ -1494,6 +1494,60 @@ do
   check(ns.activeName == realActive, "back to the test's own rotation")
 end
 
+-- Hold until cast (Hold.lua): the same macro on every press of a fight, the
+-- key bar following your casts, and nothing changed while it's off.
+do
+  local realResolve, realEnv, savedCombat, savedTarget = ns.ResolveActive, ns.MakeEnv, inCombat, hasTarget
+  local realName, realUsable, realLast = C_Spell.GetSpellName, C_Spell.IsSpellUsable, ns.lastClicked
+  local have = { ["Sinister Strike"] = true, Eviscerate = true, ["Slice and Dice"] = true, Shank = true, ["Ghostly Strike"] = true, Stealth = true }
+  local busy = { Shank = true, ["Ghostly Strike"] = true }
+  ns.MakeEnv = function() return { isKnown = function(sp) return have[sp] == true end, hasBuff = function() return false end, level = 28 } end
+  ns.ResolveActive = function() return "Rogue - Subtlety", false end
+  C_Spell.GetSpellName = function(id) return id end
+  C_Spell.IsSpellUsable = function(n) return not busy[n], busy[n] == true end      -- not enough Energy for those two
+  inCombat, hasTarget = false, true
+  ns.Rebuild("test")
+  local key = frames.TactaraMainButton
+  check(ns.compiled.main.hold and key._attrs.hold == nil and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
+  SlashCmdList["TACTARA"]("hold on")
+  local text = key._attrs.hold or ""
+  check(text == "/startattack [nostealth]\n/cast Ghostly Strike\n/cast Shank\n/castsequence reset=combat Sinister Strike, Slice and Dice, "
+    .. "Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate\n/cast Sinister Strike", "hold: the macro at 28: " .. text)
+  check(click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "hold: before the fight, step 1 as always")
+  inCombat = true
+  for _ = 1, 5 do check(click(key, true) == text, "hold: the same macro on every press of the fight") end
+  ns.lastClicked = key
+  local function Bar() return table.concat(ns.KeyQueue(3), ",") end
+  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: five presses without a cast don't move the key bar: " .. Bar())
+  local function Cast(n) ns.Hold.frame._scripts.OnEvent(ns.Hold.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", n) end
+  Cast("Shank")
+  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: Shank isn't in the sequence")
+  Cast("Sinister Strike")
+  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: a cast moves it on: " .. Bar())
+  busy.Shank = nil
+  check(Bar() == "Shank,Slice and Dice,Sinister Strike", "hold: Shank shows first when it can be cast: " .. Bar())
+  busy.Shank = true
+  for _, n in ipairs({ "Slice and Dice", "Sinister Strike", "Sinister Strike", "Sinister Strike", "Eviscerate" }) do Cast(n) end
+  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: around to the start: " .. Bar())
+  click(key, true); Cast("Sinister Strike")
+  check(Bar():find("^Slice and Dice"), "hold: second time around")
+  SlashCmdList["TACTARA"]("hold off")
+  check(key._attrs.hold == text and ns.rebuildAfterCombat, "hold: switched off in a fight, it waits for the end")
+  inCombat = false
+  fire("PLAYER_REGEN_ENABLED")
+  check(key._attrs.hold == nil and key._attrs.idx == 1, "hold: off after the fight")
+  -- a rotation without [hold] works as always
+  ns.ResolveActive = function() return "Warrior - Arms", false end
+  SlashCmdList["TACTARA"]("hold on")
+  check(ns.compiled.main.hold == nil and key._attrs.hold == nil, "hold: nothing for a rotation without it")
+  SlashCmdList["TACTARA"]("hold off")
+  local long = ns.Compile(ns.Parse("name: t\n[hold]\n20x /cast Sinister Strike\n/cast Eviscerate"), "main", ns.MakeEnv())
+  check(long.hold == nil and long.holdTooLong and long.warnings[1]:find("[hold]", 1, true), "hold: too long for the game, not used")
+  ns.ResolveActive, ns.MakeEnv, C_Spell.GetSpellName, C_Spell.IsSpellUsable, ns.lastClicked = realResolve, realEnv, realName, realUsable, realLast
+  ns.Rebuild("test")
+  inCombat, hasTarget = savedCombat, savedTarget
+end
+
 -- Rogue combo points on the helper (December 2026): the finisher from the
 -- current Icy Veins rules, your combo points on the icon, and why it picked
 -- a finisher in the line under it. Plus @level (Assassination: Eviscerate at
