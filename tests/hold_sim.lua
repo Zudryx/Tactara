@@ -6,8 +6,9 @@
 -- missed attacks and combo points are modelled. Energy costs are Classic's
 -- where WoW Forever's aren't known. Macros follow what the game did in the
 -- owner's /tac probe key recording (December 18, 2026):
---   * the first /cast that can't go off ends that press: later lines are
---     never tried, even when they're ready
+--   * a skill that can't go off ends that press: later lines aren't tried,
+--     even when they're ready (skills on the global cooldown; Premeditation
+--     isn't in these macros)
 --   * in the last 0.4 seconds of the global cooldown one skill is queued; a
 --     second one fails
 --   * /castsequence moves on only when its spell is cast, and starts over
@@ -24,11 +25,12 @@ local FINISHER = { Eviscerate = true, ["Slice and Dice"] = true, Rupture = true,
 -- comp: the compiled rotation; hold: play its hold turns, else its steps.
 -- o: miss (chance), keep (combo points stay when the target changes), seconds,
 -- enemy (seconds each one lives), pull (enemies per fight), every (seconds
--- between presses), other (casts outside the sequence don't move it on)
+-- between presses), other (casts outside the sequence don't move it on),
+-- opener (combo points each fight starts with)
 return function(comp, hold, o)
-  local now, energy, cp, gcd, cds = 0, 100, 0, 0, {}
+  local now, energy, cp, gcd, cds = 0, 100, o.opener or 0, 0, {}
   local seqIdx, step, turn, target = 1, comp.loopStart, 1, 0
-  local r = { casts = 0, gap = 0, finishers = {}, uses = {}, evis = 0, evisCP = 0 }
+  local r = { casts = 0, gap = 0, finishers = {}, uses = {}, wasted = 0, evis = 0, evisCP = 0 }
   local lastCast, queued = 0, nil
   local function Land(s, fromSeq)
     energy = energy - (COST[s] or 0)
@@ -38,6 +40,7 @@ return function(comp, hold, o)
       if s == "Eviscerate" then r.evis = r.evis + 1; r.evisCP = r.evisCP + cp end
       cp = 0
     elseif GIVES[s] and math.random() >= o.miss then
+      if cp == 5 then r.wasted = r.wasted + 1 end
       cp = math.min(5, cp + GIVES[s])
     end
     if hold and s == comp.hold.seq[seqIdx] and (fromSeq or not o.other) then seqIdx = seqIdx % #comp.hold.seq + 1 end
@@ -78,7 +81,7 @@ return function(comp, hold, o)
       target = math.floor(now / o.enemy)
       if target % o.pull == 0 then                          -- and the fight is over: rest, then the next pull
         energy, step, turn, seqIdx, queued = 100, comp.loopStart, 1, 1, nil
-        cp = 0
+        cp = o.opener or 0
       elseif not o.keep then cp = 0 end
     end
   end

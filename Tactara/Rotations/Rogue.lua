@@ -20,7 +20,7 @@
 -- The game shows addons your combo points but not your Energy. The key
 -- can't change its macros during a fight, so it plays a fixed mix: about
 -- four builders for each finisher. A finisher with no combo points can't be
--- used, so that press falls through to a builder. The helper's [priority]
+-- used, and the game ends that press there; the next one goes on. The helper's [priority]
 -- list reads your combo points (it counts your builders if the game ever
 -- hides them) and picks the finisher. Finisher rules from Icy Veins'
 -- Forever guides (Combat and Assassination level 60, December 8-9 2026;
@@ -91,18 +91,20 @@ notes: Sinister Strike to build, Slice and Dice up, Eviscerate at 5 combo points
 # finisher with no combo points (a missed builder) can't be cast; Sinister
 # Strike gets it going again. It has to cost more Energy than the finishers,
 # or it would take the Energy one is waiting for. Big cooldowns are up to you.
-# Short on purpose: an enemy you level on is dead in about 20 seconds, and the
+# It starts with the finisher: the opener (or the Sinister Strike that starts
+# the fight) has already given combo points. With none, the @last line gets
+# it going. Short on purpose: an enemy you level on is dead in about 20 seconds, and the
 # sequence starts over each fight (compared in tests/hold_sim.lua).
 [hold]
 /startattack [nostealth]
 /cast Riposte @first
 /cast Shank @first
-/cast Sinister Strike
-/cast Sinister Strike @level 60
 /cast Slice and Dice
 3x /cast Sinister Strike
 /cast Sinister Strike @level 60
 /cast Eviscerate
+/cast Sinister Strike
+/cast Sinister Strike @level 60
 /cast Sinister Strike @last
 
 [priority]
@@ -166,19 +168,19 @@ notes: Poisons. Builds with Mutilate (daggers, 40) or Sinister Strike, keeps Sli
     /cast Sinister Strike
 
 # Hold until cast (off by default; see Hold.lua). Mutilate gives 2 combo
-# points and needs daggers. No Sinister Strike at the end once you have it:
-# it's cheaper, so it would take the Energy Mutilate is waiting for. Shank
-# gets a stuck finisher going again.
+# points and needs daggers. Once you have it, it's the @last line too:
+# Sinister Strike is cheaper and would take the Energy Mutilate is waiting for.
 [hold]
 /startattack [nostealth]
 /cast Shank @first
-/cast Mutilate
-    /cast Sinister Strike
 /cast Slice and Dice
 2x /cast Mutilate
 3x /cast Sinister Strike @unless Mutilate
 /cast Eviscerate
-/cast Sinister Strike @last @unless Mutilate
+/cast Mutilate
+    /cast Sinister Strike
+/cast Mutilate @last
+    /cast Sinister Strike @last
 
 [priority]
 /cast Slice and Dice @missing Slice and Dice @combo 1
@@ -252,15 +254,15 @@ notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemor
 /startattack [nostealth]
 /cast Ghostly Strike @first
 /cast Shank @first
-/cast Hemorrhage
-    /cast Sinister Strike
-2x /cast Hemorrhage
 /cast Death Mark
     /cast Rupture @if Hemorrhage
     /cast Slice and Dice
 3x /cast Hemorrhage
     /cast Sinister Strike
 /cast Eviscerate
+/cast Hemorrhage
+    /cast Sinister Strike
+2x /cast Hemorrhage
 /cast Sinister Strike @last
 
 [priority]

@@ -1522,9 +1522,9 @@ do
   check(Bar(1) == step1 and click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "pull: in the fight, step 1, then 2")
   inCombat = false
   SlashCmdList["TACTARA"]("hold on")
-  check(Bar() == "Stealth,Garrote,Sinister Strike", "pull with Hold on: " .. Bar())
+  check(Bar() == "Stealth,Garrote,Slice and Dice", "pull with Hold on: " .. Bar())
   hidden = true
-  check(Bar(2) == "Garrote,Sinister Strike", "pull with Hold on, in Stealth: " .. Bar(2))
+  check(Bar(2) == "Garrote,Slice and Dice", "pull with Hold on, in Stealth: " .. Bar(2))
   SlashCmdList["TACTARA"]("hold off")
   -- a game that hides it from addons: shown as out of Stealth, no error
   function IsStealthed() error("secret") end
@@ -1588,7 +1588,7 @@ do
   K.on = false
 end
 
--- Hold until cast (Hold.lua): the same macro on every press of a fight, the
+-- Hold until cast (Hold.lua): one skill per press, taking turns, the
 -- key bar following your casts, and nothing changed while it's off.
 do
   local realResolve, realEnv, savedCombat, savedTarget = ns.ResolveActive, ns.MakeEnv, inCombat, hasTarget
@@ -1605,7 +1605,7 @@ do
   check(ns.compiled.main.hold and (key._attrs.numHold or 0) == 0 and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
   SlashCmdList["TACTARA"]("`hold on`")        -- pasted with its quote marks
   local attack = "/startattack [nostealth]\n"
-  local text = attack .. "/castsequence reset=combat Sinister Strike, Slice and Dice, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate"
+  local text = attack .. "/castsequence reset=combat Slice and Dice, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate, Sinister Strike"
   local turns = { text, attack .. "/cast Ghostly Strike", text, attack .. "/cast Shank", text, attack .. "/cast Sinister Strike" }
   check(key._attrs.numHold == 6, "hold: six turns at 28: " .. tostring(key._attrs.numHold))
   check(click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "hold: before the fight, step 1 as always")
@@ -1616,19 +1616,19 @@ do
   end
   ns.lastClicked = key
   local function Bar() return table.concat(ns.KeyQueue(3), ",") end
-  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: presses without a cast don't move the key bar: " .. Bar())
+  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: presses without a cast don't move the key bar: " .. Bar())
   local function Cast(n) ns.Hold.frame._scripts.OnEvent(ns.Hold.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", n) end
   Cast("Shank")
-  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: Shank isn't in the sequence")
-  Cast("Sinister Strike")
-  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: a cast moves it on: " .. Bar())
+  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: Shank isn't in the sequence")
+  Cast("Slice and Dice"); Cast("Sinister Strike"); Cast("Sinister Strike")
+  check(Bar() == "Sinister Strike,Eviscerate,Sinister Strike", "hold: a cast moves it on: " .. Bar())
   busy.Shank = nil
-  check(Bar() == "Shank,Slice and Dice,Sinister Strike", "hold: Shank shows first when it can be cast: " .. Bar())
+  check(Bar() == "Shank,Sinister Strike,Eviscerate", "hold: Shank shows first when it can be cast: " .. Bar())
   busy.Shank = true
-  for _, n in ipairs({ "Slice and Dice", "Sinister Strike", "Sinister Strike", "Sinister Strike", "Eviscerate" }) do Cast(n) end
-  check(Bar() == "Sinister Strike,Slice and Dice,Sinister Strike", "hold: around to the start: " .. Bar())
-  click(key, true); Cast("Sinister Strike")
-  check(Bar():find("^Slice and Dice"), "hold: second time around")
+  for _, n in ipairs({ "Sinister Strike", "Eviscerate", "Sinister Strike" }) do Cast(n) end
+  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: around to the start: " .. Bar())
+  click(key, true); Cast("Slice and Dice")
+  check(Bar():find("^Sinister Strike"), "hold: second time around")
   SlashCmdList["TACTARA"]("hold off")
   check(key._attrs.hold1 == text and ns.rebuildAfterCombat, "hold: switched off in a fight, it waits for the end")
   inCombat = false

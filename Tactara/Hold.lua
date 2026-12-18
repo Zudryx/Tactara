@@ -12,8 +12,9 @@
 --   the @last lines    when the sequence's spell can't be cast for another
 --                      reason than Energy (a finisher after a missed builder)
 -- like this: sequence, Shank, sequence, Ghostly Strike, sequence, Sinister
--- Strike, and around. One skill per press, because the game ends a press at
--- the first /cast that can't go off: with all of them in one macro (tests 88
+-- Strike, and around. One skill per press, because in the recordings a
+-- skill that can't go off ends the press (not Premeditation, which doesn't
+-- use the global cooldown): with all of them in one macro (tests 88
 -- to 91), Ghostly Strike's cooldown kept everything behind it from being
 -- tried (recorded with /tac probe key, December 18, 2026).
 -- Before the fight the key works as always. One press is still one press:

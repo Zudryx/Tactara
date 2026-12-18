@@ -49,7 +49,7 @@ local function HoldProblem(main, known)
   for _, text in ipairs(main.hold.turns) do
     if #text > 255 then return "hold macro over 255 characters" end
     local _, casts = text:gsub("/cast", "")
-    if casts ~= 1 then return "a hold press tries more than one skill: the game would stop at the first" end
+    if casts ~= 1 then return "a hold press tries more than one skill: one that isn't ready would block the rest" end
   end
   for _, list in ipairs({ main.hold.first, main.hold.seq }) do
     for _, s in ipairs(list) do if not known[s] then return "hold macro casts " .. s .. ", which you don't have" end end
@@ -60,6 +60,8 @@ local function HoldProblem(main, known)
       local r = Sim(main, true, { miss = miss, keep = keep, seconds = 1200, enemy = 180, pull = 1 })
       r.gap = math.max(r.gap, short.gap)
       if r.gap > 15 then return ("hold key stuck for %d seconds (miss %d%%)"):format(r.gap, miss * 100) end
+      local opened = Sim(main, true, { miss = miss, keep = keep, seconds = 1200, enemy = 20, pull = 1, opener = 4 })
+      if opened.gap > 15 then return "hold key stuck after an opener" end
       if not short.finishers.Eviscerate then return "hold key never gets to Eviscerate in short fights" end
       for _, s in ipairs(main.hold.first) do
         if s ~= "Riposte" and not short.uses[s] then return "hold key never casts " .. s end
