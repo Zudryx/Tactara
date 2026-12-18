@@ -101,6 +101,7 @@ local function UsableState(name)
   return ok and state or "unknown"
 end
 ns.UsableState = UsableState
+ns.OnCooldown = OnCooldown
 
 function ns.SpellReady(name)
   return not OnCooldown(name) and UsableState(name) ~= "no"

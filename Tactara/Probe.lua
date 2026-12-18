@@ -1256,3 +1256,173 @@ function ns.ProbeTaint()
     end
   end)
 end
+
+---------------------------------------------------------------------------
+-- /tac probe key
+-- Writes down one fight: each press of the rotation key, how its skills
+-- looked to Tactara just before it, and what the game did with it (skills it
+-- tried, casts, error messages). It answers two things only the real game
+-- can: does a macro go on to its next /cast line when the one before isn't
+-- ready, and where does Hold until cast wait. Only listens, changes nothing.
+---------------------------------------------------------------------------
+
+local K = { max = 600 }
+ns.KeyProbe = K
+
+local STATE = { yes = "ready", power = "not enough Energy/Rage/Mana", no = "not usable", unknown = "can't tell" }
+
+local function MacroSpells(text)
+  local list, seen = {}, {}
+  for line in (text or ""):gmatch("[^\n]+") do
+    local cmd, rest = line:match("^/(%a+)%s*(.*)$")
+    if cmd == "cast" or cmd == "castsequence" then
+      rest = rest:gsub("%b[]", ""):gsub("reset=%S+", "")
+      for s in rest:gmatch("[^,;]+") do
+        s = s:match("^%s*(.-)%s*$")
+        if s ~= "" and not seen[s] then seen[s] = true; list[#list + 1] = s end
+      end
+    end
+  end
+  return list
+end
+
+local function Note(text)
+  if not K.on then return end
+  if #K.log >= K.max then K.more = (K.more or 0) + 1 return end
+  K.log[#K.log + 1] = ("%6.2f  %s"):format(GetTime() - K.start, text)
+end
+
+local function ProbeSpell(id)
+  if ns.IsSecret(id) then return "(hidden)" end
+  local ok, name = pcall(function() return C_Spell.GetSpellName(id) end)
+  if not ok or ns.IsSecret(name) then return "(hidden)" end
+  return tostring(name or id)
+end
+
+local function Accepted(down) return (down and true or false) == (ns.useKeyDown and true or false) end
+
+-- before the press: how every skill the key could use looks right now
+function K.Before(button, down)
+  if not K.on or not Accepted(down) then return end
+  K.pressing, K.state = true, {}
+  local texts = { button:GetAttribute("hold") or "" }
+  for i = 1, button:GetAttribute("numSteps") or 0 do texts[#texts + 1] = button:GetAttribute("step" .. i) or "" end
+  for _, s in ipairs(MacroSpells(table.concat(texts, "\n"))) do
+    K.state[s] = ns.OnCooldown(s) and "on cooldown" or STATE[ns.UsableState(s)] or "can't tell"
+  end
+  K.press = { tried = {}, at = #K.log + 1 }
+  Note("")                                     -- filled in below, once the macro it ran is known
+end
+
+function K.After(button, down)
+  if not K.pressing then return end
+  K.pressing = false
+  local idx = button:GetAttribute("lastIdx")
+  local text = button:GetAttribute("macrotext") or ""
+  local list, parts = MacroSpells(text), {}
+  for _, s in ipairs(list) do parts[#parts + 1] = s .. " " .. (K.state[s] or "?") end
+  local cp = ns.ComboPoints and ns.ComboPoints()
+  if ns.IsSecret(cp) then cp = nil end
+  local label = ("PRESS %s%s, %s%s: %s"):format(ns.IsAoEButton(button) and "AoE " or "", idx == 0 and "hold" or ("step " .. tostring(idx)),
+    InCombatLockdown() and "in combat" or "out of combat", cp and (", combo points " .. tostring(cp)) or "", table.concat(parts, " | "))
+  if K.log[K.press.at] then K.log[K.press.at] = K.log[K.press.at]:sub(1, 8) .. label end
+  K.macros[idx == 0 and "hold" or ("step " .. tostring(idx))] = text
+  K.presses = K.presses + 1
+  -- first skill on cooldown, a later one ready, nothing cast in the last
+  -- second and a half: did the game go on to the later one?
+  if #list > 1 and K.state[list[1]] == "on cooldown" and GetTime() - K.lastCast > 1.5 then
+    local ready
+    for i = 2, #list do if K.state[list[i]] == "ready" then ready = list[i] break end end
+    if ready then
+      K.fallback = K.fallback + 1
+      for _, s in ipairs(K.press.tried) do
+        if s ~= list[1] then K.fellThrough = K.fellThrough + 1 break end
+      end
+    end
+  end
+end
+
+function K.Event(event, ...)
+  if not K.on then return end
+  if event == "UI_ERROR_MESSAGE" then
+    local _, message = ...
+    Note("    game says: " .. ((ns.IsSecret(message) and "(hidden)") or tostring(message)))
+  elseif event == "UNIT_SPELLCAST_SENT" then
+    local _, _, _, id = ...
+    local name = ProbeSpell(id)
+    if K.pressing then K.press.tried[#K.press.tried + 1] = name end
+    Note(("    %s: %s"):format(K.pressing and "the key sent" or "sent by something else", name))
+  elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
+    local _, _, id = ...
+    K.lastCast, K.casts = GetTime(), K.casts + 1
+    Note("    CAST " .. ProbeSpell(id))
+  elseif event == "UNIT_SPELLCAST_FAILED" then
+    local _, _, id = ...
+    Note("    failed: " .. ProbeSpell(id))
+  elseif event == "PLAYER_TARGET_CHANGED" then
+    Note("    new target")
+  elseif event == "PLAYER_REGEN_DISABLED" then
+    K.fought = true
+    Note("--- fight starts")
+  elseif event == "PLAYER_REGEN_ENABLED" then
+    Note("--- fight ends")
+    if K.fought then
+      local run = K.run
+      C_Timer.After(1, function() if K.on and K.run == run then K.Stop() end end)
+    end
+  end
+end
+
+local keyFrame
+local KEY_EVENTS = { "UI_ERROR_MESSAGE", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
+local KEY_UNIT_EVENTS = { "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED" }
+
+function K.Start()
+  K.on, K.pressing, K.fought, K.more = true, false, InCombatLockdown() and true or false, nil
+  K.run = (K.run or 0) + 1
+  K.log, K.macros, K.presses, K.casts, K.fallback, K.fellThrough = {}, {}, 0, 0, 0, 0
+  K.start, K.lastCast = GetTime(), 0
+  if not keyFrame then
+    keyFrame = CreateFrame("Frame")
+    K.frame = keyFrame
+    keyFrame:SetScript("OnEvent", function(_, event, ...) K.Event(event, ...) end)
+  end
+  for _, e in ipairs(KEY_EVENTS) do pcall(keyFrame.RegisterEvent, keyFrame, e) end
+  for _, e in ipairs(KEY_UNIT_EVENTS) do pcall(keyFrame.RegisterUnitEvent, keyFrame, e, "player") end
+  ns.Print("Recording your key. Fight one enemy with it as usual; when the fight ends, a window opens with the report."
+    .. " (|cffffd100/tac probe key|r again stops early.)")
+end
+
+function K.Stop()
+  K.on, K.pressing = false, false
+  if keyFrame and keyFrame.UnregisterAllEvents then keyFrame:UnregisterAllEvents() end
+  local L = {}
+  local function add(t) L[#L + 1] = t end
+  local _, build = GetBuildInfo()
+  add(("Tactara %s key probe. %s, level %s, game %s. Only listens, nothing was changed."):format(ns.VersionText(),
+    tostring(ns.activeName), tostring(UnitLevel and UnitLevel("player")), tostring(build)))
+  add(("hold until cast: %s, key on %s"):format(ns.HoldOn(ns.compiled.main) and "on" or "off", ns.useKeyDown and "key down" or "key up"))
+  add(("%d presses, %d casts"):format(K.presses, K.casts))
+  add(("first skill on cooldown and a later one ready: %d presses, the game went on to another skill in %d"):format(K.fallback, K.fellThrough))
+  add("")
+  for _, t in ipairs(K.log) do add(t) end
+  if K.more then add(("(%d more lines not kept)"):format(K.more)) end
+  add("")
+  local names = {}
+  for n in pairs(K.macros) do names[#names + 1] = n end
+  table.sort(names)
+  for _, n in ipairs(names) do add(n .. " = " .. K.macros[n]:gsub("\n", " / ")) end
+  local text = table.concat(L, "\n")
+  ns.ShowCopyText("Tactara key probe", text)
+  ns.Print("Key recording done. Click in the window, Ctrl+A, Ctrl+C, and paste it to whoever asked for it.")
+  return text
+end
+
+function ns.ProbeKey()
+  if K.on then K.Stop() else K.Start() end
+end
+
+for _, b in ipairs({ ns.mainButton, ns.aoeButton }) do
+  b:HookScript("PreClick", function(self, _, down) K.Before(self, down) end)
+  b:HookScript("OnClick", function(self, _, down) K.After(self, down) end)
+end

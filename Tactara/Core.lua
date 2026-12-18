@@ -540,6 +540,7 @@ local HELP = {
   "|cffffd100/tac probe reminders|r  report what Tactara sees for the trainer, before-the-pull and supply reminders (changes nothing)",
   "|cffffd100/tac probe health|r  test whether the game can show an icon by your health (two test squares for 30 seconds)",
   "|cffffd100/tac probe target|r  test whether the game can show an icon by your target's health (a test square for 90 seconds)",
+  "|cffffd100/tac probe key|r  record what your rotation key does in the next fight, in a window you can copy from (changes nothing)",
   "|cffffd100/tac probe taint|r  after a \"tainted by Tactara\" error, list what in the game's own tables is tainted (before a /reload)",
   "|cffffd100/tac debug|r  print every press, cast and game error to chat",
   "|cffffd100/tac keydown auto / off|r  troubleshooting: fire on key down (default) or key up",
@@ -839,6 +840,7 @@ local function HandleSlash(msg)
     elseif what:match("^health") then ns.ProbeHealth()
     elseif what:match("^target") then ns.ProbeTargetHealth()
     elseif what:match("^taint") then ns.ProbeTaint()
+    elseif what:match("^key") then ns.ProbeKey()
     else ns.Probe() end
   elseif cmd == "spells" then
     ns.ReportSpells()

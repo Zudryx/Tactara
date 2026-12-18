@@ -1545,6 +1545,48 @@ do
   ns.Rebuild("test")
 end
 
+-- /tac probe key: one fight written down, press by press
+do
+  local realShow, savedCombat, savedCd, savedUse, realName = ns.ShowCopyText, inCombat, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable, C_Spell.GetSpellName
+  local title, text
+  ns.ShowCopyText = function(a, b) title, text = a, b end
+  C_Spell.GetSpellName = function(id) return id end
+  C_Spell.IsSpellUsable = function() return true, false end
+  local key, K = frames.TactaraMainButton, ns.KeyProbe
+  local first = key._attrs.step1:match("/cast (%a[%a ]*)") or "?"
+  C_Spell.GetSpellCooldown = function(n) return { isActive = n == first } end
+  inCombat = true
+  click(key, true)
+  check(K.log == nil, "key probe: records nothing until it's asked to")
+  inCombat = false
+  SlashCmdList["TACTARA"]("probe key")
+  click(key, true); click(key, false)
+  K.Event("PLAYER_REGEN_DISABLED")
+  inCombat = true
+  K.Event("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", "Rend")
+  K.Event("UI_ERROR_MESSAGE", 1, "Ability is not ready yet.")
+  K.Before(key, true); K.Event("UNIT_SPELLCAST_SENT", "player", "x", "guid", "Slam"); K.After(key, true)
+  K.Event("UNIT_SPELLCAST_SENT", "player", "x", "guid", "Hamstring")
+  inCombat = false
+  K.Event("PLAYER_REGEN_ENABLED"); runTimers()
+  check(title == "Tactara key probe" and not K.on, "key probe: the report opens after the fight")
+  text = text or ""
+  check(text:find("2 presses, 1 casts", 1, true), "key probe: one line per press, not per half of it: " .. text:sub(1, 400))
+  for _, want in ipairs({ "PRESS step 1, out of combat", first .. " on cooldown", "CAST Rend", "game says: Ability is not ready yet.", "the key sent: Slam",
+    "sent by something else: Hamstring", "fight starts", "step 1 = " }) do
+    check(text:find(want, 1, true), "key probe: shows " .. want .. ": " .. text)
+  end
+  ns.ShowCopyText, inCombat, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable, C_Spell.GetSpellName = realShow, savedCombat, savedCd, savedUse, realName
+  -- values the game hides don't cause an error
+  local realSecret = ns.IsSecret
+  ns.IsSecret = function() return true end
+  K.Start()
+  check(pcall(K.Event, "UNIT_SPELLCAST_SENT", "player", "x", "g", "Slam") and pcall(K.Event, "UI_ERROR_MESSAGE", 1, "x")
+    and K.log[1]:find("(hidden)", 1, true), "key probe: hidden values")
+  ns.IsSecret = realSecret
+  K.on = false
+end
+
 -- Hold until cast (Hold.lua): the same macro on every press of a fight, the
 -- key bar following your casts, and nothing changed while it's off.
 do
