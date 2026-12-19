@@ -9,6 +9,9 @@
 --   name: Warrior - Arms
 --   class: WARRIOR
 --   detect: Mortal Strike        (auto-pick this rotation once this spell is known)
+--   game: retail                 (built-in rotations: which game it's for, forever
+--                                 or retail; none means WoW Forever)
+--   spec: 71                     (retail: auto-pick it for this specialization ID)
 --   default: yes                 (auto-pick this one when nothing is detected)
 --   prefer: Primal Bite, ...     (when two rotations share a tree, the one whose
 --                                 talents you took more of wins)
@@ -227,6 +230,8 @@ function ns.Parse(text)
   if rot.meta.detect then rot.meta.detect = trim(rot.meta.detect) end
   if rot.meta.tree then rot.meta.tree = trim(rot.meta.tree) end
   if rot.meta.weapon then rot.meta.weapon = trim(rot.meta.weapon):lower() end
+  if rot.meta.game then rot.meta.game = trim(rot.meta.game):lower() end
+  if rot.meta.spec then rot.spec = tonumber(trim(rot.meta.spec):match("^(%d+)")) end
   local d = rot.meta.default and rot.meta.default:lower() or ""
   rot.isDefault = (d == "yes" or d == "true" or d == "1")
 

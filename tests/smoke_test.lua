@@ -1,5 +1,9 @@
 -- Smoke test: load the whole addon against a stubbed WoW API and exercise it.
+-- A second argument "retail" plays the retail client instead of WoW Forever
+-- (Interface 120107, specializations): Tactara must load and run there with
+-- none of WoW Forever's rotations, builds or talent planner.
 local root = arg[1]
+local RETAIL = arg[2] == "retail"
 local fails = 0
 local function check(cond, msg) if not cond then fails = fails + 1; print("  FAIL: " .. msg) end end
 
@@ -114,7 +118,25 @@ function IsShiftKeyDown() return shiftDown end
 function IsControlKeyDown() return false end
 function IsAltKeyDown() return false end
 function UnitAffectingCombat() return inCombat end
-function GetBuildInfo() return "1.60.1", "70000", "Nov 2026", 16001 end
+function GetBuildInfo()
+  if RETAIL then return "12.1.7", "71500", "Dec 2026", 120107 end
+  return "1.60.1", "70000", "Nov 2026", 16001
+end
+if RETAIL then
+  function GetSpecialization() return 1 end
+  function GetSpecializationInfo(i) if i == 1 then return 71, "Arms", "", 132355, "DAMAGER" end end
+  Enum.SpellBookSpellBank = { Player = 0 }
+  C_SpellBook.GetNumSpellBookSkillLines = function() return 2 end
+  C_SpellBook.GetSpellBookSkillLineInfo = function(i)
+    if i == 1 then return { name = "Warrior", itemIndexOffset = 0, numSpellBookItems = 2 } end
+    return { name = "Arms", itemIndexOffset = 2, numSpellBookItems = 2, specID = 71 }
+  end
+  C_SpellBook.GetSpellBookItemInfo = function(i)
+    return ({ { name = "Charge", spellID = 100, itemType = 1 }, { name = "Battle Shout", spellID = 6673, itemType = 1 },
+      { name = "Mortal Strike", spellID = 12294, itemType = 1 },
+      { name = "Bladestorm", spellID = 227847, itemType = 2 } })[i] or { itemType = 1 }
+  end
+end
 C_Spell.GetSpellName = function(id) return ({ [78] = "Heroic Strike" })[id] end
 
 -- run the secure snippet the way the game would on a click, then the post-hooks
@@ -155,6 +177,51 @@ end
 check(SlashCmdList.TACTARA ~= nil, "slash command registered")
 check(frames.TactaraMainButton and frames.TactaraAoEButton, "secure buttons created")
 check(frames.TactaraMainButton._template == "SecureActionButtonTemplate,SecureHandlerBaseTemplate", "button template")
+
+if RETAIL then
+  -------------------------------------------------------------------------
+  -- Retail: loads, knows it's retail, uses none of WoW Forever's data
+  -------------------------------------------------------------------------
+  check(ns.IS_RETAIL == true and ns.GAME == "retail" and ns.INTERFACE == 120107, "retail: knows the game")
+  check(#ns.builtinOrder == 0, "retail: no WoW Forever rotations registered, got " .. #ns.builtinOrder)
+  for _, s in ipairs({ "Charge", "Battle Shout", "Mortal Strike" }) do known[s] = true end
+  fire("ADDON_LOADED", "Tactara")
+  check(#ns.Talents.BuildsForClass("WARRIOR") == 0, "retail: no WoW Forever talent builds")
+  fire("PLAYER_LOGIN")
+  check(ns.activeName == nil and (frames.TactaraMainButton._attrs.numSteps or 0) == 0, "retail: no rotation yet")
+  local out = table.concat(chat, "\n")
+  check(out:find("No retail rotation for Arms yet", 1, true), "retail: says so, and how to help: " .. out)
+  -- a retail rotation for the specialization is picked by its ID
+  ns.RegisterBuiltin("name: Warrior - Arms (retail)\nclass: WARRIOR\ngame: retail\nspec: 71\n[loop]\n/cast Mortal Strike\n")
+  ns.RegisterBuiltin("name: Warrior - Fury (retail)\nclass: WARRIOR\ngame: retail\nspec: 72\n[loop]\n/cast Bloodthirst\n")
+  ns.RegisterBuiltin("name: Forever only\nclass: WARRIOR\n[loop]\n/cast Heroic Strike\n")
+  ns.Rebuild("test")
+  check(ns.activeName == "Warrior - Arms (retail)", "retail: picks the rotation for your specialization: " .. tostring(ns.activeName))
+  check(not ns.builtin["Forever only"], "retail: a rotation without game: retail is WoW Forever's, not registered")
+  local name, auto, why = ns.ResolveActive()
+  check(auto and why == "your specialization, Arms", "retail: says why: " .. tostring(why))
+  -- talents: the planner and learning are WoW Forever only
+  chat = {}
+  local okT = pcall(SlashCmdList.TACTARA, "talents")
+  check(okT and table.concat(chat, "\n"):find("talent planner is for WoW Forever", 1, true), "retail: /tac talents explains")
+  local learned, whyNot = ns.Talents.Learn(1)
+  check(learned == nil and whyNot:find("Retail's trees work differently", 1, true), "retail: no talent learning")
+  -- probes
+  chat = {}
+  local okP, eP = pcall(SlashCmdList.TACTARA, "probe")
+  check(okP and table.concat(chat, "\n"):find("game (Tactara reads it as): retail, Interface 120107, specialization Arms 71 (DAMAGER)", 1, true),
+    "retail: /tac probe shows the game and specialization: " .. tostring(eP))
+  local shown
+  ns.ShowCopyText = function(_, text) shown = text end
+  local okS, eS = pcall(SlashCmdList.TACTARA, "probe spells")
+  check(okS and shown and shown:find("== Arms (spec 71) ==", 1, true) and shown:find("Mortal Strike (12294)", 1, true)
+    and shown:find("Bladestorm (227847) - not learned yet", 1, true) and shown:find("4 spells listed", 1, true),
+    "retail: /tac probe spells lists the spellbook: " .. tostring(eS) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
+  local saved = TactaraDB.spellDumps and next(TactaraDB.spellDumps)
+  check(saved and saved:find("| Arms", 1, true), "retail: the list is saved per character and specialization: " .. tostring(saved))
+  print(fails == 0 and "\nSMOKE TEST (RETAIL) PASSED" or ("\n" .. fails .. " FAILURE(S)"))
+  os.exit(fails == 0 and 0 or 1)
+end
 
 ---------------------------------------------------------------------------
 -- Level 3 warrior logs in

@@ -2,6 +2,12 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.22.0
+- **Tactara loads in retail WoW too** (Midnight, 12.1.7), from the same download. This is the first step: retail rotations aren't written yet. They're coming for every class and specialization, from Icy Veins' retail guides. Until then Tactara says so on retail, and `/tac probe spells` helps write them. WoW Forever is unchanged.
+- On retail, the talent planner is off for now: retail's talent trees work differently from WoW Forever's, and support for them is coming.
+- New: `/tac probe spells` lists every spell in your spellbook with its exact name and ID (passives, other specializations and spells not learned yet are marked), in a window you can copy. It's saved per character and specialization too.
+- `/tac probe` now shows which game Tactara thinks it's in, and your specialization on retail.
+
 ## 0.21.0
 - **The key bar shows what your first press really does.** Out of Stealth, a Rogue's key goes into Stealth first, but the bar jumped straight to Garrote or Cheap Shot. Now it shows Stealth, then the opener, and once you're in Stealth, the opener first. The helper does the same.
 - **The first step after the pull isn't skipped anymore.** When the key opened with Garrote, Cheap Shot, Faerie Fire or Lightning Bolt, the fight went on with the second step. Now it starts with the first. Charge is unchanged.

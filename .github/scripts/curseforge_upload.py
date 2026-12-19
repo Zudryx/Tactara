@@ -6,8 +6,9 @@
 Used by .github/workflows/release.yml. Needs the CF_API_KEY environment
 variable (a CurseForge API token, stored as a GitHub secret).
 
-The game version is worked out from "## Interface:" in the .toc file:
-16001 -> 1.60.1, matched against CurseForge's WoW Forever versions.
+The game versions are worked out from "## Interface:" in the .toc file,
+one per number: 16001 -> 1.60.1, matched against CurseForge's WoW Forever
+versions; 120107 -> 12.1.7, matched against its WoW Retail versions.
 
   python3 curseforge_upload.py --toc Tactara/Tactara.toc \
       --file Tactara-1.2.3.zip --version 1.2.3 --changelog notes.md
@@ -28,6 +29,17 @@ import urllib.request
 
 API = os.environ.get("CF_API_URL", "https://wow.curseforge.com/api")   # override only for tests
 FOREVER_TYPE_ID = 88568          # CurseForge's "WoW Forever" version type
+
+
+def game_of(interface):
+    """Which game an Interface number is for: "forever" (1.60.x), "retail"
+    (10.0 and later) or None (Classic flavors, which Tactara doesn't target)."""
+    n = int(interface)
+    if 16000 <= n < 17000:
+        return "forever"
+    if n >= 100000:
+        return "retail"
+    return None
 
 
 def toc_value(toc_text, key):
@@ -56,22 +68,40 @@ def forever_type_ids(types):
     return ids
 
 
-def pick_versions(wanted_names, versions, type_ids):
-    """CurseForge version ids for the wanted names, Forever types only.
-    Falls back to the newest Forever version if a name isn't listed yet."""
-    forever = [v for v in versions if v.get("gameVersionTypeID") in type_ids]
-    if not forever:
-        raise SystemExit("CurseForge lists no WoW Forever game versions (version type %s)." % sorted(type_ids))
+def retail_type_ids(types):
+    """CurseForge's retail WoW version type(s), by name ("WoW Retail")."""
+    ids = set()
+    for t in types or []:
+        label = (str(t.get("name", "")) + " " + str(t.get("slug", ""))).lower()
+        if "retail" in label and "classic" not in label:
+            ids.add(t["id"])
+    return ids
+
+
+def pick_versions(wanted, versions, types):
+    """CurseForge version ids for the wanted (game, name) pairs. A name not
+    listed yet falls back to that game's newest version. Forever must be
+    found; a retail version that can't be matched is skipped with a note,
+    so a Forever release never fails over it."""
+    pools = {"forever": forever_type_ids(types), "retail": retail_type_ids(types)}
     ids, notes = [], []
-    for name in wanted_names:
-        match = [v for v in forever if v.get("name") == name]
+    for game, name in wanted:
+        type_ids = pools.get(game) or set()
+        listed = [v for v in versions if v.get("gameVersionTypeID") in type_ids]
+        label = "WoW Forever" if game == "forever" else "WoW Retail"
+        if not listed:
+            if game == "forever":
+                raise SystemExit("CurseForge lists no WoW Forever game versions (version type %s)." % sorted(type_ids))
+            notes.append("CurseForge lists no %s game versions; %s left out of this upload." % (label, name))
+            continue
+        match = [v for v in listed if v.get("name") == name]
         if match:
             ids.append(match[0]["id"])
         else:
-            newest = max(forever, key=lambda v: v["id"])
+            newest = max(listed, key=lambda v: v["id"])
             ids.append(newest["id"])
-            notes.append("Game version %s isn't on CurseForge yet; using the newest Forever version, %s."
-                         % (name, newest.get("name")))
+            notes.append("Game version %s isn't on CurseForge yet; using the newest %s version, %s."
+                         % (name, label, newest.get("name")))
     return sorted(set(ids)), notes
 
 
@@ -94,7 +124,15 @@ def main():
     interfaces = [s.strip() for s in (toc_value(toc, "Interface") or "").split(",") if s.strip()]
     if not interfaces:
         raise SystemExit("No ## Interface line in the .toc.")
-    wanted = [interface_to_version(i) for i in interfaces]
+    wanted = []
+    for i in interfaces:
+        game = game_of(i)
+        if game:
+            wanted.append((game, interface_to_version(i)))
+        else:
+            print("::warning::Interface %s isn't WoW Forever or retail; left out." % i)
+    if not any(g == "forever" for g, _ in wanted):
+        raise SystemExit("The .toc has no WoW Forever Interface number (1.60.x).")
 
     token = os.environ.get("CF_API_KEY", "")
     if a.versions_json:
@@ -116,7 +154,7 @@ def main():
             print("Couldn't read version types (%s); using type %d." % (e, FOREVER_TYPE_ID))
             types = []
 
-    ids, notes = pick_versions(wanted, versions, forever_type_ids(types))
+    ids, notes = pick_versions(wanted, versions, types)
     for n in notes:
         print("::warning::" + n)
 
@@ -129,7 +167,7 @@ def main():
         "releaseType": "release",
     }
     print("CurseForge project %s, game versions %s (%s), file %s"
-          % (project, ids, ", ".join(wanted), os.path.basename(a.file)))
+          % (project, ids, ", ".join("%s %s" % gw for gw in wanted), os.path.basename(a.file)))
     if a.dry_run:
         print(json.dumps(metadata, indent=2))
         return 0

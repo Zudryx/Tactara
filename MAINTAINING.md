@@ -67,6 +67,16 @@ In some fights (dungeons especially) WoW Forever hides values from addons: your 
 
 Your own current health is always hidden on Forever (0.19.3 probe: `UnitHealth`, `UnitHealthMissing`, `UnitHealthPercent` and the player frame's bar all hidden, only the max readable). The game can still show an icon by it: `ns.LiveGate` turns a hidden `@health` check into a gate, `ns.ApplyHealthGate` builds a step curve (`C_CurveUtil.CreateCurve`, health given as 0-1) and sets the icon's alpha to `UnitHealthPercent("player", true, curve)`, and the display stacks one icon per gated line (first on top). Tactara never reads the result, so gated icons get no bar glow and no sound. If a WoW Forever patch makes health readable again, `@health` works directly and the gates step aside. `/tac probe health` re-checks all of this in game (two test squares; the 0-1 one should vanish above 90%). Run it after each WoW Forever update.
 
+## Two games: WoW Forever and retail
+
+One download works in both. `Tactara.toc` lists both Interface numbers (`16001, 120107`; one TOC can list several since Patch 10.2.7). Don't split it with a `_Mainline.toc`: WoW Forever is in the "mainline" family too, so both clients would load it.
+
+- `ns.GAME` is `"forever"` or `"retail"` (`ns.IS_RETAIL`), from the Interface number `GetBuildInfo` reports (`ns.INTERFACE`): 100000 and up is retail.
+- Built-in rotations and talent builds say which game they're for with a `game:` line (`forever`, `retail` or `any`); none means WoW Forever. `ns.ForThisGame` decides, and the other game's are never registered. Players' own rotations live in each game's own SavedVariables, so they're never mixed.
+- Retail picks a rotation by specialization: `spec:` with the specialization ID (`ns.RetailSpec()` gives the ID, name and role), before `tree:`/`detect:`/`weapon:`. WoW Forever's talent reader (three trees) and the talent planner, its reminders and learning are off on retail (`ns.Talents.RETAIL_NOTE`).
+- `/tac probe spells` lists the spellbook with exact names and IDs and saves it in `TactaraDB.spellDumps`: write retail rotations from those names.
+- Tests: `smoke_test.lua Tactara retail` plays the retail client; `tests/curseforge_upload_test.py` checks that a release gets both a WoW Forever and a WoW Retail game version on CurseForge (`.github/scripts/curseforge_upload.py`).
+
 ## Taint
 
 Blizzard's own code fails with "attempted to index a table that cannot be accessed while tainted (execution tainted by 'Tactara')" when it reads a value Tactara's code wrote, then reaches a table the game locks against addons (enemy aura lists on nameplates, for example). Every value Tactara writes into a global or a Blizzard table is tainted, and so is anything Blizzard code stores while Tactara's code is running it.

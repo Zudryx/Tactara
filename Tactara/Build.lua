@@ -185,9 +185,27 @@ function ns.NameTalentTree(classToken, nodes, index)
   return bestName
 end
 
+-- Retail: your specialization's ID, name and role (DAMAGER, TANK, HEALER),
+-- or nil. WoW Forever has no specializations.
+function ns.RetailSpec()
+  if not (ns.IS_RETAIL and GetSpecialization and GetSpecializationInfo) then return nil end
+  local ok, index = pcall(GetSpecialization)
+  if not ok or not index then return nil end
+  local ok2, specID, name, _, _, role = pcall(GetSpecializationInfo, index)
+  if not ok2 or not specID then return nil end
+  return specID, name, role
+end
+
 -- Returns { ok, trees = { {name, points, nodes = {name=rank}} }, top, talents = {name=rank}, info }
 function ns.ReadTalents(classToken)
   local result = { ok = false, trees = {}, talents = {}, info = "" }
+  if ns.IS_RETAIL then
+    -- retail's class and specialization trees aren't WoW Forever's three
+    -- trees: rotations go by specialization there (ns.RetailSpec)
+    local specID, name = ns.RetailSpec()
+    result.info = ("retail, specialization %s (%s)"):format(tostring(name), tostring(specID))
+    return result
+  end
   local ok, err = pcall(function()
     if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits) then
       result.info = "no talent API"

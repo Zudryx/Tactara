@@ -44,7 +44,7 @@ local function Trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 -- Build text
 ---------------------------------------------------------------------------
 
-local META = { name = true, class = true, tree = true, source = true, notes = true, level = true }
+local META = { name = true, class = true, tree = true, source = true, notes = true, level = true, game = true }
 
 function T.Parse(text)
   local b = { order = {}, picks = {} }
@@ -96,6 +96,9 @@ end
 
 function ns.RegisterTalentBuild(text)
   local b = T.Parse(text)
+  -- WoW Forever's builds are for its three-tree talents; retail's trees
+  -- are different (a build says "game: retail" to be used there)
+  if not ns.ForThisGame(b.game) then return b end
   b.builtin = true
   local class = b.class or "?"
   builtin[class] = builtin[class] or {}
@@ -760,7 +763,13 @@ local function Say(msg) ns.Print(msg) end
 
 -- Learn up to `count` points of your build ("all" = every unspent point).
 -- Returns the steps learned, or nil and the reason.
+-- Retail's class and specialization trees aren't WoW Forever's three trees:
+-- the talent planner, its reminders and learning are WoW Forever only for now.
+T.RETAIL_NOTE = "Tactara's talent planner is for WoW Forever's talent trees. Retail's trees work differently;"
+  .. " support for them is coming."
+
 function T.Learn(count)
+  if ns.IS_RETAIL then return nil, T.RETAIL_NOTE end
   if T.blocked or (TactaraDB.talentLearnBlocked and TactaraDB.talentLearnBlocked == GameBuild()) then
     T.blocked = true
     return nil, "WoW doesn't let addons learn talents, so click the glowing talent in your talent window instead."
@@ -911,6 +920,7 @@ end
 local watchers = {}
 
 function T.Refresh()
+  if ns.IS_RETAIL then return end
   T.UpdateTalentWindowGlow()
   for _, fn in ipairs(watchers) do pcall(fn) end
 end
@@ -960,6 +970,7 @@ local function MakeWindowButton(f)
 end
 
 function T.UpdateWindowButton()
+  if ns.IS_RETAIL then return end
   local f = PlayerSpellsFrame and PlayerSpellsFrame.TalentsFrame
   if f and windowButton then PlaceWindowButton(f) end
 end
@@ -984,6 +995,7 @@ for _, e in ipairs({ "PLAYER_LOGIN", "ADDON_LOADED", "PLAYER_LEVEL_UP", "PLAYER_
   pcall(ev.RegisterEvent, ev, e)
 end
 function T.HandleEvent(event, arg1)
+  if ns.IS_RETAIL then return end   -- see T.RETAIL_NOTE
   if event == "ADDON_ACTION_FORBIDDEN" or event == "ADDON_ACTION_BLOCKED" then
     OnBlocked(arg1)
   elseif event == "ADDON_LOADED" then

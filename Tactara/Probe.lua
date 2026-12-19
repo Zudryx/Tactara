@@ -79,6 +79,12 @@ function ns.Probe()
   ns.Print(("probe - %s, %s, target: %s. Please screenshot this and send it over.")
     :format(inCombat and "|cffff5555IN COMBAT|r" or "|cff00ff00out of combat|r", where, target))
 
+  Check("game (Tactara reads it as)", function()
+    local specID, specName, role = ns.RetailSpec()
+    return ("%s, Interface %s%s"):format(ns.GAME, tostring(ns.INTERFACE),
+      specID and (", specialization %s %s (%s)"):format(tostring(specName), tostring(specID), tostring(role)) or "")
+  end)
+
   -- the name your settings are saved under (the game has given an empty realm)
   Check("you (name, realm, Tactara saves as)", function()
     local function q(v) if ns.IsSecret(v) or type(v) ~= "string" then return v end return '"' .. v .. '"' end
@@ -732,6 +738,74 @@ function ns.ProbeTalents()
     ns.Print("Tip: open your talent window (N) and run |cffffd100/tac probe talents|r again, so the report covers the window too.")
   end
   return text
+end
+
+---------------------------------------------------------------------------
+-- /tac probe spells
+-- Read only: every spell in your spellbook with its exact name and ID,
+-- line by line (class, specialization, others), marked passive, other
+-- specialization or not learned yet. Rotations are written from these
+-- names, not from memory. Saved per character and specialization, so it
+-- survives a /reload and can be sent as the SavedVariables file.
+---------------------------------------------------------------------------
+
+local SPELL_DUMPS_KEPT = 40
+
+function ns.ProbeSpells()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  local version, build = GetBuildInfo()
+  local _, class = UnitClass("player")
+  local specID, specName, role = ns.RetailSpec()
+  add(("Tactara %s spellbook. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("game %s (%s), %s, Interface %s, %s level %s%s"):format(tostring(version), tostring(build), ns.GAME,
+    tostring(ns.INTERFACE), tostring(class), tostring(ns.PlayerLevel()),
+    specID and (", specialization %s %s (%s)"):format(tostring(specName), tostring(specID), tostring(role)) or ""))
+  local count = 0
+  local okAll, err = pcall(function()
+    if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo) then
+      add("this game has no C_SpellBook, so nothing to list")
+      return
+    end
+    local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+    local T = Enum and Enum.SpellBookItemType or {}
+    for li = 1, C_SpellBook.GetNumSpellBookSkillLines() or 0 do
+      local line = C_SpellBook.GetSpellBookSkillLineInfo(li) or {}
+      add("")
+      add(("== %s%s%s =="):format(Str(line.name), line.specID and (" (spec " .. Str(line.specID) .. ")") or "",
+        line.offSpecID and line.offSpecID ~= 0 and (" (other spec " .. Str(line.offSpecID) .. ")") or ""))
+      local first = (line.itemIndexOffset or 0) + 1
+      for i = first, first + (line.numSpellBookItems or 0) - 1 do
+        local okI, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
+        if okI and type(info) == "table" then
+          local marks = {}
+          if info.isPassive then marks[#marks + 1] = "passive" end
+          if info.isOffSpec then marks[#marks + 1] = "other spec" end
+          if T.FutureSpell and info.itemType == T.FutureSpell then marks[#marks + 1] = "not learned yet" end
+          if T.Flyout and info.itemType == T.Flyout then marks[#marks + 1] = "flyout" end
+          add(("%s (%s)%s"):format(Str(info.name), Str(info.spellID or info.actionID),
+            #marks > 0 and (" - " .. table.concat(marks, ", ")) or ""))
+          count = count + 1
+        end
+      end
+    end
+  end)
+  if not okAll then add("stopped by an error: " .. tostring(err)) end
+  add("")
+  add(("%d spells listed"):format(count))
+  local text = table.concat(L, "\n")
+  TactaraDB.spellDumps = TactaraDB.spellDumps or {}
+  local key = ("%s | %s"):format(ns.Profiles.CharKey(), tostring(specName or class))
+  TactaraDB.spellDumps[key] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  local keys = {}
+  for k in pairs(TactaraDB.spellDumps) do keys[#keys + 1] = k end
+  if #keys > SPELL_DUMPS_KEPT then
+    table.sort(keys, function(a, b) return (TactaraDB.spellDumps[a].at or "") < (TactaraDB.spellDumps[b].at or "") end)
+    for i = 1, #keys - SPELL_DUMPS_KEPT do TactaraDB.spellDumps[keys[i]] = nil end
+  end
+  ns.ShowCopyText("Tactara spellbook", text)
+  ns.Print(("spellbook: %d spells listed for %s. Copy the window (Ctrl+C), or send your SavedVariables file:"
+    .. " it's saved there too."):format(count, tostring(specName or class)))
 end
 
 ---------------------------------------------------------------------------

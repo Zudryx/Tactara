@@ -23,6 +23,10 @@ jobs:
         run: lua5.4 tests/level_coverage.lua Tactara
       - name: Addon smoke test (simulated WoW API)
         run: lua5.4 tests/smoke_test.lua Tactara
+      - name: Smoke test, retail client
+        run: lua5.4 tests/smoke_test.lua Tactara retail
+      - name: CurseForge game versions (no upload)
+        run: python3 tests/curseforge_upload_test.py
       - name: Helper, interrupts, defensives, build detection
         run: lua5.4 tests/helper_test.lua Tactara
       - name: QA sweep (every class, rotation and level through random fights)

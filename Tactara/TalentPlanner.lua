@@ -880,6 +880,7 @@ function P.FromMyTalents()
 end
 
 function P.Show()
+  if ns.IS_RETAIL then ns.Print(T.RETAIL_NOTE) return end
   if not frame then Build() end
   if not selected then
     local active = T.ActiveBuild()

@@ -189,6 +189,7 @@ end
 
 -- Which rotation should be active? Manual choice wins. Otherwise auto-pick,
 -- in this order:
+--   0. retail: your specialization (rotation "spec:", its ID)
 --   1. the talent tree you've put the most points in (rotation "tree:")
 --   2. a signature spell you know (rotation "detect:")
 --   3. your weapons: two-hand / dual / shield (rotation "weapon:")
@@ -201,6 +202,14 @@ function ns.ResolveActive()
     return chosen, false, "your choice"
   end
   local list = ns.ListRotations(class)
+  if ns.IS_RETAIL then
+    local specID, specName = ns.RetailSpec()
+    if specID then
+      for _, r in ipairs(list) do
+        if r.spec == specID then return r.name, true, "your specialization, " .. tostring(specName or specID) end
+      end
+    end
+  end
   local build = ns.ReadBuild()
   local function weaponFits(r)
     return not r.weapon or r.weapon == "any" or not build.weapon or r.weapon == build.weapon
@@ -277,12 +286,21 @@ function ns.Rebuild(reason)
   ns.compiled.main, ns.compiled.aoe = main, aoe
   ns.usesBuffChecks = rot and rot.usesBuffChecks or false
 
-  -- Tell the player what changed.
-  if name ~= ns.activeName then
+  -- Tell the player what changed, and once a session when nothing fits (on
+  -- retail that's every specialization until its rotation is written).
+  local sayNone = not name and ns.loggedIn and not ns.noRotationSaid
+  if name then ns.noRotationSaid = nil end
+  if name ~= ns.activeName or sayNone then
     if name then
       ns.Print(("Using |cffffd100%s|r%s. %d opener + %d loop steps, %d helper priorities at your level.")
         :format(name, auto and (" (auto: " .. tostring(why) .. ")") or "", main.openerCount, main.loopCount, #main.priority))
+    elseif ns.loggedIn and ns.IS_RETAIL then
+      ns.noRotationSaid = true
+      local _, specName = ns.RetailSpec()
+      ns.Print(("No retail rotation for %s yet: they're being written. Type |cffffd100/tac probe spells|r and"
+        .. " send the list over to help. You can also write your own: /tac, then New."):format(tostring(specName or "your specialization")))
     elseif ns.loggedIn then
+      ns.noRotationSaid = true
       ns.Print("No rotation for your class yet. Open /tac and click New to write one.")
     end
   elseif ns.lastSpells then

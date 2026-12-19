@@ -197,6 +197,7 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 | `/tac probe health` | Tests whether the game can show an icon by your health without Tactara reading it (WoW Forever hides your health from addons). Shows two test squares for 30 seconds. Changes nothing. |
 | `/tac probe target` | The same test for your target's health: a square the game should show only while your target is below 50%. Shows for 90 seconds. Changes nothing. |
 | `/tac probe taint` | After an error saying something was "tainted by 'Tactara'", run this before you /reload: it lists what in the game's own tables an addon has tainted, and which addon, in a window you can copy. Also saved, so it survives a /reload. Changes nothing. |
+| `/tac probe spells` | Lists every spell in your spellbook with its exact name and ID (passive, other specialization and not-yet-learned ones marked), in a window you can copy. Saved per character and specialization. Changes nothing. |
 | `/tac debug` | Prints every press, every cast sent and every game error to chat |
 | `/tac keydown auto` / `off` | Troubleshooting only: cast on key down (default) or key up |
 

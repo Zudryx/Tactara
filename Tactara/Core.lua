@@ -5,12 +5,23 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.21.0"
+ns.VERSION = "0.22.0"
 ns.TEST_BUILD = nil   -- the release workflow puts the number here in test builds
 -- "0.20.0", or "0.20.0 (test 85)" so you can tell test builds apart
 function ns.VersionText()
   return ns.TEST_BUILD and ("%s (test %d)"):format(ns.VERSION, ns.TEST_BUILD) or ns.VERSION
 end
+-- Which game Tactara is running in. One download works in both: WoW Forever
+-- (Interface 1.60.x, 16001) and retail (12.x and later, 120107). Built-in
+-- rotations and talent builds say which game they're for ("game:" line,
+-- WoW Forever when there's none) and only that game's are used.
+do
+  local ok, _, _, _, interface = pcall(GetBuildInfo)
+  ns.INTERFACE = (ok and tonumber(interface)) or 0
+  ns.IS_RETAIL = ns.INTERFACE >= 100000
+  ns.GAME = ns.IS_RETAIL and "retail" or "forever"
+end
+
 ns.builtin = {}        -- [name] = rotation text shipped with the addon
 ns.builtinOrder = {}   -- names in load order
 ns.compiled = {}       -- .main / .aoe compiled sequences
@@ -61,8 +72,17 @@ _G["BINDING_NAME_CLICK TactaraInterruptButton:LeftButton"] = "Interrupt (best fo
 function ns.RegisterBuiltin(text)
   local rot = ns.Parse(text)
   if not rot or not rot.name then error("Tactara: built-in rotation is missing a name: line") end
+  if not ns.ForThisGame(rot.meta.game) then return end
   if not ns.builtin[rot.name] then table.insert(ns.builtinOrder, rot.name) end
   ns.builtin[rot.name] = text
+end
+
+-- Is a built-in rotation or talent build for the game you're playing?
+-- (its "game:" value: forever, retail or any; no value means WoW Forever)
+function ns.ForThisGame(game)
+  game = game and tostring(game):lower():match("^%s*(.-)%s*$") or ""
+  if game == "" then game = "forever" end
+  return game == "any" or game == ns.GAME
 end
 
 local function Saved()
@@ -111,7 +131,7 @@ function ns.ListRotations(classToken)
     if classToken and cls and cls ~= "" and cls ~= "ANY" and cls ~= classToken then return end
     out[#out + 1] = {
       name = name, class = cls, detect = rot.meta.detect, default = rot.isDefault,
-      tree = rot.meta.tree, weapon = rot.meta.weapon, prefer = rot.meta.prefer,
+      tree = rot.meta.tree, weapon = rot.meta.weapon, prefer = rot.meta.prefer, spec = rot.spec,
       builtin = ns.IsBuiltin(name), edited = ns.IsEdited(name),
     }
   end
@@ -540,6 +560,7 @@ local HELP = {
   "|cffffd100/tac probe target|r  test whether the game can show an icon by your target's health (a test square for 90 seconds)",
   "|cffffd100/tac probe key|r  record what your rotation key does in the next fight, in a window you can copy from (changes nothing)",
   "|cffffd100/tac probe taint|r  after a \"tainted by Tactara\" error, list what in the game's own tables is tainted (before a /reload)",
+  "|cffffd100/tac probe spells|r  list every spell in your spellbook with its exact name and ID (saved per character and spec)",
   "|cffffd100/tac debug|r  print every press, cast and game error to chat",
   "|cffffd100/tac keydown auto / off|r  troubleshooting: fire on key down (default) or key up",
   "Key bindings: Esc > Options > Keybindings > AddOns > Tactara",
@@ -833,6 +854,7 @@ local function HandleSlash(msg)
     elseif what:match("^health") then ns.ProbeHealth()
     elseif what:match("^target") then ns.ProbeTargetHealth()
     elseif what:match("^taint") then ns.ProbeTaint()
+    elseif what:match("^spell") then ns.ProbeSpells()
     elseif what:match("^key") then ns.ProbeKey()
     else ns.Probe() end
   elseif cmd == "spells" then
