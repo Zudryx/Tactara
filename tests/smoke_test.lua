@@ -626,21 +626,6 @@ do
   Btn("Rotation editor")()
   ns.Editor.Show = realShow
   check(shown, "editor button opens the editor")
-  -- Hold until cast is only on a Rogue's page
-  check(reg.settings["Tactara_holdCast"] == nil, "no Hold until cast setting for a Warrior")
-  do
-    local saved, realClass, realHold, got = ns.Options, ns.GetClassToken, ns.SetHold, nil
-    ns.GetClassToken = function() return "ROGUE" end
-    ns.SetHold = function(v) got = v end
-    assert(loadfile(root .. "/Options.lua"))("Tactara", ns)
-    ns.Options.Register()
-    local st = reg.settings["Tactara_holdCast"]
-    check(st and st:GetValue() == false, "Rogue: the setting is there, off")
-    if st then st:SetValue(true) end
-    check(got == true and TactaraCharDB.holdCast == true, "Rogue: ticking it turns it on")
-    TactaraCharDB.holdCast = false
-    ns.Options, ns.GetClassToken, ns.SetHold = saved, realClass, realHold
-  end
 
   -- a client missing part of the API gets the plain command list instead
   local before = ns.Options

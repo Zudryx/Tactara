@@ -337,7 +337,6 @@ local function InitDB()
   if TactaraCharDB.interrupts == nil then TactaraCharDB.interrupts = true end
   if TactaraCharDB.defensives == nil then TactaraCharDB.defensives = true end
   if TactaraCharDB.helperReasons == nil then TactaraCharDB.helperReasons = true end
-  if TactaraCharDB.holdCast == nil then TactaraCharDB.holdCast = false end
   TactaraCharDB.display = TactaraCharDB.display or {}
   TactaraCharDB.displayScale = tonumber(TactaraCharDB.displayScale) or 1
   TactaraCharDB.helperScale = tonumber(TactaraCharDB.helperScale) or 1
@@ -527,7 +526,6 @@ local HELP = {
   "|cffffd100/tac show|r / |cffffd100hide|r [key / helper]  the key bar and/or the helper popup",
   "|cffffd100/tac lock|r / |cffffd100unlock|r  lock or move both",
   "|cffffd100/tac interrupts|r / |cffffd100defensives|r  red interrupt / orange defensive suggestions on or off",
-  "|cffffd100/tac hold|r  (Rogues) the key waits on each builder and finisher until it's cast, on or off",
   "|cffffd100/tac reasons|r  the line under the helper that says why it picked the spell, on or off",
   "|cffffd100/tac sound|r interrupt|defensive|buffs <sound>|on|off  a sound when the slot lights up or with a buff reminder (|cffffd100/tac sound|r lists the sounds, |cffffd100/tac sound test|r plays them)",
   "|cffffd100/tac reset|r  restart the sequence from the opener",
@@ -802,11 +800,6 @@ local function HandleSlash(msg)
     TactaraCharDB[cmd] = cur
     ns.HelperRefresh()
     ns.Print((cmd == "interrupts" and "Interrupt suggestions " or "Defensive suggestions ") .. (cur and "on." or "off."))
-  elseif cmd == "hold" then
-    local v = rest:lower()
-    if not ns.SetHold then
-      ns.Print("Hold until cast needs WoW to be closed and started again after the update: /reload doesn't load new files.")
-    elseif v == "on" then ns.SetHold(true) elseif v == "off" then ns.SetHold(false) else ns.SetHold(not TactaraCharDB.holdCast) end
   elseif cmd == "reasons" or cmd == "reason" or cmd == "why" then
     local v = rest:lower()
     local cur = TactaraCharDB.helperReasons

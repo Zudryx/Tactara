@@ -27,7 +27,6 @@ Rotations\Warlock.lua
 Rotations\Druid.lua
 Build.lua
 Engine.lua
-Hold.lua
 Keys.lua
 Tracker.lua
 Helper.lua

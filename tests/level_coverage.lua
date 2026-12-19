@@ -40,42 +40,6 @@ local function KeyStatus(comp, cond)
   return "only situational spells"
 end
 
--- Hold until cast: at every level the macro fits the game's limit, uses only
--- spells you know, and never gets stuck in a simulated fight.
-local Sim, holdLevels = dofile("tests/hold_sim.lua"), 0
-math.randomseed(1)
-local function HoldProblem(main, known)
-  if not main.hold then return main.holdTooLong and "hold macro too long" or "no hold macro" end
-  for _, text in ipairs(main.hold.turns) do
-    if #text > 255 then return "hold macro over 255 characters" end
-    local _, casts = text:gsub("/cast", "")
-    if casts ~= 1 then return "a hold press tries more than one skill: one that isn't ready would block the rest" end
-  end
-  for _, list in ipairs({ main.hold.first, main.hold.seq }) do
-    for _, s in ipairs(list) do if not known[s] then return "hold macro casts " .. s .. ", which you don't have" end end
-  end
-  for _, keep in ipairs({ true, false }) do
-    for _, miss in ipairs({ 0, 0.1, 0.3 }) do
-      local short = Sim(main, true, { miss = miss, keep = keep, seconds = 1200, enemy = 20, pull = 2 })
-      local r = Sim(main, true, { miss = miss, keep = keep, seconds = 1200, enemy = 180, pull = 1 })
-      r.gap = math.max(r.gap, short.gap)
-      if r.gap > 15 then return ("hold key stuck for %d seconds (miss %d%%)"):format(r.gap, miss * 100) end
-      local opened = Sim(main, true, { miss = miss, keep = keep, seconds = 1200, enemy = 20, pull = 1, opener = 4 })
-      if opened.gap > 15 then return "hold key stuck after an opener" end
-      if not short.finishers.Eviscerate then return "hold key never gets to Eviscerate in short fights" end
-      for _, s in ipairs(main.hold.first) do
-        if s ~= "Riposte" and not short.uses[s] then return "hold key never casts " .. s end
-      end
-      for _, s in ipairs(main.hold.seq) do
-        if not r.finishers[s] and (s == "Eviscerate" or s == "Slice and Dice" or s == "Rupture" or s == "Death Mark") then
-          return "hold key never gets to " .. s
-        end
-      end
-    end
-  end
-  holdLevels = holdLevels + 1
-end
-
 local fails, rotations, pullOnly = 0, 0, {}
 for _, text in ipairs(ns.builtins) do
   local rot = ns.Parse(text)
@@ -101,8 +65,6 @@ for _, text in ipairs(ns.builtins) do
       for _, e in ipairs(main.priority or {}) do if not cond[e.spell] then prio = prio + 1 end end
       local h = (#main.steps > 0 or prio > 0) and "ok" or (ns.PullOnly(main) and "pull only" or "nothing")
       local okM, okA, okH = m == "ok" or m == "pull only", a == "ok" or a == "pull only", h ~= "nothing"
-      local hp = #rot.sections.hold > 0 and HoldProblem(main, known)
-      if hp then bad[#bad + 1] = ("level %d: %s"):format(level, hp) end
       if not (okM and okA and okH) then
         bad[#bad + 1] = ("level %d: main key %s, AoE key %s, helper %s"):format(level, m, a, h)
       elseif m == "pull only" then
@@ -122,7 +84,6 @@ for name, r in pairs(pullOnly) do
   print(("note: %s, levels %d-%d: nothing to cast yet, the key pulls and auto-attacks"):format(name, r.first, r.last))
 end
 if fails == 0 then
-  print(("hold until cast: %d rotation levels never stuck in simulated fights"):format(holdLevels))
   print(("LEVEL COVERAGE PASSED: %d rotations, levels 1-60"):format(rotations))
   os.exit(0)
 end

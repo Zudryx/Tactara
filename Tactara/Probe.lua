@@ -1263,7 +1263,7 @@ end
 -- looked to Tactara just before it, and what the game did with it (skills it
 -- tried, casts, error messages). It answers two things only the real game
 -- can: does a macro go on to its next /cast line when the one before isn't
--- ready, and where does Hold until cast wait. Only listens, changes nothing.
+-- ready, and which presses go to waste. Only listens, changes nothing.
 ---------------------------------------------------------------------------
 
 local K = { max = 600 }
@@ -1306,7 +1306,6 @@ function K.Before(button, down)
   if not K.on or not Accepted(down) then return end
   K.pressing, K.state = true, {}
   local texts = {}
-  for i = 1, button:GetAttribute("numHold") or 0 do texts[#texts + 1] = button:GetAttribute("hold" .. i) or "" end
   for i = 1, button:GetAttribute("numSteps") or 0 do texts[#texts + 1] = button:GetAttribute("step" .. i) or "" end
   for _, s in ipairs(MacroSpells(table.concat(texts, "\n"))) do
     K.state[s] = ns.OnCooldown(s) and "on cooldown" or STATE[ns.UsableState(s)] or "can't tell"
@@ -1324,7 +1323,7 @@ function K.After(button, down)
   for _, s in ipairs(list) do parts[#parts + 1] = s .. " " .. (K.state[s] or "?") end
   local cp = ns.ComboPoints and ns.ComboPoints()
   if ns.IsSecret(cp) then cp = nil end
-  local which = idx == 0 and ("hold " .. ((button:GetAttribute("holdTurn") or 1) - 1)) or ("step " .. tostring(idx))
+  local which = "step " .. tostring(idx)
   if ns.IsAoEButton(button) then which = "AoE " .. which end
   K.lastSpells = {}
   for _, s in ipairs(list) do K.lastSpells[s] = GetTime() end
@@ -1410,7 +1409,7 @@ function K.Stop()
   local _, build = GetBuildInfo()
   add(("Tactara %s key probe. %s, level %s, game %s. Only listens, nothing was changed."):format(ns.VersionText(),
     tostring(ns.activeName), tostring(UnitLevel and UnitLevel("player")), tostring(build)))
-  add(("hold until cast: %s, key on %s"):format(ns.HoldOn(ns.compiled.main) and "on" or "off", ns.useKeyDown and "key down" or "key up"))
+  add(("key on %s"):format(ns.useKeyDown and "key down" or "key up"))
   add(("%d presses, %d casts"):format(K.presses, K.casts))
   add(("first skill on cooldown and a later one ready: %d presses, the game went on to another skill in %d"):format(K.fallback, K.fellThrough))
   add("")

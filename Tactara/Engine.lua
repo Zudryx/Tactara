@@ -20,11 +20,6 @@
 
 local ADDON, ns = ...
 
--- Replaced by Hold.lua. Updating with the game open and then typing /reload
--- doesn't load a file that's new in the .toc, and the key must still work.
-ns.Hold = { Press = function() end, Reset = function() end }
-ns.HoldOn = function() return nil end
-
 -- Accept one half of each press, load the step, advance.
 --
 -- Outside a fight the key stays at the start: with no living enemy targeted
@@ -45,16 +40,6 @@ local PRE_CLICK = [=[
   if n < 1 then return false end
   local idx = self:GetAttribute("idx") or 1
   local fighting = SecureCmdOptionParse("[combat] 1; 0") == "1"
-  local turns = self:GetAttribute("numHold") or 0
-  if fighting and turns > 0 then            -- Hold until cast: its macros take turns
-    local t = self:GetAttribute("holdTurn") or 1
-    if t < 1 or t > turns then t = 1 end
-    self:SetAttribute("macrotext", self:GetAttribute("hold" .. t))
-    self:SetAttribute("lastIdx", 0)
-    self:SetAttribute("holdTurn", t + 1)
-    return
-  end
-  self:SetAttribute("holdTurn", 1)
   if idx < 1 or idx > n or not fighting then idx = 1 end
   self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
   self:SetAttribute("lastIdx", idx)
@@ -140,12 +125,11 @@ function ns.OnSequenceClick(button, down)
     ns.Debug(("%s %s: %s"):format(
       ns.IsAoEButton(button) and "AoE" or "Main",
       isDown and "key down" or "key up",
-      accepted and (idx == 0 and "hold until cast" or ("step " .. tostring(idx) .. " -> " .. (step and step.label or "?"))) or "ignored (other half of the press)"))
+      accepted and ("step " .. tostring(idx) .. " -> " .. (step and step.label or "?")) or "ignored (other half of the press)"))
     if accepted then ns.debugPressTime = GetTime() end
   end
   if not accepted then return end
   ns.lastClicked = button
-  ns.Hold.Press(button)
   ns.HelperSync(button)
   ns.HelperRefresh()
 end
@@ -287,12 +271,6 @@ function ns.Rebuild(reason)
   local aoe = ns.Compile(rot, "aoe", env)
 
   ApplyToButton(ns.mainButton, main)
-  local hold = ns.HoldOn(main)
-  local turns = hold and hold.turns or {}
-  for i = 1, math.max(#turns, ns.mainButton:GetAttribute("numHold") or 0) do ns.mainButton:SetAttribute("hold" .. i, turns[i]) end
-  ns.mainButton:SetAttribute("numHold", #turns)
-  ns.mainButton:SetAttribute("holdTurn", 1)
-  ns.Hold.Reset()
   ApplyToButton(ns.aoeButton, aoe)
   local im = main.interruptMacro or ""
   ApplyToButton(ns.interruptButton, { steps = (im ~= "") and { { text = im } } or {}, loopStart = 1 })
@@ -372,13 +350,6 @@ function ns.PrintSequence(comp, title, isAoE)
   end
   if comp.prefix and #comp.prefix > 0 then
     ns.Print("  every press: " .. table.concat(comp.prefix, " ; "))
-  end
-  local hold = not isAoE and ns.HoldOn(comp)
-  if hold then
-    ns.Print("  |cff4dc0ffHold until cast|r is on. Before the fight: step 1. During it:")
-    ns.Print("    each one until it's cast: " .. table.concat(hold.seq, ", "))
-    if #hold.first > 0 then ns.Print("    on presses in between, if ready: " .. table.concat(hold.first, ", ")) end
-    return
   end
   for i, st in ipairs(comp.steps) do
     local tag = (i == comp.loopStart and comp.loopCount > 0) and "|cff00ff00loop>|r " or ""

@@ -168,14 +168,7 @@ function ns.KeyQueue(n, all)
   end
   local idx = btn:GetAttribute("idx") or 1
   if idx < 1 or idx > #comp.steps or not inCombat then idx = 1 end   -- outside a fight the key plays step 1
-  local hold = btn == ns.mainButton and ns.HoldOn(comp)
-  -- step 1, unless the pull fills its press and Hold until cast takes over
-  if not (hold and pull and ns.StepAfterPull(comp) == 1) and #q < n then q[#q + 1] = ns.PickForStep(comp, idx) end
-  if hold then                                -- Hold until cast: a fight runs its own sequence
-    if inCombat then return ns.HoldQueue(hold, all and math.huge or n, all), false end
-    for _, s in ipairs(ns.HoldQueue(hold, all and math.huge or n - #q, all)) do q[#q + 1] = s end
-    return q, pull
-  end
+  if #q < n then q[#q + 1] = ns.PickForStep(comp, idx) end
   local seen = { [idx] = true }
   for _ = 1, n + #comp.steps do
     if #q >= n then break end

@@ -702,7 +702,6 @@ for _, rotName in ipairs(rotations) do
     current = ("%s L%d (setup)"):format(rotName, level)
     S = { level = level, combat = false }
     SetKnown(level, spec)
-    if TactaraCharDB then TactaraCharDB.holdCast = math.random() < 0.5 end
     try("/tac use", SlashCmdList.TACTARA, "use " .. rotName)
     fire("SPELLS_CHANGED"); fire("PLAYER_LEVEL_UP", level)
     now = now + 1; runTimers()

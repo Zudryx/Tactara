@@ -226,11 +226,6 @@ local function BuildVertical()
   KeyRow("interrupt", "Interrupt key", "Casts the best interrupt you have." .. HOW)
   Button("Give keys back", "Remove", "Removes all Tactara keys. Each key goes back to what it did before.",
     function() ns.Unbind("all") end)
-  if ns.GetClassToken() == "ROGUE" and ns.SetHold then       -- the only class with [hold] sections so far
-    Check(TactaraCharDB, "holdCast", "Hold until cast",
-      "In a fight, the key waits on each builder and finisher until it's cast, so presses without enough Energy don't skip ahead. Shank and other skills with a cooldown are tried first on every press.\n\nOff: the key moves one step per press. Also /tac hold.", false,
-      function() ns.SetHold(TactaraCharDB.holdCast) end)
-  end
   Check(TactaraDB, "hideErrors", "Hide \"not ready\" errors", "Hides the red error text (\"Not enough rage\", \"Ability not ready\") while you press Tactara keys. Normal key presses still show them.", true)
   local keyDown = Proxy("keyDown", "boolean", "Cast when the key goes down", true,
     function() return TactaraCharDB.keyDown ~= false end,
@@ -395,7 +390,6 @@ local COMMANDS = {
   "/tac glow strong | normal | subtle | test",
   "/tac helper auto | priority | sequence",
   "/tac interrupts | defensives  - suggestions on/off",
-  "/tac hold  - Rogues: the key waits until each skill is cast",
   "/tac reasons  - why the helper picked a spell, on/off",
   "/tac prepull on | helper | off  - buffs before and after a fight",
   "/tac supplies [on | helper | off]  - ammo, shards, reagents",

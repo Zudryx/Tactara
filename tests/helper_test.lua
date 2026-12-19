@@ -1521,11 +1521,6 @@ do
   inCombat, hidden = true, false
   check(Bar(1) == step1 and click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "pull: in the fight, step 1, then 2")
   inCombat = false
-  SlashCmdList["TACTARA"]("hold on")
-  check(Bar() == "Stealth,Garrote,Slice and Dice", "pull with Hold on: " .. Bar())
-  hidden = true
-  check(Bar(2) == "Garrote,Slice and Dice", "pull with Hold on, in Stealth: " .. Bar(2))
-  SlashCmdList["TACTARA"]("hold off")
   -- a game that hides it from addons: shown as out of Stealth, no error
   function IsStealthed() error("secret") end
   check(Bar(1) == "Stealth", "pull: no error when the game won't say")
@@ -1588,77 +1583,12 @@ do
   K.on = false
 end
 
--- Hold until cast (Hold.lua): one skill per press, taking turns, the
--- key bar following your casts, and nothing changed while it's off.
+-- unknown commands say what was typed and which build answered, and copied
+-- ones can bring quote marks along
 do
-  local realResolve, realEnv, savedCombat, savedTarget = ns.ResolveActive, ns.MakeEnv, inCombat, hasTarget
-  local realName, realUsable, realLast = C_Spell.GetSpellName, C_Spell.IsSpellUsable, ns.lastClicked
-  local have = { ["Sinister Strike"] = true, Eviscerate = true, ["Slice and Dice"] = true, Shank = true, ["Ghostly Strike"] = true, Stealth = true }
-  local busy = { Shank = true, ["Ghostly Strike"] = true }
-  ns.MakeEnv = function() return { isKnown = function(sp) return have[sp] == true end, hasBuff = function() return false end, level = 28 } end
-  ns.ResolveActive = function() return "Rogue - Subtlety", false end
-  C_Spell.GetSpellName = function(id) return id end
-  C_Spell.IsSpellUsable = function(n) return not busy[n], busy[n] == true end      -- not enough Energy for those two
-  inCombat, hasTarget = false, true
-  ns.Rebuild("test")
-  local key = frames.TactaraMainButton
-  check(ns.compiled.main.hold and (key._attrs.numHold or 0) == 0 and TactaraCharDB.holdCast == false, "hold: off by default, nothing on the key")
-  SlashCmdList["TACTARA"]("`hold on`")        -- pasted with its quote marks
-  local attack = "/startattack [nostealth]\n"
-  local text = attack .. "/castsequence reset=combat Slice and Dice, Sinister Strike, Sinister Strike, Sinister Strike, Eviscerate, Sinister Strike"
-  local turns = { text, attack .. "/cast Ghostly Strike", text, attack .. "/cast Shank", text, attack .. "/cast Sinister Strike" }
-  check(key._attrs.numHold == 6, "hold: six turns at 28: " .. tostring(key._attrs.numHold))
-  check(click(key, true) == key._attrs.step1 and key._attrs.idx == 2, "hold: before the fight, step 1 as always")
-  inCombat = true
-  for i = 1, 14 do
-    local got, want = click(key, true), turns[(i - 1) % 6 + 1]
-    check(got == want, "hold: press " .. i .. " of the fight: " .. tostring(got))
-  end
-  ns.lastClicked = key
-  local function Bar() return table.concat(ns.KeyQueue(3), ",") end
-  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: presses without a cast don't move the key bar: " .. Bar())
-  local function Cast(n) ns.Hold.frame._scripts.OnEvent(ns.Hold.frame, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", n) end
-  Cast("Shank")
-  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: Shank isn't in the sequence")
-  Cast("Slice and Dice"); Cast("Sinister Strike"); Cast("Sinister Strike")
-  check(Bar() == "Sinister Strike,Eviscerate,Sinister Strike", "hold: a cast moves it on: " .. Bar())
-  busy.Shank = nil
-  check(Bar() == "Shank,Sinister Strike,Eviscerate", "hold: Shank shows first when it can be cast: " .. Bar())
-  busy.Shank = true
-  for _, n in ipairs({ "Sinister Strike", "Eviscerate", "Sinister Strike" }) do Cast(n) end
-  check(Bar() == "Slice and Dice,Sinister Strike,Sinister Strike", "hold: around to the start: " .. Bar())
-  click(key, true); Cast("Slice and Dice")
-  check(Bar():find("^Sinister Strike"), "hold: second time around")
-  SlashCmdList["TACTARA"]("hold off")
-  check(key._attrs.hold1 == text and ns.rebuildAfterCombat, "hold: switched off in a fight, it waits for the end")
-  inCombat = false
-  fire("PLAYER_REGEN_ENABLED")
-  check(key._attrs.hold1 == nil and key._attrs.hold6 == nil and key._attrs.numHold == 0 and key._attrs.holdTurn == 1 and key._attrs.idx == 1, "hold: off after the fight")
-  -- unknown commands say what was typed and which build answered
   chat = {}
-  SlashCmdList["TACTARA"]("holdd")
+  SlashCmdList["TACTARA"]("`holdd`")
   check(table.concat(chat, " "):find('Unknown command "holdd" (Tactara ' .. ns.VERSION, 1, true), "unknown command: " .. table.concat(chat, " "))
-  -- /reload after an update: Hold.lua isn't loaded, the key still works
-  do
-    local h, on, set = ns.Hold, ns.HoldOn, ns.SetHold
-    ns.Hold, ns.HoldOn, ns.SetHold = { Press = function() end, Reset = function() end }, function() return nil end, nil
-    chat = {}
-    SlashCmdList["TACTARA"]("hold")
-    check(table.concat(chat, " "):find("closed and started again", 1, true), "hold without Hold.lua: says to restart WoW")
-    ns.Rebuild("test")
-    check(click(key, true) == key._attrs.step1, "and the key works")
-    ns.Hold, ns.HoldOn, ns.SetHold = h, on, set
-  end
-  -- a rotation without [hold] works as always
-  ns.ResolveActive = function() return "Warrior - Arms", false end
-  SlashCmdList["TACTARA"]("hold on")
-  check(ns.compiled.main.hold == nil and key._attrs.numHold == 0, "hold: nothing for a rotation without it")
-  SlashCmdList["TACTARA"]("hold off")
-  local long = ns.Compile(ns.Parse("name: t\n[hold]\n20x /cast Sinister Strike\n/cast Eviscerate"), "main", ns.MakeEnv())
-  check(long.hold == nil and long.holdTooLong and long.warnings[1]:find("[hold]", 1, true), "hold: too long for the game, not used")
-  ns.ResolveActive, ns.MakeEnv, C_Spell.GetSpellName, C_Spell.IsSpellUsable, ns.lastClicked = realResolve, realEnv, realName, realUsable, realLast
-  ns.Rebuild("test")
-  inCombat, hasTarget = savedCombat, savedTarget
 end
 
 -- Rogue combo points on the helper (December 2026): the finisher from the

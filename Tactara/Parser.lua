@@ -41,8 +41,6 @@
 --   @creature Undead, Demon      only when the target is one of these creature types
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
--- In [hold] (Hold until cast, see Hold.lua):
---   @first / @last               gets its own turn, between presses of the sequence
 
 local ADDON, ns = ...
 ns = ns or {}
@@ -58,7 +56,6 @@ local SECTION_ALIASES = {
   ["loop"] = "loop", ["rotation"] = "loop", ["main"] = "loop",
   ["aoe"] = "aoe",
   ["aoe-opener"] = "aoeopener", ["aoe opener"] = "aoeopener", ["aoeopener"] = "aoeopener",
-  ["hold"] = "hold",
   ["priority"] = "priority", ["helper"] = "priority",
   ["interrupt"] = "interrupt", ["interrupts"] = "interrupt",
   ["defensive"] = "defensive", ["defensives"] = "defensive",
@@ -66,10 +63,10 @@ local SECTION_ALIASES = {
 
 local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
   ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
-  ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["first"] = true, ["last"] = true }
+  ["creature"] = true, ["nopet"] = true, ["combo"] = true }
 local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true }
-local NO_ARG_ANN = { ["nopet"] = true, ["first"] = true, ["last"] = true }   -- written without a value: "@nopet"
+local NO_ARG_ANN = { ["nopet"] = true }   -- written without a value: "@nopet"
 local SPELL_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["missing"] = true, ["nodebuff"] = true }
 ns.LIVE_ANN = LIVE_ANN
 
@@ -133,7 +130,7 @@ function ns.Parse(text)
   local rot = {
     meta = {},
     sections = { keypress = {}, opener = {}, loop = {}, aoe = {}, aoeopener = {}, priority = {},
-      interrupt = {}, defensive = {}, hold = {} },
+      interrupt = {}, defensive = {} },
     warnings = {},
     usesBuffChecks = false,
   }
@@ -156,7 +153,7 @@ function ns.Parse(text)
       section = SECTION_ALIASES[key]
       lastStep = nil
       if not section then
-        warnings[#warnings + 1] = ("line %d: unknown section [%s] (use keypress, opener, loop, aoe, aoe-opener, hold, priority, interrupt, defensive)"):format(lineNo, key)
+        warnings[#warnings + 1] = ("line %d: unknown section [%s] (use keypress, opener, loop, aoe, aoe-opener, priority, interrupt, defensive)"):format(lineNo, key)
       end
     elseif not s:find("^/") and not s:find("^%d+%s*[xX]%s") and s:find("^%a[%w_%- ]*:") then
       local k, v = s:match("^(%a[%w_%- ]*):%s*(.-)$")
@@ -440,48 +437,6 @@ function ns.Compile(rot, which, env)
 
   out.openerCount = #opener
   out.loopCount = #loop
-
-  -- Hold until cast: a few macros that take turns (see Hold.lua). Steps
-  -- count in order, "4x" = four times in a row; of a step's lines the first
-  -- one you know is used. Over the game's macro length: not used at all.
-  if which ~= "aoe" and #rot.sections.hold > 0 then
-    local pre, first, last, seq, firstCmds = {}, {}, {}, {}, {}
-    for _, step in ipairs(rot.sections.hold) do
-      for _, line in ipairs(step.lines) do
-        if LineAllowed(line, env, true) then
-          noteSpells(line)
-          local place
-          for _, c in ipairs(line.conds) do
-            if c.kind == "first" or c.kind == "last" then place = c.kind end
-          end
-          local spell
-          for _, s in ipairs(line.spells or {}) do if env.isKnown(s) then spell = s break end end
-          if not spell then pre[#pre + 1] = line.cmd
-          elseif place == "first" then first[#first + 1] = spell; firstCmds[#firstCmds + 1] = line.cmd
-          elseif place == "last" then last[#last + 1] = line.cmd
-          else for _ = 1, step.weight do seq[#seq + 1] = spell end end
-          break
-        end
-      end
-    end
-    if #seq > 1 then
-      -- one skill per press: the game ends a press at the first /cast that
-      -- can't go off, so lines behind it would never be tried
-      local function turn(cmd) return #pre > 0 and (table.concat(pre, "\n") .. "\n" .. cmd) or cmd end
-      local text = turn("/castsequence reset=combat " .. table.concat(seq, ", "))
-      if #text <= ns.MACRO_SOFT_LIMIT then
-        local turns = {}
-        for _, list in ipairs({ firstCmds, last }) do
-          for _, cmd in ipairs(list) do turns[#turns + 1] = text; turns[#turns + 1] = turn(cmd) end
-        end
-        if #turns == 0 then turns[1] = text end
-        out.hold = { turns = turns, first = first, seq = seq }
-      else
-        out.holdTooLong = true
-        out.warnings[#out.warnings + 1] = ("[hold] is %d characters (over %d), so Hold until cast isn't used"):format(#text, ns.MACRO_SOFT_LIMIT)
-      end
-    end
-  end
 
   -- single-line lists for the helper: first known spell of each line + its live checks
   local function compileList(lines)

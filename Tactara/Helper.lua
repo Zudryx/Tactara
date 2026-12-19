@@ -437,6 +437,7 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
     end
     pull = #q > 0
   end
+  local opener = q[2]   -- after Stealth: Garrote or Cheap Shot, not to be listed twice
   local usePriority
   if forceMode == "priority" then
     usePriority = comp.priority and #comp.priority > 0
@@ -449,7 +450,7 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
     cands, gated, candE = ns.PriorityCandidates(comp, n)
     if pull then gated = nil end
     for i, s in ipairs(cands) do
-      if #q < n and s ~= q[1] and not (pull and s == q[2] and i <= 2) then
+      if #q < n and s ~= q[1] and s ~= opener then
         q[#q + 1] = s
         if #q == 1 then topEntry = candE and candE[i] end
       end
@@ -463,8 +464,6 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
       q[1] = q[1] or comp.priority[1].spell
       topEntry = { spell = q[1], live = {}, notReady = true }
     end
-  elseif InCombat() and ns.HoldOn(comp) and (H.button or ns.mainButton) == ns.mainButton then
-    for _, s in ipairs(ns.HoldQueue(ns.HoldOn(comp), all and math.huge or n - #q, all)) do q[#q + 1] = s end
   elseif #comp.steps > 0 then
     local i = ClampIdx(comp)
     q[#q + 1] = ns.PickForStep(comp, i)

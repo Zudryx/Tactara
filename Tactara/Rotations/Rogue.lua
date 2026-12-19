@@ -86,27 +86,6 @@ notes: Sinister Strike to build, Slice and Dice up, Eviscerate at 5 combo points
 1x /cast Eviscerate
     /cast Sinister Strike
 
-# Hold until cast (off by default; see Hold.lua): builders and finishers, each one
-# until it's cast, and Shank and Riposte on presses in between. A
-# finisher with no combo points (a missed builder) can't be cast; Sinister
-# Strike gets it going again. It has to cost more Energy than the finishers,
-# or it would take the Energy one is waiting for. Big cooldowns are up to you.
-# It starts with the finisher: the opener (or the Sinister Strike that starts
-# the fight) has already given combo points. With none, the @last line gets
-# it going. Short on purpose: an enemy you level on is dead in about 20 seconds, and the
-# sequence starts over each fight (compared in tests/hold_sim.lua).
-[hold]
-/startattack [nostealth]
-/cast Riposte @first
-/cast Shank @first
-/cast Slice and Dice
-3x /cast Sinister Strike
-/cast Sinister Strike @level 60
-/cast Eviscerate
-/cast Sinister Strike
-/cast Sinister Strike @level 60
-/cast Sinister Strike @last
-
 [priority]
 /cast Riposte
 /cast Blade Flurry @enemies 2
@@ -166,21 +145,6 @@ notes: Poisons. Builds with Mutilate (daggers, 40) or Sinister Strike, keeps Sli
 1x /cast Shank
     /cast Mutilate
     /cast Sinister Strike
-
-# Hold until cast (off by default; see Hold.lua). Mutilate gives 2 combo
-# points and needs daggers. Once you have it, it's the @last line too:
-# Sinister Strike is cheaper and would take the Energy Mutilate is waiting for.
-[hold]
-/startattack [nostealth]
-/cast Shank @first
-/cast Slice and Dice
-2x /cast Mutilate
-3x /cast Sinister Strike @unless Mutilate
-/cast Eviscerate
-/cast Mutilate
-    /cast Sinister Strike
-/cast Mutilate @last
-    /cast Sinister Strike @last
 
 [priority]
 /cast Slice and Dice @missing Slice and Dice @combo 1
@@ -246,24 +210,6 @@ notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemor
     /cast Shank
     /cast Hemorrhage
     /cast Sinister Strike
-
-# Hold until cast (off by default; see Hold.lua). The last line is Sinister
-# Strike even with Hemorrhage: Hemorrhage costs less than Eviscerate, so it
-# would take the Energy Eviscerate is waiting for.
-[hold]
-/startattack [nostealth]
-/cast Ghostly Strike @first
-/cast Shank @first
-/cast Death Mark
-    /cast Rupture @if Hemorrhage
-    /cast Slice and Dice
-3x /cast Hemorrhage
-    /cast Sinister Strike
-/cast Eviscerate
-/cast Hemorrhage
-    /cast Sinister Strike
-2x /cast Hemorrhage
-/cast Sinister Strike @last
 
 [priority]
 # A target below 25% (Icy Veins: "unless the target is almost dead"):
