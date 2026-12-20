@@ -576,6 +576,7 @@ local HELP = {
   "|cffffd100/tac probe taint|r  after a \"tainted by Tactara\" error, list what in the game's own tables is tainted (before a /reload)",
   "|cffffd100/tac probe spells|r  list every spell in your spellbook with its exact name and ID (saved per character and spec)",
   "|cffffd100/tac probe combat 10|r  in 10 seconds, list what Tactara can see of your power, spells, buffs and debuffs mid-fight",
+  "|cffffd100/tac probe auras|r  for 90 seconds, note every buff and debuff of yours Tactara manages to read (fight, then stop)",
   "|cffffd100/tac debug|r  print every press, cast and game error to chat",
   "|cffffd100/tac keydown auto / off|r  troubleshooting: fire on key down (default) or key up",
   "Key bindings: Esc > Options > Keybindings > AddOns > Tactara",
@@ -871,6 +872,7 @@ local function HandleSlash(msg)
     elseif what:match("^taint") then ns.ProbeTaint()
     elseif what:match("^spell") then ns.ProbeSpells()
     elseif what:match("^combat") or what:match("^fight") then ns.ProbeCombat(what)
+    elseif what:match("^aura") or what:match("^buff") then ns.ProbeAuras(what)
     elseif what:match("^key") then ns.ProbeKey()
     else ns.Probe() end
   elseif cmd == "spells" then

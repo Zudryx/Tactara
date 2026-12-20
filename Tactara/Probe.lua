@@ -1110,6 +1110,133 @@ function ns.ProbeCombat(arg)
 end
 
 ---------------------------------------------------------------------------
+-- /tac probe auras [seconds]
+-- Read only. The game hides buffs and debuffs from addons during a fight,
+-- and your diseases keep you in combat until they're gone, so a probe after
+-- the fight finds nothing left. This one watches instead: for 90 seconds
+-- (or the number given) it tries to read your buffs and your debuffs on the
+-- target every time they change, when combat starts and the moment it ends,
+-- and keeps every one it manages to read (name, ID, stacks, length, and
+-- whether that was in combat). Then it shows the list. Type it again to
+-- stop early. Saved per character and specialization (TactaraDB.auraDumps).
+---------------------------------------------------------------------------
+
+local AURA_DUMPS_KEPT = 40
+local auraWatch, auraFrame
+
+local function AuraInCombat()
+  return (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player")) or false
+end
+
+local function ReadAuras(unit, why)
+  local w = auraWatch
+  if not (w and w.on and C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then return end
+  local now = GetTime()
+  if why == "UNIT_AURA" and (w.last[unit] or 0) > now - 0.2 then return end   -- a few reads a second at most
+  w.last[unit] = now
+  if unit == "target" and not (UnitExists and UnitExists("target")) then return end
+  local filter = unit == "player" and "HELPFUL" or "HARMFUL|PLAYER"
+  local combat = AuraInCombat()
+  w.reads = w.reads + 1
+  for i = 1, 40 do
+    local ok, a = pcall(C_UnitAuras.GetAuraDataByIndex, unit, i, filter)
+    if not ok then
+      w.errors = w.errors + 1
+      w.errorText = w.errorText or tostring(a):gsub("^.-:%d+: ", ""):sub(1, 120)
+    elseif a == nil then
+      break
+    elseif IsHidden(a) or IsHidden(a.name) then
+      w.hidden = w.hidden + 1
+    else
+      local name = tostring(a.name)
+      local key = unit .. "|" .. name
+      local e = w.seen[key]
+      if not e then
+        e = { unit = unit, name = name, id = Str(a.spellId), stacks = 0, combat = false, calm = false, first = why }
+        w.seen[key] = e
+        w.order[#w.order + 1] = key
+      end
+      local okS, n = pcall(function() return tonumber(a.applications) or 0 end)
+      if okS and n and n > e.stacks then e.stacks = n end
+      local okD, d = pcall(function() return tonumber(a.duration) end)
+      if okD and d then e.duration = d end
+      if combat then e.combat = true else e.calm = true end
+    end
+  end
+end
+
+local function FinishAuraWatch()
+  local w = auraWatch
+  if not (w and w.on) then return end
+  w.on = false
+  if auraFrame then auraFrame:UnregisterAllEvents() end
+  local _, class = UnitClass("player")
+  local specID, specName = ns.RetailSpec()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  add(("Tactara %s aura probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("%s, %s level %s%s, watched %d seconds"):format(ns.GAME, tostring(class), tostring(ns.PlayerLevel()),
+    specID and (", " .. tostring(specName) .. " " .. tostring(specID)) or "", math.floor(GetTime() - w.started + 0.5)))
+  add(("%d reads, %d auras hidden, %d refused%s"):format(w.reads, w.hidden, w.errors,
+    w.errorText and (" (" .. w.errorText .. ")") or ""))
+  for _, unit in ipairs({ "player", "target" }) do
+    add("")
+    add(unit == "player" and "== On you ==" or "== Yours on the target ==")
+    local n = 0
+    for _, key in ipairs(w.order) do
+      local e = w.seen[key]
+      if e.unit == unit then
+        n = n + 1
+        local when = (e.combat and e.calm) and "in and out of combat" or e.combat and "in combat" or "out of combat"
+        add(("%s (%s)%s, lasts %s, read %s"):format(e.name, e.id, e.stacks > 0 and (" up to " .. e.stacks .. " stacks") or "",
+          e.duration and (e.duration > 0 and (("%.1fs"):format(e.duration)) or "until cancelled") or "?", when))
+      end
+    end
+    if n == 0 then add("none could be read") end
+  end
+  local text = table.concat(L, "\n")
+  TactaraDB.auraDumps = TactaraDB.auraDumps or {}
+  local key = ("%s | %s"):format(ns.Profiles.CharKey(), tostring(specName or class))
+  TactaraDB.auraDumps[key] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  local keys = {}
+  for k in pairs(TactaraDB.auraDumps) do keys[#keys + 1] = k end
+  if #keys > AURA_DUMPS_KEPT then
+    table.sort(keys, function(a, b) return (TactaraDB.auraDumps[a].at or "") < (TactaraDB.auraDumps[b].at or "") end)
+    for i = 1, #keys - AURA_DUMPS_KEPT do TactaraDB.auraDumps[keys[i]] = nil end
+  end
+  ns.ShowCopyText("Tactara aura probe", text)
+  ns.Print(("aura probe done: %d buffs and debuffs read. Saved for %s."):format(#w.order, tostring(specName or class)))
+end
+
+function ns.ProbeAuras(arg)
+  if auraWatch and auraWatch.on then FinishAuraWatch() return end
+  local secs = math.min(math.max(tonumber(arg and arg:match("(%d+)")) or 90, 10), 600)
+  auraWatch = { on = true, seen = {}, order = {}, last = {}, reads = 0, hidden = 0, errors = 0, started = GetTime() }
+  if not auraFrame then
+    auraFrame = CreateFrame("Frame")
+    auraFrame:SetScript("OnEvent", function(_, event, unit)
+      if event == "UNIT_AURA" then
+        if unit == "player" or unit == "target" then ReadAuras(unit, event) end
+      else
+        ReadAuras("player", event)
+        ReadAuras("target", event)
+      end
+    end)
+  end
+  for _, e in ipairs({ "UNIT_AURA", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_TARGET_CHANGED" }) do
+    pcall(auraFrame.RegisterEvent, auraFrame, e)
+  end
+  ReadAuras("player", "start")
+  ReadAuras("target", "start")
+  local token = auraWatch
+  if C_Timer and C_Timer.After then
+    C_Timer.After(secs, function() if auraWatch == token then FinishAuraWatch() end end)
+  end
+  ns.Print(("aura probe: watching your buffs and debuffs for %d seconds. Fight the dummy, then stop and wait for"
+    .. " combat to drop. Type /tac probe auras again to stop early."):format(secs))
+end
+
+---------------------------------------------------------------------------
 -- /tac probe reminders
 -- Read only: what the trainer and before-the-pull reminders can see
 -- (spells not learned yet and their levels, weapon enchants, poison and

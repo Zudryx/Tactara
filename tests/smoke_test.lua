@@ -300,6 +300,38 @@ if RETAIL then
     and has("Battle Shout (6673) x0, ends 100, lasts 3600") and has("== Your debuffs on the target ==\naura 1: HIDDEN"),
     "retail: /tac probe combat shows what's readable mid-fight: " .. tostring(eC) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
   check(TactaraDB.combatDumps and next(TactaraDB.combatDumps), "retail: the combat probe is saved too")
+  -- /tac probe auras: keeps every buff and debuff it manages to read
+  do
+    local created, cf = {}, CreateFrame
+    CreateFrame = function(...) local f = cf(...); created[#created + 1] = f; return f end
+    local okA, eA = pcall(SlashCmdList.TACTARA, "probe auras 30")
+    CreateFrame = cf
+    local af = created[#created]
+    check(okA and af and af._scripts.OnEvent, "retail: /tac probe auras starts watching: " .. tostring(eA))
+    local byIndex = C_UnitAuras.GetAuraDataByIndex
+    C_UnitAuras.GetAuraDataByIndex = function(unit, i)
+      if unit == "player" then
+        if i == 1 then error("Auras cannot be accessed when secret while tainted by 'Tactara'") end
+        if i == 2 then return { name = "Test Shield", spellId = 999, applications = 4, duration = 30 } end
+        return nil
+      end
+      if i == 1 then return { name = "Test Plague", spellId = 998, applications = 0, duration = 24 } end
+    end
+    local getTime = GetTime
+    GetTime = function() return 1001 end      -- past the few-reads-a-second limit
+    inCombat = true
+    af._scripts.OnEvent(af, "UNIT_AURA", "player")
+    inCombat = false
+    GetTime = getTime
+    af._scripts.OnEvent(af, "PLAYER_REGEN_ENABLED")
+    shown = nil
+    local okS = pcall(SlashCmdList.TACTARA, "probe auras")
+    check(okS and has("Test Shield (999) up to 4 stacks, lasts 30.0s, read in and out of combat")
+      and has("Test Plague (998), lasts 24.0s, read out of combat") and has("refused (Auras cannot be accessed"),
+      "retail: /tac probe auras lists what it read: " .. tostring(shown and shown:gsub("\n", " // ")))
+    check(TactaraDB.auraDumps and next(TactaraDB.auraDumps), "retail: the aura probe is saved")
+    C_UnitAuras.GetAuraDataByIndex = byIndex
+  end
   -- @lit: a proc lighting up a spell (the stub lights up Mortal Strike)
   local getInfo = C_Spell.GetSpellInfo
   C_Spell.GetSpellInfo = function(n) return ({ ["Mortal Strike"] = { spellID = 12294 }, ["Charge"] = { spellID = 100 } })[n] end
