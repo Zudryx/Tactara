@@ -11,3 +11,4 @@
 ## Interface: 120107
 ## Title: Tactara
 ## Notes: One-button rotations or a highlight on your next spell. You press every key. Early version: the rotations are still being written.
+Rotations\DeathKnight.lua

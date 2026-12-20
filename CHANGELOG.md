@@ -4,10 +4,12 @@ Each `## x.y.z` section becomes the release notes for that version.
 
 ## 0.22.0
 - **Tactara for World of Warcraft (retail), as its own download.** Releases now carry two: **Tactara Forever** for WoW Forever (the same download as always, and the one CurseForge and the updater install) and **Tactara** for the main game (Midnight, 12.1.7). They share their code, but each has only its own game's rotations and talent builds, so the two can't get mixed up. This is the first step: retail rotations aren't written yet. They're coming for every class and specialization, from Icy Veins' retail guides. Until then Tactara says so on retail, and `/tac probe spells` helps write them.
+- **Retail: Death Knight rotations**, the first class: Blood, Frost and Unholy, from Icy Veins' Midnight guides (patch 12.1.7). For now they're for the one-button key and the AoE button; the rotation helper shows the key's next step until `/tac probe combat` shows what the game lets Tactara read during a fight. Talents and hero talents you haven't taken are skipped. Every spell name comes from the game's own lists.
 - WoW Forever is unchanged, except that the AddOns list now calls it **Tactara Forever**. The folder is still called Tactara, so your settings and rotation edits stay where they are.
 - On retail, the talent planner is off for now: retail's talent trees work differently from WoW Forever's, and support for them is coming.
 - New: `/tac probe spells` lists every spell in your spellbook with its exact name and ID (passives, other specializations and spells not learned yet are marked), in a window you can copy. On retail it also lists every talent in your specialization's trees (class, specialization and hero), taken or not. It's saved per character and specialization too.
 - `/tac probe` now shows which game Tactara thinks it's in, and your specialization on retail.
+- Rotations can check whether a spell is lit up by a proc (`@lit`), for the rotation helper.
 - New: `/tac probe combat 10` shows what Tactara can see during a fight: ten seconds after you type it (start attacking a training dummy), it lists your power and runes, and for each of your spells whether it's on cooldown, usable or lit up by a proc, then your buffs and your debuffs on the target. Saved per character and specialization, like `/tac probe spells`.
 
 ## 0.21.0

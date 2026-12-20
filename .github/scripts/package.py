@@ -24,6 +24,8 @@ How the retail Tactara.toc is made:
   * the shared files keep their place and order from Tactara.toc, so a new
     file added there reaches both games;
   * "## Field:" lines in Retail.toc replace that field (or are added);
+  * SpellIDs.lua (the spell ID behind each name) is Retail/SpellIDs.lua,
+    made from the game by tests/make_retail_spell_ids.py;
   * WoW Forever's data files (Rotations\\, TalentBuilds\\) are left out and
     the ones Retail.toc lists go where they were. Paths in Retail.toc are
     from the Retail folder: Rotations\\Warrior.lua there is
@@ -37,6 +39,7 @@ import shutil
 import sys
 
 DATA_DIRS = ("Rotations", "TalentBuilds")   # each game has its own copy
+PER_GAME_FILES = ("SpellIDs.lua",)           # each game has its own; retail's is in Retail/
 RETAIL_DIR = "Retail"                        # retail's data, inside the source folder
 RETAIL_TOC = "Retail.toc"
 SKIP_NAMES = {".DS_Store", "Thumbs.db"}
@@ -223,10 +226,15 @@ def build(src, out):
         if os.path.isdir(os.path.join(retail_src, d)):
             shutil.copytree(os.path.join(retail_src, d), os.path.join(retail, d),
                             ignore=shutil.ignore_patterns(*SKIP_NAMES))
+    for name in PER_GAME_FILES:
+        mine = os.path.join(retail_src, name)
+        if not os.path.isfile(mine):
+            raise PackageError("%s/%s is missing: retail needs its own (WoW Forever's has the wrong IDs)" % (RETAIL_DIR, name))
+        shutil.copy2(mine, os.path.join(retail, name))
     for name in sorted(os.listdir(retail_src)):
-        if name not in DATA_DIRS and name != RETAIL_TOC and name not in SKIP_NAMES:
-            raise PackageError("%s/%s: only %s and the data folders (%s) go in %s/"
-                               % (RETAIL_DIR, name, RETAIL_TOC, ", ".join(DATA_DIRS), RETAIL_DIR))
+        if name not in DATA_DIRS and name not in PER_GAME_FILES and name != RETAIL_TOC and name not in SKIP_NAMES:
+            raise PackageError("%s/%s: only %s, %s and the data folders (%s) go in %s/"
+                               % (RETAIL_DIR, name, RETAIL_TOC, ", ".join(PER_GAME_FILES), ", ".join(DATA_DIRS), RETAIL_DIR))
     with open(os.path.join(retail, "Tactara.toc"), "w", encoding="utf-8", newline="") as f:
         f.write(newline.join(make_retail_toc(main_lines, retail_lines)) + newline)
     add_license(repo, retail)

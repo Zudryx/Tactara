@@ -175,7 +175,7 @@ if RETAIL then
     GetSubTreeInfo = function(_, id) return { name = id == 50 and "Slayer" or "Colossus" } end,
   }
   -- mid-fight: Runic Power hidden, one proc lit, one buff, one debuff
-  local SECRET = setmetatable({}, { __tostring = function() error("secret value") end })
+  SECRET = setmetatable({}, { __tostring = function() error("secret value") end })
   function issecretvalue(v) return v == SECRET end
   Enum.PowerType = { Mana = 0, Rage = 1, Runes = 5, RunicPower = 6 }
   function UnitPowerType() return 6 end
@@ -238,7 +238,11 @@ if RETAIL then
   -- Retail: loads, knows it's retail, uses none of WoW Forever's data
   -------------------------------------------------------------------------
   check(ns.IS_RETAIL == true and ns.GAME == "retail" and ns.INTERFACE == 120107, "retail: knows the game")
-  check(#ns.builtinOrder == 0, "retail: no WoW Forever rotations registered, got " .. #ns.builtinOrder)
+  local foreverRots = {}
+  for _, name in ipairs(ns.builtinOrder) do
+    if ns.Parse(ns.builtin[name]).meta.game ~= "retail" then foreverRots[#foreverRots + 1] = name end
+  end
+  check(#foreverRots == 0, "retail: no WoW Forever rotations registered: " .. table.concat(foreverRots, ", "))
   for _, s in ipairs({ "Charge", "Battle Shout", "Mortal Strike" }) do known[s] = true end
   fire("ADDON_LOADED", "Tactara")
   check(#ns.Talents.BuildsForClass("WARRIOR") == 0, "retail: no WoW Forever talent builds")
@@ -296,6 +300,23 @@ if RETAIL then
     and has("Battle Shout (6673) x0, ends 100, lasts 3600") and has("== Your debuffs on the target ==\naura 1: HIDDEN"),
     "retail: /tac probe combat shows what's readable mid-fight: " .. tostring(eC) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
   check(TactaraDB.combatDumps and next(TactaraDB.combatDumps), "retail: the combat probe is saved too")
+  -- @lit: a proc lighting up a spell (the stub lights up Mortal Strike)
+  local getInfo = C_Spell.GetSpellInfo
+  C_Spell.GetSpellInfo = function(n) return ({ ["Mortal Strike"] = { spellID = 12294 }, ["Charge"] = { spellID = 100 } })[n] end
+  local litRot = ns.Parse("name: Lit test\nclass: WARRIOR\n[priority]\n/cast Mortal Strike @lit\n/cast Charge @lit Mortal Strike\n/cast Charge @lit")
+  check(#litRot.warnings == 0, "retail: @lit parses: " .. table.concat(litRot.warnings, "; "))
+  local litComp = ns.Compile(litRot, "main", { isKnown = function() return true end })
+  local e1, e2, e3 = litComp.priority[1], litComp.priority[2], litComp.priority[3]
+  check(e1.live[1].kind == "lit" and e1.live[1].arg == "Mortal Strike" and e3.live[1].arg == "Charge",
+    "retail: bare @lit asks about the line's own spell")
+  check(ns.CheckLive(e1.live[1]) == true and ns.CheckLive(e2.live[1]) == true and ns.CheckLive(e3.live[1]) == false,
+    "retail: @lit follows the game's glow")
+  check(ns.PickReason(e1):find("lit up by a proc", 1, true), "retail: the reason says lit up: " .. tostring(ns.PickReason(e1)))
+  local overlayed = C_SpellActivationOverlay.IsSpellOverlayed
+  C_SpellActivationOverlay.IsSpellOverlayed = function() return SECRET end
+  check(ns.CheckLive(e1.live[1]) == nil, "retail: @lit can't tell when the game hides the glow")
+  C_SpellActivationOverlay.IsSpellOverlayed = overlayed
+  C_Spell.GetSpellInfo = getInfo
   shown = nil
   timers = timers or {}
   local okD = pcall(SlashCmdList.TACTARA, "probe combat 10")

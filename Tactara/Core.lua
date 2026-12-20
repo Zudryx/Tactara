@@ -233,6 +233,20 @@ function ns.IsKnown(name)
     end
   end
 
+  -- Retail: talents you've taken that aren't in the spellbook (most passive
+  -- ones), by the IDs the game listed for /tac probe spells (Retail/SpellIDs.lua)
+  if not known and ns.IS_RETAIL and IsPlayerSpell and ns.Locale and ns.Locale.IdFor then
+    local english = ns.Locale.English and ns.Locale.English(clean) or clean
+    local ids = { ns.Locale.IdFor(english) }
+    local class = ns.GetClassToken and ns.GetClassToken()
+    local more = class and ns.SPELL_IDS_MORE and ns.SPELL_IDS_MORE[class]
+    for _, id in ipairs(more and more[english] or {}) do ids[#ids + 1] = id end
+    for _, id in ipairs(ids) do
+      local ok, r = pcall(IsPlayerSpell, id)
+      if ok and r then known = true break end
+    end
+  end
+
   knownCache[name] = known
   return known
 end

@@ -1,0 +1,197 @@
+Tactara 0.22.0 (test 98) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, DEATHKNIGHT level 80, specialization Unholy 252 (DAMAGER)
+
+== Death Knight ==
+Anti-Magic Shell (48707)
+Anti-Magic Zone (51052)
+Chains of Ice (45524)
+Dark Command (56222)
+Death and Decay (43265)
+Death Coil (47541)
+Death Gate (50977)
+Death Grip (49576)
+Death Strike (49998)
+Death's Advance (48265)
+Icebound Fortitude (48792)
+Lichborne (49039)
+Mind Freeze (47528)
+Path of Frost (3714)
+Raise Ally (61999)
+Runeforging (53428)
+On a Pale Horse (51986) - passive
+
+== Unholy (spec 252) ==
+Army of the Dead (42650)
+Dark Transformation (1233448)
+Epidemic (207317)
+Festering Strike (85948)
+Outbreak (77575)
+Putrefy (1247378)
+Raise Dead (46584)
+Scourge Strike (55090)
+Soul Reaper (343294)
+Cycle of Death (1290864) - passive
+Dark Succor (178819) - passive
+Mastery: Dreadblade (77515) - passive
+Runic Corruption (51462) - passive
+
+== Blood (spec 250) (other spec 250) ==
+Abomination Limb (1263569) - other spec
+Blood Boil (50842) - other spec
+Consumption (1263824) - other spec
+Dancing Rune Weapon (49028) - other spec
+Death's Caress (195292) - other spec
+Gorefiend's Grasp (108199) - other spec
+Heart Strike (206930) - other spec
+Marrowrend (195182) - other spec
+Reaper's Mark (439843) - other spec
+Rune Strike (316239) - other spec
+Vampiric Blood (55233) - other spec
+Blood Fortification (374721) - passive, other spec
+Crimson Scourge (81136) - passive, other spec
+Mastery: Blood Shield (77513) - passive, other spec
+Riposte (161797) - passive, other spec
+
+== Frost (spec 251) (other spec 251) ==
+Breath of Sindragosa (1249658) - other spec
+Empower Rune Weapon (47568) - other spec
+Frost Strike (49143) - other spec
+Frostscythe (207230) - other spec
+Frostwyrm's Fury (279302) - other spec
+Howling Blast (49184) - other spec
+Rune Strike (316239) - other spec
+Dark Succor (178819) - passive, other spec
+Frostreaper (317214) - passive, other spec
+Glacial Advance (194913) - other spec
+Obliterate (49020) - other spec
+Pillar of Frost (51271) - other spec
+Remorseless Winter (196770) - other spec
+Mastery: Frozen Heart (77514) - passive, other spec
+Might of the Frozen Wastes (81333) - passive, other spec
+Rime (59057) - passive, other spec
+Runic Empowerment (81229) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Unholy, trees 750
+
+== Class talents (44) ==
+Icebound Fortitude (48792) - taken 1/1
+Death Strike (49998) - taken 1/1
+Raise Dead (46585) - taken 1/1
+Runic Attenuation (207104) passive - taken 1/1
+Improved Death Strike (374277) passive - taken 1/1
+Cleaving Strikes (316916) passive - taken 1/1
+Mind Freeze (47528) - taken 1/1
+Blinding Sleet (207167) - not taken
+Gloom Ward (391571) passive - taken 2/2
+choice: March of Darkness (391546) passive OR Wraith Walk (212552) - took March of Darkness
+Unholy Momentum (374265) passive - taken 2/2
+Control Undead (111673) - not taken
+Enfeeble (392566) passive - taken 1/1
+Coldthirst (378848) passive - not taken
+Proliferating Chill (373930) passive - not taken
+Permafrost (207200) passive - taken 1/1
+Veteran of the Third War (48263) passive - taken 1/1
+Death Pact (48743) - not taken
+Brittle (374504) passive - taken 1/1
+Blood Bond (1267028) passive - not taken
+Icy Talons (194878) passive - taken 1/1
+Death Notes (1266819) passive - not taken
+Anti-Magic Zone (51052) - taken 1/1
+Death Defiance (1266818) passive - not taken
+Unholy Bond (374261) passive - taken 1/1
+Ice Prison (454786) passive - not taken
+choice: Asphyxiate (221562) OR Death's Reach (276079) passive - took Death's Reach
+Assimilation (374383) passive - not taken
+Anti-Magic Barrier (205727) passive - taken 1/1
+Grip of the Dead (273952) passive - not taken
+Suppression (374049) passive - taken 1/1
+Blood Scent (374030) passive - taken 1/1
+Unholy Endurance (389682) passive - taken 1/1
+Osmosis (454835) passive - not taken
+Insidious Chill (391566) passive - taken 1/1
+Runic Protection (454788) passive - taken 1/1
+Blood Draw (374598) passive - taken 1/1
+Rune Mastery (374574) passive - taken 2/2
+Subduing Grasp (454822) passive - taken 1/1
+Will of the Necropolis (206967) passive - not taken
+Null Magic (454842) passive - not taken
+Unyielding Will (457574) passive - taken 1/1
+Death's Echo (356367) passive - taken 1/1
+Vestigial Shell (454851) passive - not taken
+
+== Specialization talents (37) ==
+Outbreak (77575) - taken 1/1
+Scourge Strike (55090) - taken 1/1
+Sudden Doom (49530) passive - taken 1/1
+Clawing Shadows (1241567) passive - taken 1/1
+Putrefy (1247378) - taken 1/1
+Dark Transformation (1233448) - taken 1/1
+Foul Infections (455396) passive - taken 1/1
+choice: Plague Mastery (390166) passive OR Grave Mastery (1238900) passive - took Grave Mastery
+Necromancer's Cunning (288848) passive - taken 1/1
+Ebon Fever (207269) passive - not taken
+Festering Scythe (455397) passive - taken 1/1
+Superstrain (390283) passive - not taken
+Soul Reaper (343294) - taken 1/1
+Magus of the Dead (390196) passive - taken 1/1
+Infected Claws (207272) passive - not taken
+Cycle of Death (1290864) passive - taken 1/1
+Coil of Devastation (390270) passive - not taken
+Army of the Dead (42650) - taken 1/1
+Reaping (377514) passive - taken 1/1
+Menacing Magus (455135) passive - taken 1/1
+Ghoulish Frenzy (377587) passive - not taken
+Morbidity (377592) passive - taken 1/1
+Harbinger of Doom (276023) passive - taken 1/1
+choice: Raise Abomination (1242608) passive OR Summon Gargoyle (1242147) passive - took Raise Abomination
+Unholy Devotion (1241858) passive - taken 1/1
+All Will Serve (194916) passive - not taken
+Blightburst (1254552) passive - taken 1/1
+Putrid Echoes (377580) passive - taken 1/1
+Doomed Bidding (455386) passive - taken 1/1
+Scourging (1242604) passive - taken 1/2
+Ancient Power (377590) passive - not taken
+Unholy Aura (377440) passive - taken 2/2
+Commander of the Dead (390259) passive - taken 2/2
+Blightfall (1271974) passive - not taken
+Lord of the Dead (1256813) passive - taken 1/1
+Outnumber (1241705) passive - taken 1/1
+choice: Forbidden Knowledge (1242158) passive OR Forbidden Knowledge (1256565) passive OR Forbidden Knowledge (1256566) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Rider of the Apocalypse OR hero tree San'layn - took hero tree San'layn
+
+== Hero talents: Rider of the Apocalypse (14) ==
+Rider's Champion (444005) passive - taken 1/1
+choice: On a Paler Horse (444008) passive OR Death Charge (444010) passive replaces Death's Advance (124285) - not taken
+Mograine's Might (444047) passive - not taken
+choice: Horsemen's Aid (444074) passive OR Pact of the Apocalypse (444083) passive - not taken
+Ride or Die! (1265959) passive - not taken
+Whitemane's Famine (444033) passive - not taken
+Nazgrim's Conquest (444052) passive - not taken
+Trollbane's Icy Fury (444097) passive - not taken
+Let Terror Reign (1265949) passive - not taken
+Hungering Thirst (444037) passive - not taken
+choice: Fury of the Horsemen (444069) passive OR A Feast of Souls (444072) passive - not taken
+Mawsworn Menace (444099) passive - not taken
+Unholy Armaments (1265971) passive - not taken
+Apocalypse Now (444040) passive - not taken
+
+== Hero talents: San'layn (yours) (14) ==
+Vampiric Strike (433901) passive - taken 1/1
+choice: Newly Turned (433934) passive OR Vampiric Speed (434028) passive - took Newly Turned
+choice: Blood-Soaked Ground (434033) passive OR Desecrate (1234559) passive - took Blood-Soaked Ground
+choice: Vampiric Aura (434100) passive OR Bloody Fortitude (434136) passive - took Vampiric Aura
+Thrill of Blood (1265547) passive - not taken
+Infliction of Sorrow (434143) passive - taken 1/1
+Frenzied Bloodthirst (434075) passive - taken 1/1
+The Blood is Life (434260) passive - taken 1/1
+Visceral Strength (434157) passive - not taken
+Inevitable (1280658) passive - taken 1/1
+Incite Terror (434151) passive - taken 1/1
+choice: Pact of the San'layn (434261) passive OR Sanguine Scent (434263) passive - took Pact of the San'layn
+Transfusion (1265574) passive - not taken
+Gift of the San'layn (434152) passive - taken 1/1
+
+94 spells listed, 110 talents

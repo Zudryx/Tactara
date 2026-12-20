@@ -254,6 +254,8 @@ function ns.CheckLive(c)
     return false
   elseif c.kind == "combo" then
     return (ns.ComboPoints() or 0) >= (tonumber(c.arg:match("%d+")) or 5)
+  elseif c.kind == "lit" then
+    return ns.SpellLit(c.arg)
   elseif c.kind == "nopet" then
     local ok, missing = pcall(function()
       return not UnitExists("pet") or UnitIsDead("pet") == true
@@ -262,6 +264,23 @@ function ns.CheckLive(c)
     return missing and true or false
   end
   return true
+end
+
+-- Is this spell lit up on your bars by a proc (the game's glow)? true /
+-- false, nil when the game won't say.
+function ns.SpellLit(name)
+  local fn = (C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed) or IsSpellOverlayed
+  if not (fn and type(name) == "string") then return nil end
+  local id
+  if C_Spell and C_Spell.GetSpellInfo then
+    local ok, info = pcall(C_Spell.GetSpellInfo, name)
+    if ok and type(info) == "table" and not ns.IsSecret(info.spellID) then id = info.spellID end
+  end
+  id = id or (ns.Locale and ns.Locale.IdFor and ns.Locale.IdFor(ns.Locale.English(name)))
+  if not id then return nil end
+  local ok, lit = pcall(fn, id)
+  if not ok or ns.IsSecret(lit) then return nil end
+  return lit and true or false
 end
 
 -- A unit's health in percent, or nil if the game hides it.
@@ -586,6 +605,8 @@ function ns.PickReason(entry)
       parts[#parts + 1] = "for this kind of target (" .. c.arg .. ")"
     elseif c.kind == "nopet" then
       parts[#parts + 1] = "your pet isn't out"
+    elseif c.kind == "lit" then
+      parts[#parts + 1] = own and "lit up by a proc" or (c.arg .. " is lit up")
     elseif c.kind == "health" or c.kind == "targethealth" then
       local pct, above = HealthArg(c)
       parts[#parts + 1] = ("%s health %s %d%%"):format(c.kind == "health" and "your" or "target", above and "above" or "below", pct)

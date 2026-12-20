@@ -79,11 +79,26 @@ with tempfile.TemporaryDirectory() as tmp:
     check(not os.path.exists(os.path.join(forever, "Retail")), "Forever download has no Retail folder")
     check(not os.path.exists(os.path.join(retail, "Retail")), "retail download has no Retail folder")
     rfiles = pkg.file_lines(toc_of(retail))
-    check(not any(pkg.top_dir(f) in pkg.DATA_DIRS for f in rfiles), "retail download loads none of WoW Forever's data")
+    def from_retail(f):
+        a = os.path.join(retail, *f.split("\\"))
+        b = os.path.join(REPO, "Tactara", "Retail", *f.split("\\"))
+        if not os.path.isfile(b):
+            return False
+        with open(a, "rb") as x, open(b, "rb") as y:
+            return x.read() == y.read()
+    check(all(from_retail(f) for f in rfiles if pkg.top_dir(f) in pkg.DATA_DIRS),
+          "retail download's rotations and talent builds all come from Retail/")
     check(not os.path.exists(os.path.join(retail, "Rotations", "Warrior.lua")), "no Forever rotation file in the retail download")
     check(os.path.isfile(os.path.join(forever, "Rotations", "Warrior.lua")), "Forever download keeps its rotations")
     check(os.path.isfile(os.path.join(retail, "LICENSE.txt")) and os.path.isfile(os.path.join(forever, "LICENSE.txt")),
           "the license travels with both")
+    def same(a, b):
+        with open(a, "rb") as x, open(b, "rb") as y:
+            return x.read() == y.read()
+    check(same(os.path.join(retail, "SpellIDs.lua"), os.path.join(REPO, "Tactara", "Retail", "SpellIDs.lua")),
+          "retail download has retail's SpellIDs.lua")
+    check(same(os.path.join(forever, "SpellIDs.lua"), os.path.join(REPO, "Tactara", "SpellIDs.lua")),
+          "Forever download keeps WoW Forever's SpellIDs.lua")
     with open(os.path.join(forever, "Tactara.toc"), encoding="utf-8") as a, \
             open(os.path.join(REPO, "Tactara", "Tactara.toc"), encoding="utf-8") as b:
         check(a.read() == b.read(), "Forever download's Tactara.toc is the repo's, unchanged")
@@ -96,11 +111,12 @@ with tempfile.TemporaryDirectory() as tmp:
     check(problems == [], "with a retail rotation: builds cleanly " + "; ".join(problems))
     rfiles = pkg.file_lines(toc_of(retail))
     i = rfiles.index("Rotations\\Warrior.lua") if "Rotations\\Warrior.lua" in rfiles else -1
-    check(i > 0 and rfiles[i - 1] == "Locale.lua" and rfiles[i + 1] == "Build.lua",
+    check(rfiles.index("Locale.lua") < i < rfiles.index("Build.lua"),
           "retail rotation loads where WoW Forever's did (after Locale.lua, before Build.lua)")
     with open(os.path.join(retail, "Rotations", "Warrior.lua"), encoding="utf-8") as f:
         check("game: retail" in f.read(), "retail download has retail's Warrior file")
-    check(sorted(os.listdir(os.path.join(retail, "Rotations"))) == ["Warrior.lua"], "and only that one")
+    want = sorted(os.listdir(os.path.join(REPO, "Tactara", "Retail", "Rotations")) + ["Warrior.lua"])
+    check(sorted(os.listdir(os.path.join(retail, "Rotations"))) == want, "and only retail's rotation files")
     with open(os.path.join(forever, "Rotations", "Warrior.lua"), encoding="utf-8") as f:
         check("game: retail" not in f.read(), "Forever download keeps WoW Forever's Warrior file")
 
@@ -163,6 +179,8 @@ with tempfile.TemporaryDirectory() as tmp:
             t = f.read()
         with open(p, "w", encoding="utf-8") as f:
             f.write(t.replace("## Interface:", "## X-Was-Interface:"))
+    msg = broken("e10", lambda s: os.remove(os.path.join(s, "Retail", "SpellIDs.lua")))
+    check("SpellIDs.lua is missing" in msg, "refused: retail without its own SpellIDs.lua (%s)" % msg)
     msg = broken("e9", no_interface)
     check("Interface" in msg, "refused: Retail.toc without an Interface line (%s)" % msg)
 
