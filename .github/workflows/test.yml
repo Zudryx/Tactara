@@ -17,6 +17,8 @@ jobs:
         run: python3 .github/scripts/package.py --out build
       - name: Packaging checks
         run: python3 tests/package_test.py
+      - name: Windows updater (both games)
+        run: python3 tests/updater_test.py
       - name: Retail spell IDs match the game's lists, retail rotations use only those names
         run: python3 tests/make_retail_spell_ids.py --check && lua5.4 tests/retail_rotations.lua build/retail/Tactara
       - name: Syntax + version

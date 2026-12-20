@@ -1,39 +1,56 @@
 # Copyright (C) 2026 Zudryx. Part of Tactara, licensed under the GNU GPL v3 only.
 # SPDX-License-Identifier: GPL-3.0-only
 
-# Tactara updater for WoW Forever (Windows).
-# Double-click "Update Tactara.bat" next to this file.
+# Tactara updater (Windows), for both downloads:
+#   "Update Tactara.bat"         Tactara Forever, in World of Warcraft\_forever_
+#   "Update Tactara Retail.bat"  Tactara for the main game, in World of Warcraft\_retail_
+# Each has a "(testing)" twin that takes the newest test build instead.
 #
 # What it does:
-#   1. Finds your World of Warcraft\_forever_\Interface\AddOns folder
-#      (remembers it after the first run; asks you if it can't find it).
-#   2. Checks GitHub for the newest Tactara release. "Update Tactara
-#      (testing).bat" takes the newest test build instead (pre-releases
-#      that haven't gone to CurseForge yet), for trying changes early.
+#   1. Finds that game's Interface\AddOns folder (remembers it after the
+#      first run, separately for each game; asks you if it can't find it).
+#   2. Checks GitHub for the newest Tactara release. The "(testing)" ones
+#      take the newest test build instead (pre-releases that haven't gone
+#      to CurseForge yet), for trying changes early.
 #   3. If it's newer than what you have, backs up your current copy
-#      (next to this script, in "backup") and installs the new one.
+#      (next to this script, in "backup") and installs the new one. It
+#      checks the download is for that game before installing it: the
+#      Forever one is Tactara-X.zip, the main game's TactaraRetail-X.zip.
 # Your own rotation edits are stored by WoW in WTF\...\SavedVariables,
 # not in the addon folder, so updating never touches them.
 #
-# Before 0.5.0 the addon was called Cadence. If that old folder is still in
-# AddOns, the updater moves it to "backup" (so it doesn't load next to
-# Tactara) and copies its saved settings over to Tactara's, once.
+# Before 0.5.0 the addon was called Cadence (WoW Forever only). If that old
+# folder is still in AddOns, the updater moves it to "backup" (so it doesn't
+# load next to Tactara) and copies its saved settings over to Tactara's, once.
 
 param(
   [switch]$Force,    # reinstall even if you're up to date
-  [switch]$Testing   # newest build including test builds (pre-releases)
+  [switch]$Testing,  # newest build including test builds (pre-releases)
+  [switch]$Retail    # the main game (_retail_) instead of WoW Forever
 )
 
 $ErrorActionPreference = 'Stop'
 $Repo = 'Zudryx/Tactara'   # GitHub owner/name
-$ConfigPath = Join-Path $PSScriptRoot 'tactara-updater.json'
+if ($Retail) {
+  $GameName = 'the main game (_retail_)'
+  $Flavors = @('_retail_')
+  $AssetPattern = 'TactaraRetail-*.zip'
+  $ConfigPath = Join-Path $PSScriptRoot 'tactara-updater-retail.json'
+} else {
+  $GameName = 'WoW Forever'
+  $Flavors = @('_forever_', 'forever')
+  $AssetPattern = 'Tactara-*.zip'       # the Forever zip; never TactaraRetail-*.zip or TactaraUpdater.zip
+  $ConfigPath = Join-Path $PSScriptRoot 'tactara-updater.json'
+}
 $Headers = @{ 'User-Agent' = 'Tactara-Updater'; 'Accept' = 'application/vnd.github+json' }
 
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 
 function Find-AddOnsFolder {
   # 1) remembered from last time (or by the updater's old-name copy in this folder)
-  foreach ($path in @($ConfigPath, (Join-Path $PSScriptRoot 'cadence-updater.json'))) {
+  $remembered = @($ConfigPath)
+  if (-not $Retail) { $remembered += (Join-Path $PSScriptRoot 'cadence-updater.json') }
+  foreach ($path in $remembered) {
     if (-not (Test-Path $path)) { continue }
     try {
       $cfg = Get-Content $path -Raw | ConvertFrom-Json
@@ -61,7 +78,7 @@ function Find-AddOnsFolder {
     }
   }
   foreach ($root in ($roots | Select-Object -Unique)) {
-    foreach ($flavor in @('_forever_', 'forever')) {
+    foreach ($flavor in $Flavors) {
       $game = Join-Path $root $flavor
       if (Test-Path $game) {
         $addons = Join-Path $game 'Interface\AddOns'
@@ -72,10 +89,10 @@ function Find-AddOnsFolder {
   }
 
   # 3) ask
-  Write-Host "Couldn't find WoW Forever automatically. Please pick your World of Warcraft\_forever_ folder."
+  Write-Host "Couldn't find $GameName automatically. Please pick your World of Warcraft\$($Flavors[0]) folder."
   Add-Type -AssemblyName System.Windows.Forms
   $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-  $dialog.Description = 'Select your World of Warcraft\_forever_ folder'
+  $dialog.Description = "Select your World of Warcraft\$($Flavors[0]) folder"
   if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { throw 'No folder selected.' }
   $picked = $dialog.SelectedPath
   if ((Split-Path $picked -Leaf) -ieq 'AddOns') { return $picked }
@@ -83,6 +100,21 @@ function Find-AddOnsFolder {
   else { $addons = Join-Path $picked 'Interface\AddOns' }
   New-Item -ItemType Directory -Force -Path $addons | Out-Null
   return $addons
+}
+
+# The Interface numbers a Tactara.toc is for: 100000 and up is the main
+# game (Midnight is 120107), below that WoW Forever (16001).
+function Test-TocForThisGame($toc) {
+  $m = Select-String -Path $toc -Pattern '^## Interface:\s*(.+)$' | Select-Object -First 1
+  if (-not $m) { return $false }
+  $nums = $m.Matches[0].Groups[1].Value -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -match '^\d+$' }
+  if (-not $nums) { return $false }
+  foreach ($n in $nums) {
+    $i = [int]$n
+    if ($Retail -and $i -lt 100000) { return $false }
+    if (-not $Retail -and $i -ge 100000) { return $false }
+  }
+  return $true
 }
 
 function Get-InstalledVersion($addons) {
@@ -152,8 +184,8 @@ function Test-Newer($latest, $installed) {
 
 try {
   Write-Host ''
-  Write-Host '  Tactara updater' -ForegroundColor Cyan
-  Write-Host '  ---------------'
+  Write-Host "  Tactara updater for $GameName" -ForegroundColor Cyan
+  Write-Host '  ------------------------------------'
 
   $addons = Find-AddOnsFolder
   $lastTag = $null
@@ -162,11 +194,11 @@ try {
   Write-Host "  AddOns folder: $addons"
 
   $installed = Get-InstalledVersion $addons
-  $hasOld = Test-OldInstall $addons
+  $hasOld = (-not $Retail) -and (Test-OldInstall $addons)
   if ($hasOld -and (Test-WoWRunning)) {
     throw 'Cadence is now called Tactara. Close WoW completely, then run this again so your settings come along.'
   }
-  if ($hasOld -or -not $installed) {
+  if ((-not $Retail) -and ($hasOld -or -not $installed)) {
     $copied = Copy-OldSettings $addons
     if ($copied -gt 0) { Write-Host "  Carried your settings over to Tactara ($copied file(s))." -ForegroundColor Green }
   }
@@ -191,8 +223,13 @@ try {
     return
   }
 
-  $asset = $release.assets | Where-Object { $_.name -like 'Tactara-*.zip' } | Select-Object -First 1   # the addon, not TactaraUpdater.zip
-  if (-not $asset) { throw "Release $latest has no Tactara zip attached." }
+  $asset = $release.assets | Where-Object { $_.name -like $AssetPattern } | Select-Object -First 1   # the addon, not TactaraUpdater.zip
+  if (-not $asset) {
+    if ($Retail -and -not $Testing) {
+      throw "Release $latest has no download for the main game yet. Use ""Update Tactara Retail (testing).bat"" for now."
+    }
+    throw "Release $latest has no Tactara zip attached for $GameName."
+  }
 
   $tmp = Join-Path $env:TEMP ('tactara-update-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $tmp | Out-Null
@@ -202,6 +239,9 @@ try {
   Expand-Archive -Path $zip -DestinationPath $tmp -Force
   $new = Join-Path $tmp 'Tactara'
   if (-not (Test-Path (Join-Path $new 'Tactara.toc'))) { throw 'The download looks wrong (no Tactara.toc inside).' }
+  if (-not (Test-TocForThisGame (Join-Path $new 'Tactara.toc'))) {
+    throw "The download isn't Tactara for $GameName, so it wasn't installed."
+  }
 
   $dest = Join-Path $addons 'Tactara'
   $backup = $null
@@ -235,7 +275,8 @@ try {
   Write-Host ''
   Write-Host "  Tactara $latest installed." -ForegroundColor Green
   if ($release.prerelease) {
-    Write-Host '  This is a test build. "Update Tactara.bat" goes back to the normal releases.' -ForegroundColor Yellow
+    $normal = if ($Retail) { 'Update Tactara Retail.bat' } else { 'Update Tactara.bat' }
+    Write-Host "  This is a test build. ""$normal"" goes back to the normal releases." -ForegroundColor Yellow
   }
   Write-Host '  If WoW is running, type /reload in game.'
   if ($release.body) {

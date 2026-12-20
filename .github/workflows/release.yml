@@ -14,7 +14,8 @@ name: Release
 # Every release carries two downloads built by .github/scripts/package.py:
 # Tactara Forever (Tactara-X.zip, WoW Forever) and Tactara
 # (TactaraRetail-X.zip, the main game). CurseForge gets the Forever one.
-# The Windows updater installs the latest release (WoW Forever).
+# The Windows updater installs the latest release: "Update Tactara.bat" the
+# Forever zip, "Update Tactara Retail.bat" the retail one.
 # Run it by hand to check the CurseForge token (nothing is uploaded) or to
 # send the current version to CurseForge again after a failed upload.
 
@@ -45,6 +46,7 @@ jobs:
         run: |
           python3 .github/scripts/package.py --out build
           python3 tests/package_test.py
+          python3 tests/updater_test.py
           python3 tests/make_retail_spell_ids.py --check
           lua5.4 tests/retail_rotations.lua build/retail/Tactara
           lua5.4 tests/syntax.lua Tactara
@@ -87,7 +89,8 @@ jobs:
           (cd build/retail && zip -r "../../TactaraRetail-$VERSION.zip" Tactara -x "*.DS_Store")
           sed -i "s#__REPO__#${GITHUB_REPOSITORY}#" "updater/Update-Tactara.ps1"
           cp LICENSE updater/LICENSE.txt
-          (cd updater && zip -r ../TactaraUpdater.zip "Update Tactara.bat" "Update Tactara (testing).bat" "Update-Tactara.ps1" LICENSE.txt)
+          (cd updater && zip -r ../TactaraUpdater.zip "Update Tactara.bat" "Update Tactara (testing).bat" \
+            "Update Tactara Retail.bat" "Update Tactara Retail (testing).bat" "Update-Tactara.ps1" LICENSE.txt)
           # release notes = this version's section of CHANGELOG.md, plus the
           # sections of versions since the last release that only ever got a
           # test build (each under its own heading), so nothing is left out
@@ -120,10 +123,10 @@ jobs:
           TAG="v$VERSION-test.$N"
           ASSETS=("Tactara-$VERSION.zip#Tactara Forever $VERSION (WoW Forever)"
                   "TactaraRetail-$VERSION.zip#Tactara $VERSION (World of Warcraft)"
-                  "TactaraUpdater.zip#Updater for Tactara Forever (Windows)")
+                  "TactaraUpdater.zip#Updater for both (Windows)")
           { echo "**Test build $N of Tactara $VERSION.** Not on CurseForge yet, and the normal updater won't install it."
             echo "WoW Forever: download Tactara Forever below (Tactara-$VERSION.zip), or run \"Update Tactara (testing).bat\" from TactaraUpdater.zip."
-            echo 'World of Warcraft: download Tactara below (TactaraRetail-'"$VERSION"'.zip) and unzip it into `World of Warcraft\_retail_\Interface\AddOns`.'
+            echo 'World of Warcraft: download Tactara below (TactaraRetail-'"$VERSION"'.zip) and unzip it into `World of Warcraft\_retail_\Interface\AddOns`, or run "Update Tactara Retail (testing).bat" from TactaraUpdater.zip.'
             echo
             cat notes.md; } > test-notes.md
           # keep only the newest test build
@@ -146,7 +149,7 @@ jobs:
           fi
           gh release create "v$VERSION" "Tactara-$VERSION.zip#Tactara Forever $VERSION (WoW Forever)" \
             "TactaraRetail-$VERSION.zip#Tactara $VERSION (World of Warcraft)" \
-            "TactaraUpdater.zip#Updater for Tactara Forever (Windows)" --title "Tactara $VERSION" --notes-file notes.md
+            "TactaraUpdater.zip#Updater for both (Windows)" --title "Tactara $VERSION" --notes-file notes.md
           echo "created=true" >> "$GITHUB_OUTPUT"
           # this version's test builds have done their job
           for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -- "^v$VERSION-test\." || true); do
