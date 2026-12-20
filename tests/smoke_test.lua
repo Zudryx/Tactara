@@ -126,13 +126,15 @@ if RETAIL then
   function GetSpecialization() return 1 end
   function GetSpecializationInfo(i) if i == 1 then return 71, "Arms", "", 132355, "DAMAGER" end end
   Enum.SpellBookSpellBank = { Player = 0 }
-  C_SpellBook.GetNumSpellBookSkillLines = function() return 2 end
+  C_SpellBook.GetNumSpellBookSkillLines = function() return 3 end
   C_SpellBook.GetSpellBookSkillLineInfo = function(i)
-    if i == 1 then return { name = "Warrior", itemIndexOffset = 0, numSpellBookItems = 2 } end
-    return { name = "Arms", itemIndexOffset = 2, numSpellBookItems = 2, specID = 71 }
+    if i == 1 then return { name = "General", itemIndexOffset = 0, numSpellBookItems = 1 } end
+    if i == 2 then return { name = "Warrior", itemIndexOffset = 1, numSpellBookItems = 2 } end
+    return { name = "Arms", itemIndexOffset = 3, numSpellBookItems = 2, specID = 71 }
   end
   C_SpellBook.GetSpellBookItemInfo = function(i)
-    return ({ { name = "Charge", spellID = 100, itemType = 1 }, { name = "Battle Shout", spellID = 6673, itemType = 1 },
+    return ({ { name = "Auto Attack", spellID = 6603, itemType = 1 },
+      { name = "Charge", spellID = 100, itemType = 1 }, { name = "Battle Shout", spellID = 6673, itemType = 1 },
       { name = "Mortal Strike", spellID = 12294, itemType = 1 },
       { name = "Bladestorm", spellID = 227847, itemType = 2 } })[i] or { itemType = 1 }
   end
@@ -172,6 +174,24 @@ if RETAIL then
     end,
     GetSubTreeInfo = function(_, id) return { name = id == 50 and "Slayer" or "Colossus" } end,
   }
+  -- mid-fight: Runic Power hidden, one proc lit, one buff, one debuff
+  local SECRET = setmetatable({}, { __tostring = function() error("secret value") end })
+  function issecretvalue(v) return v == SECRET end
+  Enum.PowerType = { Mana = 0, Rage = 1, Runes = 5, RunicPower = 6 }
+  function UnitPowerType() return 6 end
+  function UnitPowerMax(_, t) return ({ [5] = 6, [6] = 100 })[t] or 0 end
+  function UnitPower(_, t) if t == 6 then return SECRET end return 4 end
+  function GetRuneCooldown(i) return 0, 10, i <= 4 end
+  C_Spell.GetSpellCooldown = function(id) return { isActive = id == 12294, startTime = 0, duration = 0 } end
+  C_Spell.GetSpellCharges = function(id) if id == 100 then return { currentCharges = 1, maxCharges = 2 } end end
+  C_Spell.IsSpellUsable = function() return true, false end
+  C_Spell.GetSpellCastCount = function() return 0 end
+  C_SpellActivationOverlay = { IsSpellOverlayed = function(id) return id == 12294 end }
+  C_UnitAuras = C_UnitAuras or {}
+  C_UnitAuras.GetAuraDataByIndex = function(unit, i, filter)
+    if unit == "player" and i == 1 then return { name = "Battle Shout", spellId = 6673, applications = 0, expirationTime = 100, duration = 3600 } end
+    if unit == "target" and i == 1 then return SECRET end
+  end
 end
 
 -- run the secure snippet the way the game would on a click, then the post-hooks
@@ -250,7 +270,7 @@ if RETAIL then
   ns.ShowCopyText = function(_, text) shown = text end
   local okS, eS = pcall(SlashCmdList.TACTARA, "probe spells")
   check(okS and shown and shown:find("== Arms (spec 71) ==", 1, true) and shown:find("Mortal Strike (12294)", 1, true)
-    and shown:find("Bladestorm (227847) - not learned yet", 1, true) and shown:find("4 spells listed", 1, true),
+    and shown:find("Bladestorm (227847) - not learned yet", 1, true) and shown:find("5 spells listed", 1, true),
     "retail: /tac probe spells lists the spellbook: " .. tostring(eS) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
   local function has(text) return shown and shown:find(text, 1, true) ~= nil end
   check(has("loadout Arms raid") and has("== Class talents (2) ==") and has("Battle Stance (386164) - taken 1/1")
@@ -260,9 +280,28 @@ if RETAIL then
     and has("Slam (1464) replaces Whirlwind (1680) - not taken")
     and has("== Hero talents: Slayer (yours) (1) ==") and has("Slayer's Dominance (444767) passive - not taken")
     and has("== Not in this specialization") and has("Shield Slam (23922) - not taken")
-    and has("4 spells listed, 6 talents"),
+    and has("5 spells listed, 6 talents"),
     "retail: /tac probe spells lists every talent, taken or not: " .. tostring(shown and shown:gsub("\n", " // ")))
   local saved = TactaraDB.spellDumps and next(TactaraDB.spellDumps)
+  inCombat = true
+  local unitExists = UnitExists
+  UnitExists = function(u) return u == "target" end
+  shown = nil
+  local okC, eC = pcall(SlashCmdList.TACTARA, "probe combat")
+  check(okC and has("IN COMBAT, retail, WARRIOR") and has("RunicPower (6): HIDDEN of 100") and has("Runes (5): 4 of 6")
+    and has("runes (ready/start/duration): 1:true/0/10") and has("6:false/0/10")
+    and has("Mortal Strike (12294): isActive=true startTime=0 duration=0 | none | true, false | true | 0")
+    and has("Charge (100): isActive=false startTime=0 duration=0 | currentCharges=1 maxCharges=2")
+    and not has("Bladestorm (227847):") and not has("Auto Attack (6603):")
+    and has("Battle Shout (6673) x0, ends 100, lasts 3600") and has("== Your debuffs on the target ==\naura 1: HIDDEN"),
+    "retail: /tac probe combat shows what's readable mid-fight: " .. tostring(eC) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
+  check(TactaraDB.combatDumps and next(TactaraDB.combatDumps), "retail: the combat probe is saved too")
+  shown = nil
+  timers = timers or {}
+  local okD = pcall(SlashCmdList.TACTARA, "probe combat 10")
+  check(okD and shown == nil, "retail: /tac probe combat 10 waits")
+  UnitExists = unitExists
+  inCombat = false
   check(saved and saved:find("| Arms", 1, true), "retail: the list is saved per character and specialization: " .. tostring(saved))
   print(fails == 0 and "\nSMOKE TEST (RETAIL) PASSED" or ("\n" .. fails .. " FAILURE(S)"))
   os.exit(fails == 0 and 0 or 1)

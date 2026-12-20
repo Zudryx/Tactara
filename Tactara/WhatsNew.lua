@@ -14,6 +14,7 @@ ns.WHATS_NEW = {
     "- On retail, the talent planner is off for now: retail's talent trees work differently from WoW Forever's, and support for them is coming.",
     "- New: `/tac probe spells` lists every spell in your spellbook with its exact name and ID (passives, other specializations and spells not learned yet are marked), in a window you can copy. On retail it also lists every talent in your specialization's trees (class, specialization and hero), taken or not. It's saved per character and specialization too.",
     "- `/tac probe` now shows which game Tactara thinks it's in, and your specialization on retail.",
+    "- New: `/tac probe combat 10` shows what Tactara can see during a fight: ten seconds after you type it (start attacking a training dummy), it lists your power and runes, and for each of your spells whether it's on cooldown, usable or lit up by a proc, then your buffs and your debuffs on the target. Saved per character and specialization, like `/tac probe spells`.",
   } },
   { version = "0.21.0", lines = {
     "- **The key bar shows what your first press really does.** Out of Stealth, a Rogue's key goes into Stealth first, but the bar jumped straight to Garrote or Cheap Shot. Now it shows Stealth, then the opener, and once you're in Stealth, the opener first. The helper does the same.",

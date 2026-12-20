@@ -942,6 +942,174 @@ function ns.ProbeSpells()
 end
 
 ---------------------------------------------------------------------------
+-- /tac probe combat [seconds]
+-- Read only: what the game lets an addon see during a fight, for writing
+-- rotations: your power (Runic Power, Holy Power...), runes, and for every
+-- spell of your class and specialization its cooldown, charges, whether
+-- it's usable, whether it's lit up by a proc, and its count; then your
+-- buffs and your debuffs on the target. "/tac probe combat 10" runs it 10
+-- seconds later, so it can be typed before attacking a training dummy.
+-- Saved per character and specialization (TactaraDB.combatDumps).
+---------------------------------------------------------------------------
+
+local COMBAT_DUMPS_KEPT = 40
+
+local function Fields(t, keys)
+  if IsHidden(t) then return "HIDDEN" end
+  if type(t) ~= "table" then return Str(t) end
+  local out = {}
+  for _, k in ipairs(keys) do out[#out + 1] = k .. "=" .. Str(t[k]) end
+  return table.concat(out, " ")
+end
+
+-- the learned, active spells of your class and specialization tabs
+local function CombatSpells()
+  local list = {}
+  if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo) then return list end
+  local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+  local T = Enum and Enum.SpellBookItemType or {}
+  for li = 2, C_SpellBook.GetNumSpellBookSkillLines() or 0 do   -- 1 is General
+    local line = C_SpellBook.GetSpellBookSkillLineInfo(li) or {}
+    if not (line.offSpecID and line.offSpecID ~= 0) then
+      local first = (line.itemIndexOffset or 0) + 1
+      for i = first, first + (line.numSpellBookItems or 0) - 1 do
+        local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
+        if ok and type(info) == "table" and not info.isPassive and not info.isOffSpec and info.spellID
+            and not (T.FutureSpell and info.itemType == T.FutureSpell) and not (T.Flyout and info.itemType == T.Flyout) then
+          list[#list + 1] = { name = info.name, id = info.spellID }
+        end
+      end
+    end
+  end
+  return list
+end
+
+local function RunCombatProbe()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  local function try(label, fn)
+    local ok, err = pcall(fn)
+    if not ok then add(label .. ": error " .. tostring(err):gsub("^.-:%d+: ", ""):sub(1, 100)) end
+  end
+  local inCombat = (InCombatLockdown and InCombatLockdown()) or (UnitAffectingCombat and UnitAffectingCombat("player"))
+  local _, class = UnitClass("player")
+  local specID, specName = ns.RetailSpec()
+  local target = UnitName and UnitName("target")
+  add(("Tactara %s combat probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("%s, %s, %s level %s%s, target: %s"):format(inCombat and "IN COMBAT" or "out of combat", ns.GAME,
+    tostring(class), tostring(ns.PlayerLevel()), specID and (", " .. tostring(specName) .. " " .. tostring(specID)) or "",
+    IsHidden(target) and "HIDDEN" or tostring(target or "none")))
+  if not inCombat then add("NOTE: out of combat, so everything may show. Run it during a fight (/tac probe combat 10, then attack).") end
+
+  add("")
+  add("== Power ==")
+  try("power", function()
+    local main = UnitPowerType and UnitPowerType("player")
+    add("main power type: " .. Str(main))
+    for name, idx in pairs(Enum and Enum.PowerType or {}) do
+      if type(idx) == "number" and idx >= 0 then
+        local okM, max = pcall(UnitPowerMax, "player", idx)
+        local has = okM and (IsHidden(max) or (type(max) == "number" and max > 0))
+        if has then
+          local okV, v = pcall(UnitPower, "player", idx)
+          add(("%s (%d): %s of %s"):format(name, idx, okV and Str(v) or "error", Str(max)))
+        end
+      end
+    end
+  end)
+  if GetRuneCooldown then
+    try("runes", function()
+      local parts = {}
+      for i = 1, 6 do
+        local okR, start, duration, ready = pcall(GetRuneCooldown, i)
+        parts[#parts + 1] = okR and ("%d:%s/%s/%s"):format(i, Str(ready), Str(start), Str(duration)) or (i .. ":error")
+      end
+      add("runes (ready/start/duration): " .. table.concat(parts, " "))
+    end)
+  end
+
+  add("")
+  add("== Spells: cooldown | charges | usable, no power | lit up | count ==")
+  local spells = CombatSpells()
+  local overlay = (C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed) or IsSpellOverlayed
+  for _, sp in ipairs(spells) do
+    try(sp.name, function()
+      local cd, ch, use, lit, count = "-", "-", "-", "-", "-"
+      if C_Spell and C_Spell.GetSpellCooldown then
+        local ok, v = pcall(C_Spell.GetSpellCooldown, sp.id)
+        cd = ok and Fields(v, { "isActive", "startTime", "duration" }) or "error"
+      end
+      if C_Spell and C_Spell.GetSpellCharges then
+        local ok, v = pcall(C_Spell.GetSpellCharges, sp.id)
+        ch = ok and (v == nil and "none" or Fields(v, { "currentCharges", "maxCharges" })) or "error"
+      end
+      if C_Spell and C_Spell.IsSpellUsable then
+        local ok, u, np = pcall(C_Spell.IsSpellUsable, sp.id)
+        use = ok and (Str(u) .. ", " .. Str(np)) or "error"
+      end
+      if overlay then
+        local ok, v = pcall(overlay, sp.id)
+        lit = ok and Str(v) or "error"
+      end
+      if C_Spell and C_Spell.GetSpellCastCount then
+        local ok, v = pcall(C_Spell.GetSpellCastCount, sp.id)
+        count = ok and Str(v) or "error"
+      end
+      add(("%s (%s): %s | %s | %s | %s | %s"):format(Str(sp.name), Str(sp.id), cd, ch, use, lit, count))
+    end)
+  end
+  if #spells == 0 then add("no spells found in the spellbook") end
+
+  local function auras(unit, filter, title)
+    add("")
+    add(("== %s =="):format(title))
+    try(title, function()
+      if not (C_UnitAuras and C_UnitAuras.GetAuraDataByIndex) then add("no C_UnitAuras.GetAuraDataByIndex") return end
+      local n = 0
+      for i = 1, 40 do
+        local ok, a = pcall(C_UnitAuras.GetAuraDataByIndex, unit, i, filter)
+        if not ok then add(("aura %d: error %s"):format(i, tostring(a):gsub("^.-:%d+: ", ""):sub(1, 80))) break end
+        if a == nil then break end
+        if IsHidden(a) then add(("aura %d: HIDDEN"):format(i)) n = n + 1
+        else
+          n = n + 1
+          add(("%s (%s) x%s, ends %s, lasts %s"):format(Str(a.name), Str(a.spellId), Str(a.applications),
+            Str(a.expirationTime), Str(a.duration)))
+        end
+      end
+      if n == 0 then add("none returned") end
+    end)
+  end
+  auras("player", "HELPFUL", "Your buffs")
+  if UnitExists and UnitExists("target") then auras("target", "HARMFUL|PLAYER", "Your debuffs on the target") end
+
+  local text = table.concat(L, "\n")
+  TactaraDB.combatDumps = TactaraDB.combatDumps or {}
+  local key = ("%s | %s"):format(ns.Profiles.CharKey(), tostring(specName or class))
+  TactaraDB.combatDumps[key] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  local keys = {}
+  for k in pairs(TactaraDB.combatDumps) do keys[#keys + 1] = k end
+  if #keys > COMBAT_DUMPS_KEPT then
+    table.sort(keys, function(a, b) return (TactaraDB.combatDumps[a].at or "") < (TactaraDB.combatDumps[b].at or "") end)
+    for i = 1, #keys - COMBAT_DUMPS_KEPT do TactaraDB.combatDumps[keys[i]] = nil end
+  end
+  ns.ShowCopyText("Tactara combat probe", text)
+  ns.Print(("combat probe: %d spells checked%s. Saved for %s; send your SavedVariables file or copy the window.")
+    :format(#spells, inCombat and "" or " (out of combat: run it during a fight)", tostring(specName or class)))
+end
+
+function ns.ProbeCombat(arg)
+  local delay = tonumber(arg and arg:match("(%d+)"))
+  if delay and delay > 0 and C_Timer and C_Timer.After then
+    delay = math.min(delay, 60)
+    ns.Print(("combat probe in %d seconds: start the fight now."):format(delay))
+    C_Timer.After(delay, RunCombatProbe)
+  else
+    RunCombatProbe()
+  end
+end
+
+---------------------------------------------------------------------------
 -- /tac probe reminders
 -- Read only: what the trainer and before-the-pull reminders can see
 -- (spells not learned yet and their levels, weapon enchants, poison and
