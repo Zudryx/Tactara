@@ -1,0 +1,45 @@
+Tactara 0.22.0 (test 101) combat probe. Read only: nothing was cast or changed.
+out of combat, retail, DEATHKNIGHT level 80, Blood 250, target: none
+NOTE: out of combat, so everything may show. Run it during a fight (/tac probe combat 10, then attack).
+
+== Power ==
+main power type: 6
+RunicPower (6): HIDDEN of 125
+AlternateEncounter (24): HIDDEN of 100
+AlternateQuest (23): HIDDEN of 100
+Runes (5): 6 of 6
+runes (ready/start/duration): 1:true/0/7.6699576377869 2:true/0/7.6699576377869 3:true/0/7.6699576377869 4:true/0/7.6699576377869 5:true/0/7.6699576377869 6:true/0/7.6699576377869
+
+== Spells: cooldown | charges | usable, no power | lit up | count ==
+Anti-Magic Shell (48707): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Anti-Magic Zone (51052): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Chains of Ice (45524): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Dark Command (56222): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Death and Decay (43265): isActive=false isOnGCD=nil startTime=0 duration=0 | currentCharges=2 maxCharges=2 | true, false | false | 0
+Death Coil (47541): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Death Gate (50977): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Death Grip (49576): isActive=false isOnGCD=nil startTime=0 duration=0 | currentCharges=2 maxCharges=2 | true, false | false | 0
+Death Strike (49998): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Death's Advance (48265): isActive=false isOnGCD=nil startTime=0 duration=0 | currentCharges=2 maxCharges=2 | true, false | false | 0
+Icebound Fortitude (48792): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Lichborne (49039): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Mind Freeze (47528): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Path of Frost (3714): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Raise Ally (61999): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Runeforging (53428): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Abomination Limb (1263569): isActive=true isOnGCD=false startTime=179566.044 duration=120 | none | true, false | false | 0
+Blood Boil (50842): isActive=false isOnGCD=nil startTime=0 duration=0 | currentCharges=2 maxCharges=2 | true, false | false | 0
+Consumption (1263824): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Dancing Rune Weapon (49028): isActive=true isOnGCD=nil startTime=179561.623 duration=90 | none | true, false | false | 0
+Death's Caress (195292): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Heart Strike (206930): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Marrowrend (195182): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 12
+Vampiric Blood (55233): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+
+== Your buffs ==
+Sign of the Explorer (471521) x0, ends 0, lasts 0
+Sign of the Dragonflights (1305981) x0, ends 0, lasts 0
+Unbreakable (457468) x0, ends 0, lasts 0
+Bone Shield (195181) x12, ends 179608.527, lasts 30
+Ossuary (219788) x0, ends 0, lasts 0
+Essence of the Blood Queen (433925) x3, ends 179592.728, lasts 25
