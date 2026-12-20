@@ -1138,29 +1138,42 @@ local function ReadAuras(unit, why)
   local filter = unit == "player" and "HELPFUL" or "HARMFUL|PLAYER"
   local combat = AuraInCombat()
   w.reads = w.reads + 1
+  local got, refused = {}, 0
   for i = 1, 40 do
     local ok, a = pcall(C_UnitAuras.GetAuraDataByIndex, unit, i, filter)
     if not ok then
-      w.errors = w.errors + 1
-      w.errorText = w.errorText or tostring(a):gsub("^.-:%d+: ", ""):sub(1, 120)
+      refused = refused + 1
+      w.errorText = w.errorText or tostring(a):gsub("^.-:%d+: ", ""):gsub("%s+", " "):sub(1, 120)
     elseif a == nil then
       break
     elseif IsHidden(a) or IsHidden(a.name) then
       w.hidden = w.hidden + 1
     else
-      local name = tostring(a.name)
-      local key = unit .. "|" .. name
-      local e = w.seen[key]
-      if not e then
-        e = { unit = unit, name = name, id = Str(a.spellId), stacks = 0, combat = false, calm = false, first = why }
-        w.seen[key] = e
-        w.order[#w.order + 1] = key
-      end
-      local okS, n = pcall(function() return tonumber(a.applications) or 0 end)
-      if okS and n and n > e.stacks then e.stacks = n end
-      local okD, d = pcall(function() return tonumber(a.duration) end)
-      if okD and d then e.duration = d end
-      if combat then e.combat = true else e.calm = true end
+      got[#got + 1] = a
+    end
+  end
+  w.errors = w.errors + refused
+  for _, a in ipairs(got) do
+    local name = tostring(a.name)
+    local key = unit .. "|" .. name
+    local e = w.seen[key]
+    if not e then
+      e = { unit = unit, name = name, id = Str(a.spellId), stacks = 0, combat = false, calm = false, first = why }
+      w.seen[key] = e
+      w.order[#w.order + 1] = key
+    end
+    local okS, n = pcall(function() return (not IsHidden(a.applications)) and (tonumber(a.applications) or 0) or nil end)
+    if okS and n and n > e.stacks then e.stacks = n end
+    local okD, d = pcall(function() return (not IsHidden(a.duration)) and tonumber(a.duration) or nil end)
+    if okD and d then e.duration = d end
+    if combat then e.combat = true else e.calm = true end
+    -- read while the game refused the others: it shows this one mid-fight
+    if refused > 0 then
+      e.midFight = true
+      if IsHidden(a.applications) then e.midStacksHidden = true end
+      local okM, m = pcall(function() return (not IsHidden(a.applications)) and tonumber(a.applications) or nil end)
+      if okM and m then e.midStacks = math.max(e.midStacks or 0, m) end
+      if IsHidden(a.expirationTime) then e.midTimeHidden = true else e.midTime = true end
     end
   end
 end
@@ -1188,8 +1201,16 @@ local function FinishAuraWatch()
       if e.unit == unit then
         n = n + 1
         local when = (e.combat and e.calm) and "in and out of combat" or e.combat and "in combat" or "out of combat"
-        add(("%s (%s)%s, lasts %s, read %s"):format(e.name, e.id, e.stacks > 0 and (" up to " .. e.stacks .. " stacks") or "",
-          e.duration and (e.duration > 0 and (("%.1fs"):format(e.duration)) or "until cancelled") or "?", when))
+        local mid = ""
+        if e.midFight then
+          mid = ("; SHOWN MID-FIGHT (stacks %s, time left %s)"):format(
+            e.midStacksHidden and "hidden" or (e.midStacks and tostring(e.midStacks) or "?"),
+            e.midTimeHidden and (e.midTime and "sometimes hidden" or "hidden") or "shown")
+        end
+        add(("%s (%s)%s, lasts %s, read %s%s"):format(e.name, e.id, e.stacks > 0 and (" up to " .. e.stacks .. " stacks") or "",
+          e.duration and (e.duration > 0 and (("%.1fs"):format(e.duration)) or "until cancelled") or "?", when, mid))
+        w.ids = w.ids or {}
+        w.ids[#w.ids + 1] = { unit = unit, name = e.name, id = tonumber(e.id), midFight = e.midFight or false }
       end
     end
     if n == 0 then add("none could be read") end
@@ -1197,7 +1218,7 @@ local function FinishAuraWatch()
   local text = table.concat(L, "\n")
   TactaraDB.auraDumps = TactaraDB.auraDumps or {}
   local key = ("%s | %s"):format(ns.Profiles.CharKey(), tostring(specName or class))
-  TactaraDB.auraDumps[key] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  TactaraDB.auraDumps[key] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text, auras = w.ids }
   local keys = {}
   for k in pairs(TactaraDB.auraDumps) do keys[#keys + 1] = k end
   if #keys > AURA_DUMPS_KEPT then

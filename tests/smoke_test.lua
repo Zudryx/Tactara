@@ -326,7 +326,7 @@ if RETAIL then
     af._scripts.OnEvent(af, "PLAYER_REGEN_ENABLED")
     shown = nil
     local okS = pcall(SlashCmdList.TACTARA, "probe auras")
-    check(okS and has("Test Shield (999) up to 4 stacks, lasts 30.0s, read in and out of combat")
+    check(okS and has("Test Shield (999) up to 4 stacks, lasts 30.0s, read in and out of combat; SHOWN MID-FIGHT (stacks 4, time left shown)")
       and has("Test Plague (998), lasts 24.0s, read out of combat") and has("refused (Auras cannot be accessed"),
       "retail: /tac probe auras lists what it read: " .. tostring(shown and shown:gsub("\n", " // ")))
     check(TactaraDB.auraDumps and next(TactaraDB.auraDumps), "retail: the aura probe is saved")
