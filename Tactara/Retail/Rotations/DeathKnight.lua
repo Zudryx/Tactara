@@ -8,10 +8,14 @@
 -- into one-button sequences. Every spell name is the game's own, from
 -- /tac probe spells on level 80 Death Knights (tests/retail_spells).
 --
--- First version: the key only. During a fight the game hides most of what
--- Icy Veins' priorities check (Runic Power, runes, procs, buffs), so the
--- helper shows the key's next step until /tac probe combat has shown what
--- Tactara can read; then each spec gets a [priority] list.
+-- What Tactara can see mid-fight (/tac probe combat on level 80 Death
+-- Knights, test 99): whether each spell is usable (enough runes or Runic
+-- Power) and whether a proc has lit it up (Killing Machine on Obliterate and
+-- Frostscythe, Vampiric Strike), and your runes. Hidden: Runic Power itself,
+-- charges left, cooldown times, and every buff and debuff.
+-- So Frost, whose priorities run on procs, has a helper [priority] list.
+-- Blood and Unholy don't yet: theirs run on Bone Shield and Lesser Ghoul
+-- stacks, which the game hides, so their helper shows the key's next step.
 --
 -- Talents and hero talents you haven't taken are skipped automatically:
 -- Breath of Sindragosa, Reaper's Mark (Deathbringer), Frostscythe,
@@ -109,6 +113,29 @@ notes: Obliterate and Frost Strike, Howling Blast for Rime and Frost Fever, Pill
     /cast Frostscythe
     /cast Obliterate
 
+# Rotation helper: the highest line that's ready right now glows. Icy
+# Veins' single-target and multi-target priorities in one list (@enemies 3
+# for the AoE lines). @lit lines show while a proc lights the spell up:
+# Killing Machine (Obliterate, Frostscythe), Rime (Howling Blast). A line
+# short on runes or Runic Power waits behind any line that's ready, so Frost
+# Strike shows when you have the Runic Power and Obliterate when you don't.
+# Empower Rune Weapon shows once both charges are back.
+[priority]
+/cast Pillar of Frost
+/cast Raise Dead
+/cast Reaper's Mark
+/cast Breath of Sindragosa
+/cast Frostwyrm's Fury
+/cast Remorseless Winter @enemies 3
+/cast Frostscythe @lit @enemies 3
+/cast Obliterate @lit
+/cast Howling Blast @lit
+/cast Glacial Advance @enemies 3
+/cast Frost Strike
+/cast Empower Rune Weapon
+/cast Frostscythe @enemies 3
+/cast Obliterate
+
 # Interrupts (red): suggested when your target casts something you can
 # interrupt. The Tactara Interrupt key (/tac bind interrupt) tries these in order.
 [interrupt]
@@ -151,31 +178,32 @@ notes: Festering Strike and Scourge Strike, Putrefy, Death Coil to spend Runic P
 /cast Putrefy
 /cast Soul Reaper
 
-# Festering Strike gives you Lesser Ghouls, Scourge Strike spends them: when
-# Scourge Strike can't be cast, Festering Strike comes next.
+# Festering Strike gives you 2-3 Lesser Ghouls, Scourge Strike spends one
+# (Icy Veins: never Scourge Strike with none). The game hides how many you
+# have, so the key keeps about 2 Scourge Strikes per Festering Strike, and
+# the cooldown steps fall back to Death Coil first.
 [loop]
 1x /cast Dark Transformation
     /cast Putrefy
-    /cast Scourge Strike
     /cast Death Coil
+    /cast Scourge Strike
 1x /cast Army of the Dead
-    /cast Scourge Strike
     /cast Death Coil
+    /cast Festering Strike
 1x /cast Outbreak
-    /cast Scourge Strike
     /cast Death Coil
 2x /cast Putrefy
-    /cast Scourge Strike
     /cast Death Coil
+    /cast Scourge Strike
 1x /cast Soul Reaper
-    /cast Scourge Strike
     /cast Death Coil
-2x /cast Festering Strike
+    /cast Festering Strike
+3x /cast Festering Strike
     /cast Death Coil
-3x /cast Scourge Strike
+4x /cast Scourge Strike
     /cast Festering Strike
     /cast Death Coil
-3x /cast Death Coil
+2x /cast Death Coil
     /cast Scourge Strike
     /cast Festering Strike
 

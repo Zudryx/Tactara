@@ -294,8 +294,8 @@ if RETAIL then
   local okC, eC = pcall(SlashCmdList.TACTARA, "probe combat")
   check(okC and has("IN COMBAT, retail, WARRIOR") and has("RunicPower (6): HIDDEN of 100") and has("Runes (5): 4 of 6")
     and has("runes (ready/start/duration): 1:true/0/10") and has("6:false/0/10")
-    and has("Mortal Strike (12294): isActive=true startTime=0 duration=0 | none | true, false | true | 0")
-    and has("Charge (100): isActive=false startTime=0 duration=0 | currentCharges=1 maxCharges=2")
+    and has("Mortal Strike (12294): isActive=true isOnGCD=nil startTime=0 duration=0 | none | true, false | true | 0")
+    and has("Charge (100): isActive=false isOnGCD=nil startTime=0 duration=0 | currentCharges=1 maxCharges=2")
     and not has("Bladestorm (227847):") and not has("Auto Attack (6603):")
     and has("Battle Shout (6673) x0, ends 100, lasts 3600") and has("== Your debuffs on the target ==\naura 1: HIDDEN"),
     "retail: /tac probe combat shows what's readable mid-fight: " .. tostring(eC) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
@@ -312,6 +312,45 @@ if RETAIL then
   check(ns.CheckLive(e1.live[1]) == true and ns.CheckLive(e2.live[1]) == true and ns.CheckLive(e3.live[1]) == false,
     "retail: @lit follows the game's glow")
   check(ns.PickReason(e1):find("lit up by a proc", 1, true), "retail: the reason says lit up: " .. tostring(ns.PickReason(e1)))
+  -- the retail download's Frost helper list, with what the game shows mid-fight
+  if ns.builtin["Death Knight - Frost"] and ns.SPELL_IDS.DEATHKNIGHT then
+    local IDS = ns.SPELL_IDS.DEATHKNIGHT
+    local KNOWN = { ["Pillar of Frost"] = true, ["Raise Dead"] = true, ["Frostwyrm's Fury"] = true,
+      ["Frostscythe"] = true, ["Obliterate"] = true, ["Howling Blast"] = true, ["Glacial Advance"] = true,
+      ["Frost Strike"] = true, ["Empower Rune Weapon"] = true }
+    local frost = ns.Compile(ns.Parse(ns.builtin["Death Knight - Frost"]), "main", { isKnown = function(n) return KNOWN[n] == true end })
+    local LIT, ONCD, USE, ENEMIES = {}, {}, {}, 1
+    local saved = { C_Spell.GetSpellInfo, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable,
+      C_SpellActivationOverlay.IsSpellOverlayed, ns.CountEnemies }
+    C_Spell.GetSpellInfo = function(n) return IDS[n] and { spellID = IDS[n] } or nil end
+    C_SpellActivationOverlay.IsSpellOverlayed = function(id) return LIT[id] == true end
+    C_Spell.GetSpellCooldown = function(n) return { isActive = ONCD[n] == true, isOnGCD = false } end
+    C_Spell.IsSpellUsable = function(n)
+      if USE[n] == "power" then return false, true elseif USE[n] == "no" then return false, false end
+      return true, false
+    end
+    ns.CountEnemies = function() return ENEMIES end
+    local function top() return (ns.PriorityCandidates(frost, 3))[1] end
+    for _, cd in ipairs({ "Pillar of Frost", "Raise Dead", "Frostwyrm's Fury", "Empower Rune Weapon" }) do ONCD[cd] = true end
+    LIT[IDS["Obliterate"]], LIT[IDS["Frostscythe"]] = true, true
+    check(top() == "Obliterate", "retail Frost: Killing Machine lights Obliterate, it goes first: " .. tostring(top()))
+    ENEMIES = 3
+    check(top() == "Frostscythe", "retail Frost: with 3 enemies, Frostscythe for Killing Machine: " .. tostring(top()))
+    ENEMIES, LIT = 1, { [IDS["Howling Blast"]] = true }
+    check(top() == "Howling Blast", "retail Frost: Rime lights Howling Blast: " .. tostring(top()))
+    LIT = {}
+    check(top() == "Frost Strike", "retail Frost: no proc, Runic Power to spend: Frost Strike: " .. tostring(top()))
+    USE["Frost Strike"] = "power"
+    check(top() == "Obliterate", "retail Frost: short on Runic Power: Obliterate: " .. tostring(top()))
+    ONCD["Empower Rune Weapon"] = nil
+    check(top() == "Empower Rune Weapon", "retail Frost: both Empower Rune Weapon charges back: " .. tostring(top()))
+    ONCD["Pillar of Frost"] = nil
+    check(top() == "Pillar of Frost", "retail Frost: Pillar of Frost ready: it goes first: " .. tostring(top()))
+    ONCD["Pillar of Frost"], USE["Frost Strike"], ENEMIES = true, nil, 4
+    check(top() == "Glacial Advance", "retail Frost: 4 enemies, no proc: Glacial Advance: " .. tostring(top()))
+    C_Spell.GetSpellInfo, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable,
+      C_SpellActivationOverlay.IsSpellOverlayed, ns.CountEnemies = table.unpack(saved)
+  end
   local overlayed = C_SpellActivationOverlay.IsSpellOverlayed
   C_SpellActivationOverlay.IsSpellOverlayed = function() return SECRET end
   check(ns.CheckLive(e1.live[1]) == nil, "retail: @lit can't tell when the game hides the glow")

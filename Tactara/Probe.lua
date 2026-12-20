@@ -1037,7 +1037,7 @@ local function RunCombatProbe()
       local cd, ch, use, lit, count = "-", "-", "-", "-", "-"
       if C_Spell and C_Spell.GetSpellCooldown then
         local ok, v = pcall(C_Spell.GetSpellCooldown, sp.id)
-        cd = ok and Fields(v, { "isActive", "startTime", "duration" }) or "error"
+        cd = ok and Fields(v, { "isActive", "isOnGCD", "startTime", "duration" }) or "error"
       end
       if C_Spell and C_Spell.GetSpellCharges then
         local ok, v = pcall(C_Spell.GetSpellCharges, sp.id)

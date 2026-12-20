@@ -1,0 +1,46 @@
+Tactara 0.22.0 (test 99) combat probe. Read only: nothing was cast or changed.
+IN COMBAT, retail, DEATHKNIGHT level 80, Frost 251, target: Raider's Training Dummy
+
+== Power ==
+main power type: 6
+RunicPower (6): HIDDEN of 100
+AlternateEncounter (24): HIDDEN of 100
+AlternateQuest (23): HIDDEN of 100
+Runes (5): 6 of 6
+runes (ready/start/duration): 1:true/0/8.8002681732178 2:false/178125.185/8.8002681732178 3:true/0/8.8002681732178 4:true/0/8.8002681732178 5:true/0/8.8002681732178 6:true/0/8.8002681732178
+
+== Spells: cooldown | charges | usable, no power | lit up | count ==
+Anti-Magic Shell (48707): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Anti-Magic Zone (51052): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Blinding Sleet (207167): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Chains of Ice (45524): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Dark Command (56222): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death and Decay (43265): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Death Coil (47541): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death Gate (50977): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, false | false | HIDDEN
+Death Grip (49576): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Death Strike (49998): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death's Advance (48265): isActive=false startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Icebound Fortitude (48792): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Lichborne (49039): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Mind Freeze (47528): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Path of Frost (3714): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Raise Ally (61999): isActive=true startTime=178128.126 duration=1.65 | none | true, false | false | 0
+Raise Dead (46585): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Runeforging (53428): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Empower Rune Weapon (47568): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Frost Strike (49143): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Frostscythe (207230): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | true | HIDDEN
+Frostwyrm's Fury (279302): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Glacial Advance (194913): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Howling Blast (49184): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Obliterate (49020): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | true | HIDDEN
+Pillar of Frost (51271): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+
+== Your buffs ==
+aura 1: error GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Tac
+none returned
+
+== Your debuffs on the target ==
+aura 1: error GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Tac
+none returned
