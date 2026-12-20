@@ -9,7 +9,8 @@ local ADDON, ns = ...
 
 ns.WHATS_NEW = {
   { version = "0.22.0", lines = {
-    "- **Tactara loads in retail WoW too** (Midnight, 12.1.7), from the same download. This is the first step: retail rotations aren't written yet. They're coming for every class and specialization, from Icy Veins' retail guides. Until then Tactara says so on retail, and `/tac probe spells` helps write them. WoW Forever is unchanged.",
+    "- **Tactara for World of Warcraft (retail), as its own download.** Releases now carry two: **Tactara Forever** for WoW Forever (the same download as always, and the one CurseForge and the updater install) and **Tactara** for the main game (Midnight, 12.1.7). They share their code, but each has only its own game's rotations and talent builds, so the two can't get mixed up. This is the first step: retail rotations aren't written yet. They're coming for every class and specialization, from Icy Veins' retail guides. Until then Tactara says so on retail, and `/tac probe spells` helps write them.",
+    "- WoW Forever is unchanged, except that the AddOns list now calls it **Tactara Forever**. The folder is still called Tactara, so your settings and rotation edits stay where they are.",
     "- On retail, the talent planner is off for now: retail's talent trees work differently from WoW Forever's, and support for them is coming.",
     "- New: `/tac probe spells` lists every spell in your spellbook with its exact name and ID (passives, other specializations and spells not learned yet are marked), in a window you can copy. It's saved per character and specialization too.",
     "- `/tac probe` now shows which game Tactara thinks it's in, and your specialization on retail.",

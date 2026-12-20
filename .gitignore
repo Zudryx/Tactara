@@ -3,3 +3,4 @@ notes.md
 __pycache__/
 updater/tactara-updater.json
 updater/backup/
+build/

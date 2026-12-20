@@ -13,8 +13,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Lua
         run: sudo apt-get update && sudo apt-get install -y lua5.4
+      - name: Build both downloads (Tactara Forever and Tactara)
+        run: python3 .github/scripts/package.py --out build
+      - name: Packaging checks
+        run: python3 tests/package_test.py
       - name: Syntax + version
-        run: lua5.4 tests/syntax.lua Tactara
+        run: lua5.4 tests/syntax.lua Tactara && lua5.4 tests/syntax.lua build/retail/Tactara
       - name: Taint scan (no leaked globals)
         run: python3 tests/taint_scan.py Tactara --check
       - name: Rotation compiler
@@ -23,8 +27,8 @@ jobs:
         run: lua5.4 tests/level_coverage.lua Tactara
       - name: Addon smoke test (simulated WoW API)
         run: lua5.4 tests/smoke_test.lua Tactara
-      - name: Smoke test, retail client
-        run: lua5.4 tests/smoke_test.lua Tactara retail
+      - name: Smoke test, retail client (the retail download, and WoW Forever's in retail)
+        run: lua5.4 tests/smoke_test.lua build/retail/Tactara retail && lua5.4 tests/smoke_test.lua Tactara retail
       - name: CurseForge game versions (no upload)
         run: python3 tests/curseforge_upload_test.py
       - name: Helper, interrupts, defensives, build detection

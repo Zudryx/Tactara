@@ -69,13 +69,16 @@ Your own current health is always hidden on Forever (0.19.3 probe: `UnitHealth`,
 
 ## Two games: WoW Forever and retail
 
-One download works in both. `Tactara.toc` lists both Interface numbers (`16001, 120107`; one TOC can list several since Patch 10.2.7). Don't split it with a `_Mainline.toc`: WoW Forever is in the "mainline" family too, so both clients would load it.
+One folder of code, two downloads, built by `.github/scripts/package.py` (`python3 .github/scripts/package.py --out build`):
 
-- `ns.GAME` is `"forever"` or `"retail"` (`ns.IS_RETAIL`), from the Interface number `GetBuildInfo` reports (`ns.INTERFACE`): 100000 and up is retail.
-- Built-in rotations and talent builds say which game they're for with a `game:` line (`forever`, `retail` or `any`); none means WoW Forever. `ns.ForThisGame` decides, and the other game's are never registered. Players' own rotations live in each game's own SavedVariables, so they're never mixed.
+- **Tactara Forever** (WoW Forever): `Tactara/` as it is, without `Retail/`. Its `Tactara.toc` is the repo's, `## Interface: 16001` only. The zip keeps the name `Tactara-X.zip`: every copy of the updater installs the first `Tactara-*.zip` on a release, so the retail zip must never be called that. CurseForge and the updater get this one.
+- **Tactara** (the main game, `_retail_`): `TactaraRetail-X.zip`. The shared code, `Retail/`'s rotations and talent builds in place of WoW Forever's, and a `Tactara.toc` made from `Tactara.toc` and `Retail/Retail.toc`: the shared files keep their order, `## Field:` lines in `Retail.toc` replace that field (Interface, Title, Notes), and the data files `Retail.toc` lists go where WoW Forever's were. So a new code file goes in `Tactara.toc` only and both games get it; `Retail.toc` lists only `Rotations\` and `TalentBuilds\` files (paths from `Tactara/Retail/`), and `Retail/` holds nothing else.
+- Both unpack to a folder named `Tactara` with the same SavedVariables, so nobody's settings move. Only the title in the AddOns list differs.
+- The build refuses a download that loads a file it doesn't have, has the other game's Interface number, or carries the other game's data: every retail rotation and talent build needs `game: retail` (or `any`), and WoW Forever's need none (or `forever`). `tests/package_test.py` checks all of that.
+- In game, `ns.GAME` is `"forever"` or `"retail"` (`ns.IS_RETAIL`), from the Interface number `GetBuildInfo` reports (`ns.INTERFACE`): 100000 and up is retail. `ns.ForThisGame` still skips the other game's built-ins, in case one download ends up in the other game.
 - Retail picks a rotation by specialization: `spec:` with the specialization ID (`ns.RetailSpec()` gives the ID, name and role), before `tree:`/`detect:`/`weapon:`. WoW Forever's talent reader (three trees) and the talent planner, its reminders and learning are off on retail (`ns.Talents.RETAIL_NOTE`).
 - `/tac probe spells` lists the spellbook with exact names and IDs and saves it in `TactaraDB.spellDumps`: write retail rotations from those names.
-- Tests: `smoke_test.lua Tactara retail` plays the retail client; `tests/curseforge_upload_test.py` checks that a release gets both a WoW Forever and a WoW Retail game version on CurseForge (`.github/scripts/curseforge_upload.py`).
+- Tests: build first, then `smoke_test.lua build/retail/Tactara retail` plays the retail download in the retail client, `smoke_test.lua Tactara retail` the Forever download in retail, and `syntax.lua build/retail/Tactara` checks the made TOC. The other suites are WoW Forever's and run on `Tactara`.
 
 ## Taint
 

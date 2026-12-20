@@ -1,0 +1,13 @@
+# Tactara for the main game (the "_retail_" folder). WoW never reads this
+# file: .github/scripts/package.py makes that download's Tactara.toc from
+# ../Tactara.toc and this file.
+#   * The shared code keeps its place and order from ../Tactara.toc.
+#   * "## Field:" lines here replace that field there (or are added).
+#   * WoW Forever's rotations and talent builds are left out, and the files
+#     listed here go where they were. Paths are from this folder:
+#     Rotations\Warrior.lua here is Retail/Rotations/Warrior.lua in the repo
+#     and Rotations\Warrior.lua in the download. Each needs "game: retail".
+
+## Interface: 120107
+## Title: Tactara
+## Notes: One-button rotations or a highlight on your next spell. You press every key. Early version: the rotations are still being written.
