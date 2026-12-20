@@ -271,16 +271,30 @@ end
 function ns.SpellLit(name)
   local fn = (C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed) or IsSpellOverlayed
   if not (fn and type(name) == "string") then return nil end
-  local id
+  -- every ID the spell goes by: a proc can light up its replacement
+  -- (Vampiric Strike for Heart Strike has its own ID)
+  local ids, seen = {}, {}
+  local function addId(id) if id and not seen[id] then seen[id] = true; ids[#ids + 1] = id end end
   if C_Spell and C_Spell.GetSpellInfo then
     local ok, info = pcall(C_Spell.GetSpellInfo, name)
-    if ok and type(info) == "table" and not ns.IsSecret(info.spellID) then id = info.spellID end
+    if ok and type(info) == "table" and not ns.IsSecret(info.spellID) then addId(info.spellID) end
   end
-  id = id or (ns.Locale and ns.Locale.IdFor and ns.Locale.IdFor(ns.Locale.English(name)))
-  if not id then return nil end
-  local ok, lit = pcall(fn, id)
-  if not ok or ns.IsSecret(lit) then return nil end
-  return lit and true or false
+  local english = ns.Locale and ns.Locale.English(name) or name
+  if ns.Locale and ns.Locale.IdFor then addId(ns.Locale.IdFor(english)) end
+  local class = ns.GetClassToken and ns.GetClassToken()
+  local more = class and ns.SPELL_IDS_MORE and ns.SPELL_IDS_MORE[class]
+  for _, id in ipairs(more and more[english] or {}) do addId(id) end
+  if #ids == 0 then return nil end
+  local answered = false
+  for _, id in ipairs(ids) do
+    local ok, lit = pcall(fn, id)
+    if ok and not ns.IsSecret(lit) then
+      answered = true
+      if lit then return true end
+    end
+  end
+  if answered then return false end
+  return nil
 end
 
 -- A unit's health in percent, or nil if the game hides it.

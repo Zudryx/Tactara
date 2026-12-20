@@ -7,8 +7,8 @@
 -- * every spell it names (casts and @if/@unless/@ifmissing/@lit) is one the
 --   game listed for /tac probe spells (tests/retail_spells, made into
 --   Retail/SpellIDs.lua): no guessed names;
--- * no buff or debuff checks (@missing, @nodebuff) until a /tac probe combat
---   from the game has shown those names;
+-- * buff and debuff checks (@missing, @nodebuff) only with names a /tac
+--   probe auras from the game has shown (tests/retail_spells/combat);
 -- * played with the spells and talents of the characters the dumps came
 --   from, the opener, the key and the AoE button each have something to do.
 local root = arg[1] or "build/retail/Tactara"
@@ -72,6 +72,25 @@ for fn in io.popen('ls "' .. DUMPS .. '"'):lines() do
   end
 end
 
+-- buff and debuff names the game showed (/tac probe auras dumps)
+local auras = {}   -- [class] = { player = {name=true}, target = {...} }
+for fn in io.popen('ls "' .. DUMPS .. '/combat"'):lines() do
+  if fn:match("%-auras%.txt$") then
+    local text = io.open(DUMPS .. "/combat/" .. fn):read("a")
+    local class = text:match(", (%u+) level")
+    auras[class] = auras[class] or { player = {}, target = {} }
+    local unit
+    for l in text:gmatch("[^\n]+") do
+      if l:find("^== On you") then unit = "player"
+      elseif l:find("^== Yours on the target") then unit = "target"
+      elseif unit then
+        local name = l:match("^(.-) %(%d+%)")
+        if name then auras[class][unit][name] = true end
+      end
+    end
+  end
+end
+
 local SPELL_KIND = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["lit"] = true }
 local AURA_KIND = { ["missing"] = true, ["nodebuff"] = true }
 
@@ -96,8 +115,12 @@ for _, name in ipairs(ns.builtinOrder) do
           if SPELL_KIND[c.kind] and c.arg ~= "" then
             check(known(c.arg), ("%s line %d: @%s '%s' isn't in the game's list"):format(name, line.lineNo, c.kind, c.arg))
           end
-          check(not AURA_KIND[c.kind], ("%s line %d: @%s %s: buff and debuff names need /tac probe combat first")
-            :format(name, line.lineNo, c.kind, c.arg))
+          if AURA_KIND[c.kind] then
+            local unit = c.kind == "missing" and "player" or "target"
+            local seen = auras[class] and auras[class][unit][c.arg]
+            check(seen, ("%s line %d: @%s %s: not a %s the game showed (/tac probe auras)")
+              :format(name, line.lineNo, c.kind, c.arg, unit == "player" and "buff on you" or "debuff of yours"))
+          end
         end
       end
     end

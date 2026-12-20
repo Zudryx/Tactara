@@ -1,22 +1,21 @@
-Tactara 0.22.0 (test 102) aura probe. Read only: nothing was cast or changed.
-retail, DEATHKNIGHT level 80, Blood 250, watched 29 seconds
-43 reads, 0 auras hidden, 1440 refused (GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Tactara'
-Lua Taint: Tactara)
+Tactara 0.22.0 (test 103) aura probe. Read only: nothing was cast or changed.
+retail, DEATHKNIGHT level 80, Blood 250, watched 86 seconds
+119 reads, 0 auras hidden, 3840 refused (GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Tactara' Lua Taint: Tactara)
 
 == On you ==
-Uncorrupted Voidwing (302143), lasts until cancelled, read out of combat
 Sign of the Explorer (471521), lasts until cancelled, read in and out of combat
 Sign of the Dragonflights (1305981), lasts until cancelled, read in and out of combat
 Unbreakable (457468), lasts until cancelled, read in and out of combat
 Bone Shield (195181) up to 12 stacks, lasts 30.0s, read in and out of combat
-Frost Shield (207203), lasts 10.0s, read out of combat
 Ossuary (219788), lasts until cancelled, read out of combat
-Essence of the Blood Queen (433925) up to 3 stacks, lasts 25.0s, read out of combat
-Icy Talons (194879) up to 3 stacks, lasts 10.0s, read out of combat
-Voracious (274009), lasts 8.0s, read out of combat
-Blood Shield (77535), lasts 12.0s, read out of combat
+Essence of the Blood Queen (433925) up to 4 stacks, lasts 25.0s, read out of combat
 Coagulopathy (391481) up to 4 stacks, lasts 15.0s, read out of combat
-Crimson Scourge (81141), lasts 15.0s, read out of combat
+Hemostasis (273947) up to 3 stacks, lasts 15.0s, read out of combat
+Uncorrupted Voidwing (302143), lasts until cancelled, read out of combat
+Ground Skimming (404184), lasts until cancelled, read out of combat
+Thrill of the Skies (377234), lasts until cancelled, read out of combat
 
 == Yours on the target ==
-none could be read
+Insidious Chill (391568) up to 4 stacks, lasts 30.0s, read in and out of combat
+Blood Plague (55078), lasts 31.2s, read in and out of combat
+Brittle (374557), lasts 5.0s, read out of combat

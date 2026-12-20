@@ -9,8 +9,10 @@ Forever's SpellIDs.lua there).
 
 Everything comes from /tac probe spells dumps made in the game, one file
 per class and specialization in tests/retail_spells/ (CLASS-Spec.txt): the
-spellbook and every talent in the specialization's trees. Nothing is typed
-in by hand. A name with more than one ID (a spell and the talent that
+spellbook and every talent in the specialization's trees, plus the spells
+/tac probe combat listed mid-fight (tests/retail_spells/combat/), which
+shows the IDs of replacements like Vampiric Strike. Nothing is typed in by
+hand. A name with more than one ID (a spell and the talent that
 grants it, a spell that's different in another specialization) keeps the
 one from the specialization's own spellbook as its ID and lists the rest
 in ns.SPELL_IDS_MORE, so Tactara can check each when it asks whether you
@@ -60,14 +62,46 @@ def entries(text):
     return cls, out
 
 
+COMBAT = os.path.join(DUMPS, "combat")
+COMBAT_LINE = re.compile(r"^(.+?) \((\d+)\): ")
+
+
+def combat_entries(text):
+    """/tac probe combat dumps: the spells listed under '== Spells', with the
+    IDs the game used mid-fight (a proc's replacement, like Vampiric Strike)."""
+    m = re.search(r"retail, (\w+) level", text)
+    if not m or "== Spells" not in text:
+        return None, []
+    out, on = [], False
+    for line in text.splitlines():
+        if line.startswith("== Spells"):
+            on = True
+        elif line.startswith("=="):
+            on = False
+        elif on:
+            cm = COMBAT_LINE.match(line)
+            if cm:
+                out.append((cm.group(1), int(cm.group(2)), 1))
+    return m.group(1), out
+
+
 def build():
     classes = {}
     files = sorted(f for f in os.listdir(DUMPS) if f.endswith(".txt"))
     if not files:
         raise SystemExit("no dumps in tests/retail_spells")
+    found_all = []
     for fn in files:
         with open(os.path.join(DUMPS, fn), encoding="utf-8") as f:
-            cls, found = entries(f.read())
+            found_all.append(entries(f.read()))
+    if os.path.isdir(COMBAT):
+        for fn in sorted(os.listdir(COMBAT)):
+            if fn.endswith(".txt"):
+                with open(os.path.join(COMBAT, fn), encoding="utf-8") as f:
+                    cls, found = combat_entries(f.read())
+                if cls:
+                    found_all.append((cls, found))
+    for cls, found in found_all:
         names = classes.setdefault(cls, {})
         for name, sid, score in found:
             ids = names.setdefault(name, {})

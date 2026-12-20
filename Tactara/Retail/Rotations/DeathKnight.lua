@@ -14,8 +14,11 @@
 -- Frostscythe, Vampiric Strike), and your runes. Hidden: Runic Power itself,
 -- charges left, cooldown times, and every buff and debuff.
 -- So Frost, whose priorities run on procs, has a helper [priority] list.
--- Blood and Unholy don't yet: theirs run on Bone Shield and Lesser Ghoul
--- stacks, which the game hides, so their helper shows the key's next step.
+-- Buffs and debuffs only show out of combat and as a fight starts
+-- (/tac probe auras): Bone Shield 30 seconds, Coagulopathy 15, Blood
+-- Plague 24. Blood's list times them from your casts (Marrowrend, Death
+-- Strike, Blood Boil). Unholy's runs on Lesser Ghoul stacks, which the
+-- game hides, so its helper shows the key's next step.
 --
 -- Talents and hero talents you haven't taken are skipped automatically:
 -- Breath of Sindragosa, Reaper's Mark (Deathbringer), Frostscythe,
@@ -310,6 +313,31 @@ notes: Tank. Marrowrend for Bone Shield, Death Strike to heal, Heart Strike and 
     /cast Death Strike
 1x /cast Abomination Limb
     /cast Blood Boil
+
+# Rotation helper. Icy Veins' San'layn priority as far as Tactara can see
+# it: Death Strike when you're low or Coagulopathy is about to fade,
+# Dancing Rune Weapon on cooldown, Marrowrend when Bone Shield is about to
+# run out (Tactara times Bone Shield, Coagulopathy and Blood Plague from
+# your casts: the game hides them mid-fight, and the number of Bone Shield
+# charges too), Death and Decay on a Crimson Scourge proc, Vampiric Strike
+# when it lights up, Blood Boil for Blood Plague and before both charges
+# are back, Heart Strike to fill, and Death Strike when you're out of runes.
+[priority]
+/cast Death Strike @health 35
+/cast Reaper's Mark
+/cast Dancing Rune Weapon
+/cast Death Strike @missing Coagulopathy
+/cast Marrowrend @missing Bone Shield
+/cast Death's Caress @missing Bone Shield
+/cast Death and Decay @lit
+/cast Heart Strike @lit Vampiric Strike
+/cast Consumption
+/cast Blood Boil @nodebuff Blood Plague
+/cast Death and Decay @enemies 4
+/cast Abomination Limb
+/cast Blood Boil
+/cast Heart Strike
+/cast Death Strike
 
 [interrupt]
 /cast Mind Freeze

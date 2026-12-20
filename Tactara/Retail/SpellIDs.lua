@@ -272,6 +272,7 @@ ns.SPELL_IDS_MORE = {
     ["Forbidden Knowledge"] = { 1256565, 1256566 },
     ["Frostreaper"] = { 317214 },
     ["Raise Dead"] = { 46585 },
+    ["Vampiric Strike"] = { 433895 },
   },
 }
 

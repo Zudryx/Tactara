@@ -383,6 +383,61 @@ if RETAIL then
     C_Spell.GetSpellInfo, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable,
       C_SpellActivationOverlay.IsSpellOverlayed, ns.CountEnemies = table.unpack(saved)
   end
+  -- the retail download's Blood helper list: buffs timed from your casts
+  if ns.builtin["Death Knight - Blood"] and ns.SPELL_IDS.DEATHKNIGHT then
+    local IDS, MORE = ns.SPELL_IDS.DEATHKNIGHT, ns.SPELL_IDS_MORE.DEATHKNIGHT
+    local KNOWN = { ["Death Strike"] = true, ["Dancing Rune Weapon"] = true, ["Marrowrend"] = true,
+      ["Death's Caress"] = true, ["Death and Decay"] = true, ["Heart Strike"] = true, ["Vampiric Strike"] = true,
+      ["Consumption"] = true, ["Blood Boil"] = true, ["Abomination Limb"] = true }
+    local bloodRot = ns.Parse(ns.builtin["Death Knight - Blood"])
+    local blood = ns.Compile(bloodRot, "main", { isKnown = function(n) return KNOWN[n] == true end })
+    ns.SetTrackedSpells(bloodRot)
+    local LIT, ONCD, USE, ENEMIES, UP = {}, {}, {}, 1, {}
+    local saved = { C_Spell.GetSpellInfo, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable,
+      C_SpellActivationOverlay.IsSpellOverlayed, ns.CountEnemies, C_UnitAuras.GetAuraDataBySpellName, ns.GetClassToken }
+    ns.GetClassToken = function() return "DEATHKNIGHT" end
+    C_Spell.GetSpellInfo = function(n) return IDS[n] and { spellID = IDS[n] } or nil end
+    C_SpellActivationOverlay.IsSpellOverlayed = function(id) return LIT[id] == true end
+    C_Spell.GetSpellCooldown = function(n) return { isActive = ONCD[n] == true, isOnGCD = false } end
+    C_Spell.IsSpellUsable = function(n)
+      if USE[n] == "power" then return false, true elseif USE[n] == "no" then return false, false end
+      return true, false
+    end
+    C_UnitAuras.GetAuraDataBySpellName = function(unit, name)
+      if inCombat then error("Auras cannot be accessed when secret while tainted by 'Tactara'") end
+      if UP[name] then return { name = name, expirationTime = 9999, duration = 30 } end
+      return nil
+    end
+    ns.CountEnemies = function() return ENEMIES end
+    ns.auraLookupsWork = true
+    local function top() return (ns.PriorityCandidates(blood, 3))[1] end
+    ONCD["Dancing Rune Weapon"], ONCD["Consumption"], ONCD["Abomination Limb"] = true, true, true
+    USE["Death Strike"] = "power"
+    check(top() == "Marrowrend", "retail Blood: before the pull, no Bone Shield: Marrowrend: " .. tostring(top()))
+    UP["Bone Shield"], UP["Coagulopathy"] = true, true
+    inCombat = true
+    check(top() == "Blood Boil", "retail Blood: in combat, nothing timed yet: Blood Boil (charges back): " .. tostring(top()))
+    ns.TrackCast("Marrowrend")
+    ns.TrackCast("Blood Boil")
+    ONCD["Blood Boil"] = true
+    check(top() == "Heart Strike", "retail Blood: Bone Shield and Blood Plague timed from your casts: Heart Strike: " .. tostring(top()))
+    LIT[MORE["Vampiric Strike"][1]] = true
+    local _, _, entries = ns.PriorityCandidates(blood, 3)
+    local why = entries[1] and ns.PickReason(entries[1]) or ""
+    check(top() == "Heart Strike" and why:find("Vampiric Strike is lit up", 1, true),
+      "retail Blood: Vampiric Strike lit (its own ID): Heart Strike, says why: " .. why)
+    LIT, USE["Heart Strike"] = { [IDS["Death and Decay"]] = true }, nil
+    check(top() == "Death and Decay", "retail Blood: Crimson Scourge lights Death and Decay: " .. tostring(top()))
+    LIT, USE["Heart Strike"], USE["Death Strike"] = {}, "power", nil
+    check(top() == "Death Strike", "retail Blood: out of runes, Runic Power to spend: Death Strike: " .. tostring(top()))
+    ONCD["Dancing Rune Weapon"] = nil
+    check(top() == "Dancing Rune Weapon", "retail Blood: Dancing Rune Weapon ready: " .. tostring(top()))
+    inCombat = false
+    ns.auraLookupsWork = nil
+    C_Spell.GetSpellInfo, C_Spell.GetSpellCooldown, C_Spell.IsSpellUsable, C_SpellActivationOverlay.IsSpellOverlayed,
+      ns.CountEnemies, C_UnitAuras.GetAuraDataBySpellName, ns.GetClassToken = table.unpack(saved)
+    ns.SetTrackedSpells(nil)
+  end
   local overlayed = C_SpellActivationOverlay.IsSpellOverlayed
   C_SpellActivationOverlay.IsSpellOverlayed = function() return SECRET end
   check(ns.CheckLive(e1.live[1]) == nil, "retail: @lit can't tell when the game hides the glow")

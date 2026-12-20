@@ -63,6 +63,23 @@ local DEFAULT_DURATIONS = {
   ["Moonfire"] = 12, ["Insect Swarm"] = 12, ["Faerie Fire"] = 40,
   ["Rake"] = 9, ["Rip"] = 12, ["Demoralizing Roar"] = 30,
 }
+-- Retail Death Knight, from the game (/tac probe auras, 12.1.7). Blood
+-- Plague showed 31.2 seconds after a refresh, which carries up to 30% of
+-- the old one over; it's 24 when first put on.
+DEFAULT_DURATIONS["Bone Shield"] = 30
+DEFAULT_DURATIONS["Blood Plague"] = 24
+DEFAULT_DURATIONS["Coagulopathy"] = 15
+
+-- Buffs and debuffs put up by a spell with another name (Marrowrend gives
+-- Bone Shield): casting the spell starts the timer for each of them.
+local APPLIED_BY = {
+  ["Marrowrend"] = { "Bone Shield" },
+  ["Death's Caress"] = { "Bone Shield", "Blood Plague" },
+  ["Blood Boil"] = { "Blood Plague" },
+  ["Death Strike"] = { "Coagulopathy" },
+}
+ns.APPLIED_BY = APPLIED_BY
+
 local FALLBACK = { player = 60, target = 15 }
 
 local tracked = { player = {}, target = {} }   -- [key][spell] = expires (GetTime)
@@ -214,26 +231,35 @@ local function EndOthers(spellName)
   end
 end
 
+local function StartTimer(timers, aura, kind)
+  local bucket
+  if kind == "player" then
+    timers.player.me = timers.player.me or {}
+    bucket = timers.player.me
+  else
+    local key = TargetKey()
+    if ns.IsSecret(key) then key = "current target" end
+    timers.target[key] = timers.target[key] or {}
+    bucket = timers.target[key]
+  end
+  local d = Duration(aura, kind)
+  bucket[aura] = GetTime() + d
+  ns.Debug(("tracking %s for %ds"):format(aura, d))
+end
+
 -- Called for every successful cast of yours.
 function ns.TrackCast(spellName)
   if not spellName then return end
   CountCombo(spellName)
   pcall(EndOthers, spellName)
   local ok, kind = pcall(function() return watch[spellName] end)
-  if not ok or not kind then return end
-  local bucket
-  if kind == "player" then
-    tracked.player.me = tracked.player.me or {}
-    bucket = tracked.player.me
-  else
-    local key = TargetKey()
-    if ns.IsSecret(key) then key = "current target" end
-    tracked.target[key] = tracked.target[key] or {}
-    bucket = tracked.target[key]
+  if ok and kind then StartTimer(tracked, spellName, kind) end
+  local english = ns.Locale and ns.Locale.English(spellName) or spellName
+  for _, aura in ipairs(APPLIED_BY[english] or {}) do
+    local local_ = ns.Locale and ns.Locale.Spell(aura) or aura
+    local w = watch[local_] or watch[aura]
+    if w then StartTimer(tracked, watch[local_] and local_ or aura, w) end
   end
-  local d = Duration(spellName, kind)
-  bucket[spellName] = GetTime() + d
-  ns.Debug(("tracking %s for %ds"):format(spellName, d))
 end
 
 -- Seconds left on our own timer, or nil if we haven't seen it cast.
