@@ -751,6 +751,131 @@ end
 
 local SPELL_DUMPS_KEPT = 40
 
+-- Retail: every talent in your specialization's trees (class, spec and
+-- hero), taken or not, so a rotation can name talents you haven't taken.
+-- Talents that belong to your other specializations are listed last.
+local function TalentEntries(configID, node)
+  local out = {}
+  for _, entryID in ipairs(node.entryIDs or {}) do
+    local okE, entry = pcall(C_Traits.GetEntryInfo, configID, entryID)
+    local okD, def = false, nil
+    if okE and type(entry) == "table" and entry.definitionID then
+      okD, def = pcall(C_Traits.GetDefinitionInfo, entry.definitionID)
+    elseif okE and type(entry) == "table" and entry.subTreeID and C_Traits.GetSubTreeInfo then
+      -- the node where you pick your hero tree
+      local okS, st = pcall(C_Traits.GetSubTreeInfo, configID, entry.subTreeID)
+      okD, def = true, { overrideName = "hero tree " .. Str(okS and type(st) == "table" and st.name or entry.subTreeID) }
+    end
+    def = okD and type(def) == "table" and def or {}
+    local id = def.spellID
+    local name = (def.overrideName and def.overrideName ~= "" and def.overrideName)
+      or (id and C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)) or "?"
+    local text = id and ("%s (%s)"):format(Str(name), Str(id)) or Str(name)
+    local passive = id and C_Spell and C_Spell.IsSpellPassive and select(2, pcall(C_Spell.IsSpellPassive, id))
+    if passive == true then text = text .. " passive" end
+    if def.overriddenSpellID then
+      local old = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(def.overriddenSpellID)
+      text = text .. (" replaces %s (%s)"):format(Str(old or "?"), Str(def.overriddenSpellID))
+    end
+    out[#out + 1] = { id = entryID, name = Str(name), text = text }
+  end
+  return out
+end
+
+local function ListRetailTalents(add)
+  if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits and C_Traits.GetConfigInfo
+      and C_Traits.GetTreeNodes and C_Traits.GetNodeInfo) then
+    add("this game has no C_ClassTalents / C_Traits, so no talents listed")
+    return 0
+  end
+  local configID = C_ClassTalents.GetActiveConfigID()
+  if not configID then add("no talent loadout to read (no specialization yet?)") return 0 end
+  local cfg = C_Traits.GetConfigInfo(configID) or {}
+  add(("loadout %s, trees %s"):format(Str(cfg.name), table.concat(cfg.treeIDs or {}, " ")))
+  local heroActive
+  if C_ClassTalents.GetActiveHeroTalentSpec then
+    local okH, h = pcall(C_ClassTalents.GetActiveHeroTalentSpec)
+    if okH then heroActive = h end
+  end
+  local groups, order = {}, {}
+  local function group(name)
+    if not groups[name] then groups[name] = {}; order[#order + 1] = name end
+    return groups[name]
+  end
+  local count = 0
+  for _, treeID in ipairs(cfg.treeIDs or {}) do
+    -- the points a talent costs tell class talents (1st) from spec talents (2nd)
+    local currency = {}
+    if C_Traits.GetTreeCurrencyInfo then
+      local okC, list = pcall(C_Traits.GetTreeCurrencyInfo, configID, treeID, false)
+      for i, c in ipairs(okC and type(list) == "table" and list or {}) do
+        if c.traitCurrencyID then currency[c.traitCurrencyID] = i end
+      end
+    end
+    local nodes = {}
+    for _, nodeID in ipairs(C_Traits.GetTreeNodes(treeID) or {}) do
+      local okN, n = pcall(C_Traits.GetNodeInfo, configID, nodeID)
+      if okN and type(n) == "table" and n.ID and n.ID ~= 0 and n.entryIDs and #n.entryIDs > 0 then nodes[#nodes + 1] = n end
+    end
+    table.sort(nodes, function(a, b)
+      if (a.posY or 0) ~= (b.posY or 0) then return (a.posY or 0) < (b.posY or 0) end
+      return (a.posX or 0) < (b.posX or 0)
+    end)
+    for _, n in ipairs(nodes) do
+      local where
+      if n.isVisible == false then
+        where = "Not in this specialization (another specialization's, or not available)"
+      elseif n.subTreeID and n.subTreeID ~= 0 then
+        local name = "hero tree " .. tostring(n.subTreeID)
+        if C_Traits.GetSubTreeInfo then
+          local okS, st = pcall(C_Traits.GetSubTreeInfo, configID, n.subTreeID)
+          if okS and type(st) == "table" and st.name then name = st.name end
+        end
+        where = ("Hero talents: %s%s"):format(name, n.subTreeID == heroActive and " (yours)" or "")
+      else
+        local kind
+        if C_Traits.GetNodeCost then
+          local okK, cost = pcall(C_Traits.GetNodeCost, configID, n.ID)
+          local c = okK and type(cost) == "table" and cost[1]
+          kind = c and currency[c.ID]
+        end
+        where = kind == 1 and "Class talents" or kind == 2 and "Specialization talents" or "Talents"
+      end
+      local entries = TalentEntries(configID, n)
+      local rank = n.activeRank or n.currentRank or n.ranksPurchased or 0
+      local took = n.activeEntry and n.activeEntry.entryID
+      local line
+      if #entries > 1 then
+        local names, chosen = {}, nil
+        for _, e in ipairs(entries) do
+          names[#names + 1] = e.text
+          if e.id == took and rank > 0 then chosen = e.name end
+        end
+        line = "choice: " .. table.concat(names, " OR ") .. (chosen and (" - took " .. chosen) or " - not taken")
+      else
+        line = entries[1].text .. (rank > 0 and (" - taken %s/%s"):format(Str(rank), Str(n.maxRanks or 1)) or " - not taken")
+      end
+      local g = group(where)
+      g[#g + 1] = line
+      count = count + 1
+    end
+  end
+  table.sort(order, function(a, b)
+    local function rank(x)
+      if x:find("^Class") then return 1 elseif x:find("^Specialization") then return 2
+      elseif x:find("^Talents") then return 3 elseif x:find("^Hero") then return 4 else return 5 end
+    end
+    if rank(a) ~= rank(b) then return rank(a) < rank(b) end
+    return a < b
+  end)
+  for _, name in ipairs(order) do
+    add("")
+    add(("== %s (%d) =="):format(name, #groups[name]))
+    for _, line in ipairs(groups[name]) do add(line) end
+  end
+  return count
+end
+
 function ns.ProbeSpells()
   local L = {}
   local function add(text) L[#L + 1] = text end
@@ -791,8 +916,15 @@ function ns.ProbeSpells()
     end
   end)
   if not okAll then add("stopped by an error: " .. tostring(err)) end
+  local talents = 0
+  if ns.IS_RETAIL then
+    add("")
+    add("==== Talents: every one in your specialization's trees, taken or not ====")
+    local okT, errT = pcall(function() talents = ListRetailTalents(add) end)
+    if not okT then add("talents stopped by an error: " .. tostring(errT)) end
+  end
   add("")
-  add(("%d spells listed"):format(count))
+  add(("%d spells listed"):format(count) .. (ns.IS_RETAIL and (", %d talents"):format(talents) or ""))
   local text = table.concat(L, "\n")
   TactaraDB.spellDumps = TactaraDB.spellDumps or {}
   local key = ("%s | %s"):format(ns.Profiles.CharKey(), tostring(specName or class))
@@ -804,8 +936,9 @@ function ns.ProbeSpells()
     for i = 1, #keys - SPELL_DUMPS_KEPT do TactaraDB.spellDumps[keys[i]] = nil end
   end
   ns.ShowCopyText("Tactara spellbook", text)
-  ns.Print(("spellbook: %d spells listed for %s. Copy the window (Ctrl+C), or send your SavedVariables file:"
-    .. " it's saved there too."):format(count, tostring(specName or class)))
+  ns.Print(("spellbook: %d spells%s listed for %s. Copy the window (Ctrl+C), or send your SavedVariables file:"
+    .. " it's saved there too."):format(count, ns.IS_RETAIL and (" and %d talents"):format(talents) or "",
+    tostring(specName or class)))
 end
 
 ---------------------------------------------------------------------------

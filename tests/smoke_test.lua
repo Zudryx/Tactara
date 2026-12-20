@@ -138,6 +138,41 @@ if RETAIL then
   end
 end
 C_Spell.GetSpellName = function(id) return ({ [78] = "Heroic Strike" })[id] end
+if RETAIL then
+  -- a small Arms talent tree: a class talent, a spec choice, a hero talent,
+  -- the hero tree pick and another specialization's talent
+  local SPELLS = { [386164] = "Battle Stance", [260643] = "Skullsplitter", [772] = "Rend",
+    [444767] = "Slayer's Dominance", [23922] = "Shield Slam", [1464] = "Slam", [1680] = "Whirlwind" }
+  local getName = C_Spell.GetSpellName
+  C_Spell.GetSpellName = function(id) return SPELLS[id] or getName(id) end
+  C_Spell.IsSpellPassive = function(id) return id == 444767 end
+  local NODES = {
+    [1] = { ID = 1, posX = 1, posY = 1, entryIDs = { 11 }, activeEntry = { entryID = 11 }, activeRank = 1, maxRanks = 1, isVisible = true },
+    [2] = { ID = 2, posX = 1, posY = 2, entryIDs = { 21, 22 }, activeEntry = { entryID = 22 }, activeRank = 1, maxRanks = 1, isVisible = true },
+    [3] = { ID = 3, posX = 1, posY = 3, entryIDs = { 31 }, activeRank = 0, maxRanks = 1, isVisible = true, subTreeID = 50 },
+    [4] = { ID = 4, posX = 1, posY = 4, entryIDs = { 41 }, activeRank = 0, maxRanks = 1, isVisible = false },
+    [5] = { ID = 5, posX = 2, posY = 1, entryIDs = { 51 }, activeRank = 0, maxRanks = 2, isVisible = true },
+    [6] = { ID = 6, posX = 1, posY = 0, entryIDs = { 61, 62 }, activeEntry = { entryID = 61 }, activeRank = 1, maxRanks = 1, isVisible = true },
+  }
+  local ENTRY_SPELL = { [11] = 386164, [21] = 260643, [22] = 772, [31] = 444767, [41] = 23922, [51] = 1464 }
+  C_ClassTalents = { GetActiveConfigID = function() return 7 end, GetActiveHeroTalentSpec = function() return 50 end }
+  C_Traits = {
+    GetConfigInfo = function() return { name = "Arms raid", treeIDs = { 9 } } end,
+    GetTreeCurrencyInfo = function() return { { traitCurrencyID = 100 }, { traitCurrencyID = 101 } } end,
+    GetTreeNodes = function() return { 1, 2, 3, 4, 5, 6 } end,
+    GetNodeInfo = function(_, id) return NODES[id] end,
+    GetNodeCost = function(_, id) return { { ID = (id == 1 or id == 6) and 100 or 101, amount = 1 } } end,
+    GetEntryInfo = function(_, e)
+      if e == 61 or e == 62 then return { subTreeID = e == 61 and 50 or 51 } end
+      return { definitionID = e }
+    end,
+    GetDefinitionInfo = function(d)
+      if d == 51 then return { spellID = 1464, overriddenSpellID = 1680 } end
+      return { spellID = ENTRY_SPELL[d] }
+    end,
+    GetSubTreeInfo = function(_, id) return { name = id == 50 and "Slayer" or "Colossus" } end,
+  }
+end
 
 -- run the secure snippet the way the game would on a click, then the post-hooks
 UIErrorsFrame = newObj("Frame", "UIErrorsFrame")
@@ -217,6 +252,16 @@ if RETAIL then
   check(okS and shown and shown:find("== Arms (spec 71) ==", 1, true) and shown:find("Mortal Strike (12294)", 1, true)
     and shown:find("Bladestorm (227847) - not learned yet", 1, true) and shown:find("4 spells listed", 1, true),
     "retail: /tac probe spells lists the spellbook: " .. tostring(eS) .. " " .. tostring(shown and shown:gsub("\n", " // ")))
+  local function has(text) return shown and shown:find(text, 1, true) ~= nil end
+  check(has("loadout Arms raid") and has("== Class talents (2) ==") and has("Battle Stance (386164) - taken 1/1")
+    and has("choice: hero tree Slayer OR hero tree Colossus - took hero tree Slayer")
+    and has("== Specialization talents (2) ==")
+    and has("choice: Skullsplitter (260643) OR Rend (772) - took Rend")
+    and has("Slam (1464) replaces Whirlwind (1680) - not taken")
+    and has("== Hero talents: Slayer (yours) (1) ==") and has("Slayer's Dominance (444767) passive - not taken")
+    and has("== Not in this specialization") and has("Shield Slam (23922) - not taken")
+    and has("4 spells listed, 6 talents"),
+    "retail: /tac probe spells lists every talent, taken or not: " .. tostring(shown and shown:gsub("\n", " // ")))
   local saved = TactaraDB.spellDumps and next(TactaraDB.spellDumps)
   check(saved and saved:find("| Arms", 1, true), "retail: the list is saved per character and specialization: " .. tostring(saved))
   print(fails == 0 and "\nSMOKE TEST (RETAIL) PASSED" or ("\n" .. fails .. " FAILURE(S)"))
