@@ -128,7 +128,8 @@ end
 -- Tactara's own timer from your cast decides when it doesn't. true = missing,
 -- false = up, nil = can't tell.
 local REFRESH = 3
-local function AuraMissing(unit, name, filter)
+local function AuraMissing(unit, name, filter, refresh)
+  local within = refresh or REFRESH
   if unit == "player" then
     local form = ns.FormActive(name)      -- a Paladin aura or a stance: the stance bar knows
     if form ~= nil then return not form end
@@ -144,7 +145,7 @@ local function AuraMissing(unit, name, filter)
     pcall(function() ns.LearnDuration(name, aura.duration) end)
     local okT, expiring = pcall(function()
       local exp = aura.expirationTime
-      return exp ~= nil and exp > 0 and (exp - GetTime()) < REFRESH
+      return exp ~= nil and exp > 0 and (exp - GetTime()) < within
     end)
     return okT and expiring or false
   end
@@ -152,7 +153,7 @@ local function AuraMissing(unit, name, filter)
     ns.ForgetTracked("player", name)         -- clicked off, dispelled or died: it's gone
     return true
   end
-  if mine then return mine < REFRESH end     -- our timer says it's up
+  if mine then return mine < within end      -- our timer says it's up
   if okAPI then return true end              -- game says no, and we didn't cast it
   return nil                                 -- game hides it and we have no timer
 end
@@ -219,11 +220,11 @@ function ns.CheckLive(c)
     local need = tonumber(c.arg:match("%d+")) or 2
     return ns.CountEnemies() >= need
   elseif c.kind == "missing" then
-    return AuraMissing("player", c.arg, "HELPFUL")
+    return AuraMissing("player", c.arg, "HELPFUL", c.refresh)
   elseif c.kind == "nodebuff" then
     local okE, exists = pcall(UnitExists, "target")
     if not (okE and exists) then return false end
-    return AuraMissing("target", c.arg, "HARMFUL|PLAYER")
+    return AuraMissing("target", c.arg, "HARMFUL|PLAYER", c.refresh)
   elseif c.kind == "health" then
     local pct = ns.PlayerHealthPct()
     if not pct then return nil end

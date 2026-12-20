@@ -44,6 +44,9 @@
 --   @creature Undead, Demon      only when the target is one of these creature types
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
+--   @refresh 24                  with @missing / @nodebuff: counts it as running
+--                                out once less than 24 seconds are left (3 if not
+--                                given), to keep it topped up early
 --   @lit                         only while the spell is lit up on your bars by a
 --                                proc (Killing Machine, Rime...); "@lit Howling
 --                                Blast" asks about another spell. When the game
@@ -70,7 +73,7 @@ local SECTION_ALIASES = {
 
 local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
   ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
-  ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["lit"] = true }
+  ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["lit"] = true, ["refresh"] = true }
 local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["lit"] = true }
 local NO_ARG_ANN = { ["nopet"] = true, ["lit"] = true }   -- written without a value: "@nopet", "@lit"
@@ -460,9 +463,15 @@ function ns.Compile(rot, which, env)
         end
         if spell then
           local live = {}
+          local refresh
+          for _, c in ipairs(line.conds) do
+            if c.kind == "refresh" then refresh = tonumber(c.arg:match("%d+%.?%d*")) end
+          end
           for _, c in ipairs(line.conds) do
             if c.kind == "lit" and c.arg == "" then
               live[#live + 1] = { kind = "lit", arg = spell }   -- "@lit": this line's own spell
+            elseif refresh and (c.kind == "missing" or c.kind == "nodebuff") then
+              live[#live + 1] = { kind = c.kind, arg = c.arg, refresh = refresh }
             elseif LIVE_ANN[c.kind] then
               live[#live + 1] = c
             end

@@ -242,6 +242,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 - `@nopet`: only when your pet is missing or dead (Call Pet, summons).
 - `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders). When the helper picks a line with `@combo`, it says why under its icon.
 - `@lit`: only while the spell is lit up on your action bars by a proc (Killing Machine on Obliterate, Rime on Howling Blast...). `@lit Howling Blast` asks about another spell. If the game won't say, the line is skipped, so put the same spell lower down without it.
+- `@refresh 24`: goes with `@missing` or `@nodebuff`, and counts the buff or debuff as running out once less than 24 seconds are left (normally 3), to keep it topped up early.
 - `prefer: Talent, Talent`: when two rotations use the same talent tree (Druid Cat and Bear), auto-pick takes the one whose talents you have more of.
 - `tree: Arms` and `weapon: two-hand` / `dual` / `shield` tell auto-pick when to choose your rotation.
 - `@if Spell` / `@unless Spell`: only include the line if you do or don't know that spell, e.g. `@unless Whirlwind`.

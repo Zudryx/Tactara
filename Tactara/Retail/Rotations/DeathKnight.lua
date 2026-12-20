@@ -316,18 +316,22 @@ notes: Tank. Marrowrend for Bone Shield, Death Strike to heal, Heart Strike and 
 
 # Rotation helper. Icy Veins' San'layn priority as far as Tactara can see
 # it: Death Strike when you're low or Coagulopathy is about to fade,
-# Dancing Rune Weapon on cooldown, Marrowrend when Bone Shield is about to
-# run out (Tactara times Bone Shield, Coagulopathy and Blood Plague from
+# Dancing Rune Weapon on cooldown, Marrowrend to keep Bone Shield up (Tactara times Bone Shield, Coagulopathy and Blood Plague from
 # your casts: the game hides them mid-fight, and the number of Bone Shield
 # charges too), Death and Decay on a Crimson Scourge proc, Vampiric Strike
 # when it lights up, Blood Boil for Blood Plague and before both charges
 # are back, Heart Strike to fill, and Death Strike when you're out of runes.
+# Marrowrend gives 3 Bone Shield charges and each hit you take removes one,
+# at most one every 2.5 seconds (Icy Veins). The game hides the count, so
+# the helper asks for Marrowrend 6 seconds after your last one (Bone Shield
+# under 24 of its 30 seconds), about as often as the key casts it: that
+# keeps the charges near full while you're taking hits.
 [priority]
 /cast Death Strike @health 35
 /cast Reaper's Mark
 /cast Dancing Rune Weapon
 /cast Death Strike @missing Coagulopathy
-/cast Marrowrend @missing Bone Shield
+/cast Marrowrend @missing Bone Shield @refresh 24
 /cast Death's Caress @missing Bone Shield
 /cast Death and Decay @lit
 /cast Heart Strike @lit Vampiric Strike

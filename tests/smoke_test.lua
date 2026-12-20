@@ -421,6 +421,15 @@ if RETAIL then
     ns.TrackCast("Blood Boil")
     ONCD["Blood Boil"] = true
     check(top() == "Heart Strike", "retail Blood: Bone Shield and Blood Plague timed from your casts: Heart Strike: " .. tostring(top()))
+    local getTime = GetTime
+    GetTime = function() return getTime() + 7 end    -- 7 seconds after that Marrowrend
+    check(top() == "Marrowrend", "retail Blood: 6+ seconds after Marrowrend, another to keep Bone Shield charges up: " .. tostring(top()))
+    local _, _, e7 = ns.PriorityCandidates(blood, 3)
+    check(e7[1] and ns.PickReason(e7[1]):find("Bone Shield", 1, true), "retail Blood: the reason names Bone Shield: " .. tostring(e7[1] and ns.PickReason(e7[1])))
+    ns.TrackCast("Marrowrend")
+    check(top() == "Heart Strike", "retail Blood: right after it, Heart Strike again: " .. tostring(top()))
+    GetTime = getTime
+    ns.TrackCast("Marrowrend")
     LIT[MORE["Vampiric Strike"][1]] = true
     local _, _, entries = ns.PriorityCandidates(blood, 3)
     local why = entries[1] and ns.PickReason(entries[1]) or ""
