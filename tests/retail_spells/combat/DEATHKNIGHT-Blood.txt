@@ -1,4 +1,4 @@
-Tactara 0.22.0 (test 99) combat probe. Read only: nothing was cast or changed.
+Tactara 0.22.0 (test 101) combat probe. Read only: nothing was cast or changed.
 IN COMBAT, retail, DEATHKNIGHT level 80, Blood 250, target: Raider's Training Dummy
 
 == Power ==
@@ -7,34 +7,34 @@ RunicPower (6): HIDDEN of 125
 AlternateEncounter (24): HIDDEN of 100
 AlternateQuest (23): HIDDEN of 100
 Runes (5): 6 of 6
-runes (ready/start/duration): 1:false/178168.921/7.6699576377869 2:false/178170.335/7.6699576377869 3:false/178170.335/7.6699576377869 4:false/178176.59/7.6699576377869 5:false/178178.004/7.6699576377869 6:false/178178.004/7.6699576377869
+runes (ready/start/duration): 1:true/0/8.3602542877197 2:true/0/8.3602542877197 3:true/0/8.3602542877197 4:false/178928.297/8.3602542877197 5:true/0/8.3602542877197 6:true/0/8.3602542877197
 
 == Spells: cooldown | charges | usable, no power | lit up | count ==
-Anti-Magic Shell (48707): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Anti-Magic Zone (51052): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Chains of Ice (45524): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, true | false | HIDDEN
-Dark Command (56222): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Death and Decay (43265): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | false, true | false | HIDDEN
-Death Coil (47541): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Death Gate (50977): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, false | false | HIDDEN
-Death Grip (49576): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
-Death Strike (49998): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Death's Advance (48265): isActive=false startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
-Icebound Fortitude (48792): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Lichborne (49039): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Mind Freeze (47528): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Path of Frost (3714): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, true | false | HIDDEN
-Raise Ally (61999): isActive=true startTime=178174.325 duration=1.478 | none | true, false | false | 0
-Raise Dead (46585): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Runeforging (53428): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Abomination Limb (1263569): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Blood Boil (50842): isActive=true startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
-Consumption (1263824): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Dancing Rune Weapon (49028): isActive=true startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Death's Caress (195292): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, true | false | HIDDEN
-Marrowrend (195182): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, true | false | HIDDEN
-Vampiric Blood (55233): isActive=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
-Vampiric Strike (433895): isActive=true startTime=HIDDEN duration=HIDDEN | none | false, true | true | HIDDEN
+Anti-Magic Shell (48707): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Anti-Magic Zone (51052): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Chains of Ice (45524): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Dark Command (56222): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death and Decay (43265): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Death Coil (47541): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death Gate (50977): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | false, false | false | HIDDEN
+Death Grip (49576): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Death Strike (49998): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death's Advance (48265): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Icebound Fortitude (48792): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Lichborne (49039): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Mind Freeze (47528): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Path of Frost (3714): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Raise Ally (61999): isActive=false isOnGCD=nil startTime=0 duration=0 | none | true, false | false | 0
+Raise Dead (46585): isActive=true isOnGCD=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Runeforging (53428): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Abomination Limb (1263569): isActive=true isOnGCD=false startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Blood Boil (50842): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | currentCharges=HIDDEN maxCharges=2 | true, false | false | HIDDEN
+Consumption (1263824): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Dancing Rune Weapon (49028): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Death's Caress (195292): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Heart Strike (206930): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Marrowrend (195182): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
+Vampiric Blood (55233): isActive=false isOnGCD=nil startTime=HIDDEN duration=HIDDEN | none | true, false | false | HIDDEN
 
 == Your buffs ==
 aura 1: error GetAuraDataByIndex(): Auras cannot be accessed when secret while tainted by 'Tac
