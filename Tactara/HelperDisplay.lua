@@ -26,6 +26,21 @@ local function Hotkey(spell)
   end)
   return ok and text or ""
 end
+ns.HelperHotkey = Hotkey   -- for /tac probe hotkeys
+
+-- What the popup shows right now, for /tac probe hotkeys.
+function ns.HelperShownSpells()
+  local out = {}
+  if not popup then return out end
+  for i, h in ipairs(popup.icons or {}) do
+    if h.spell and h:IsShown() then out[#out + 1] = { where = i == 1 and "big icon" or ("icon " .. i), spell = h.spell, key = h.key and h.key:GetText() } end
+  end
+  for _, which in ipairs({ "interrupt", "defensive" }) do
+    local h = popup[which]
+    if h and h.spell and h:IsShown() then out[#out + 1] = { where = which, spell = h.spell, key = h.key and h.key:GetText() } end
+  end
+  return out
+end
 
 ---------------------------------------------------------------------------
 -- Cooldown sweep and tints, like the default action bars: red = out of

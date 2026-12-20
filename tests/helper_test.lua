@@ -336,6 +336,28 @@ check(litNames() == "ActionButton11", "after stance page swap: " .. oldBtn .. " 
 check(ns.display.icons[1]._texture == "icon:" .. ns.KeyQueue(1)[1], "key bar icon 1 = key's next press")
 check(ns.helperPopup.icons[1].tex._texture == "icon:" .. ns.HelperQueue(1, true, "priority")[1], "popup icon 1 = best priority pick")
 
+-- 14a) /tac probe hotkeys: why an icon shows its key or not (read only)
+do
+  local big = ns.HelperQueue(1, true, "priority")[1]
+  for i = 1, 12 do
+    local b = _G["ActionButton" .. i]
+    b.HotKey = { GetText = function() return tostring(i) end, IsShown = function() return true end }
+    b.commandName = "ACTIONBUTTON" .. i
+  end
+  local shownTitle, shownText
+  local realShow = ns.ShowCopyText
+  ns.ShowCopyText = function(title, text) shownTitle, shownText = title, text end
+  local okK, eK = pcall(SlashCmdList.TACTARA, "probe hotkeys")
+  ns.ShowCopyText = realShow
+  shownText = shownText or ""
+  check(okK and shownTitle == "Tactara hotkey probe", "hotkey probe opens a copy window: " .. tostring(eK))
+  check(shownText:find("== big icon: " .. big, 1, true) and shownText:find("matched ActionButton", 1, true)
+    and shownText:find('key text "', 1, true) and shownText:find("binding ACTIONBUTTON", 1, true),
+    "hotkey probe lists the big icon's buttons, key text and binding: " .. shownText:sub(1, 400))
+  check(TactaraDB.hotkeyDumps and next(TactaraDB.hotkeyDumps), "hotkey probe is saved")
+  for i = 1, 12 do _G["ActionButton" .. i].HotKey = nil; _G["ActionButton" .. i].commandName = nil end
+end
+
 -- 14b) the display look: framed icons in Tactara's cyan, or just the icons
 do
   local S = ns.Style

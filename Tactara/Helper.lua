@@ -776,6 +776,12 @@ function ns.ButtonsForSpell(name)
   return spellButtons[name] or {}, #buttonList
 end
 
+-- For /tac probe hotkeys: every button Tactara knows, with its action slot.
+function ns.AllActionButtons()
+  if mapDirty then RebuildMap() end
+  return buttonList, ButtonSlot
+end
+
 ---------------------------------------------------------------------------
 -- The glow (our own frames on top of your buttons; never edits the buttons)
 ---------------------------------------------------------------------------

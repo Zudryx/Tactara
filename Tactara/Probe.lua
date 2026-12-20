@@ -1258,6 +1258,139 @@ function ns.ProbeAuras(arg)
 end
 
 ---------------------------------------------------------------------------
+-- /tac probe hotkeys [seconds]
+-- Read only. Why a helper icon shows a key or not: for each spell the
+-- helper shows right now, the action buttons Tactara matched to it, what
+-- each button holds (spell, the spell it replaces or is replaced by), the
+-- key text on the button, and the key bound to it. Then every button whose
+-- spell is that one under another name (a proc's replacement). Run it
+-- while an icon is missing its key; "/tac probe hotkeys 10" waits 10 seconds.
+---------------------------------------------------------------------------
+
+local function ProbeSpellName(id)
+  if not id or IsHidden(id) then return Str(id) end
+  local ok, n = pcall(function() return C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id) end)
+  return ok and n and Str(n) or "?"
+end
+
+local function SlotInfo(slot)
+  local parts = {}
+  local ok, kind, id = pcall(GetActionInfo, slot)
+  if not ok then return "GetActionInfo error" end
+  parts[#parts + 1] = ("%s %s"):format(Str(kind), Str(id))
+  if kind == "macro" and GetMacroSpell then
+    local okM, mid = pcall(GetMacroSpell, id)
+    parts[#parts + 1] = "macro spell " .. (okM and (Str(mid) .. " " .. ProbeSpellName(mid)) or "error")
+    if okM then id = mid end
+  end
+  if type(id) == "number" and not IsHidden(id) then
+    parts[#parts + 1] = "= " .. ProbeSpellName(id)
+    if FindBaseSpellByID then
+      local okB, base = pcall(FindBaseSpellByID, id)
+      if okB and base and base ~= id then parts[#parts + 1] = ("base %s %s"):format(Str(base), ProbeSpellName(base)) end
+    end
+    if C_Spell and C_Spell.GetOverrideSpell then
+      local okO, over = pcall(C_Spell.GetOverrideSpell, id)
+      if okO and over and over ~= id then parts[#parts + 1] = ("now %s %s"):format(Str(over), ProbeSpellName(over)) end
+    end
+  end
+  return table.concat(parts, ", ")
+end
+
+local function ButtonKeys(btn)
+  local hk = btn.HotKey or (btn.GetName and btn:GetName() and _G[btn:GetName() .. "HotKey"])
+  local text = "no HotKey"
+  if hk and hk.GetText then
+    local ok, t = pcall(hk.GetText, hk)
+    text = ok and (IsHidden(t) and "HIDDEN" or ('"' .. tostring(t) .. '"')) or ("error " .. tostring(t))
+    local okS, shown = pcall(hk.IsShown, hk)
+    text = text .. (okS and (shown and " shown" or " not shown") or "")
+  end
+  local cmd = btn.commandName or (btn.config and btn.config.keyBoundTarget)
+  local bound = "-"
+  if cmd and GetBindingKey then
+    local ok, k1, k2 = pcall(GetBindingKey, cmd)
+    bound = ok and (Str(k1) .. (k2 and (" / " .. Str(k2)) or "")) or "error"
+  end
+  return ("key text %s, binding %s = %s"):format(text, Str(cmd), bound)
+end
+
+local function RunKeyProbe()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  local inCombat = (InCombatLockdown and InCombatLockdown()) or false
+  add(("Tactara %s hotkey probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("%s, %s"):format(inCombat and "IN COMBAT" or "out of combat", ns.GAME))
+  local shown = ns.HelperShownSpells and ns.HelperShownSpells() or {}
+  if #shown == 0 then add("the helper isn't showing any icons right now") end
+  local buttons, slotOf = ns.AllActionButtons()
+  add(("%d action buttons found"):format(#buttons))
+  for _, s in ipairs(shown) do
+    add("")
+    local okK, key = pcall(ns.HelperHotkey, s.spell)
+    add(("== %s: %s, key on the icon %s (looked up now: %s) =="):format(s.where, Str(s.spell),
+      s.key and ('"' .. Str(s.key) .. '"') or "none", okK and ('"' .. Str(key) .. '"') or "error"))
+    local matched = ns.ButtonsForSpell(s.spell)
+    if #matched == 0 then add("no button matched by name") end
+    for _, btn in ipairs(matched) do
+      local name = btn.GetName and btn:GetName() or "?"
+      local okV, vis = pcall(btn.IsVisible, btn)
+      add(("matched %s%s, slot %s: %s; %s"):format(name, (okV and vis) and "" or " (hidden)", Str(slotOf(btn)),
+        SlotInfo(slotOf(btn)), ButtonKeys(btn)))
+    end
+    -- buttons holding this spell under another name
+    local id = ns.Locale and ns.Locale.IdFor and ns.Locale.IdFor(ns.Locale.English(s.spell))
+    if C_Spell and C_Spell.GetSpellInfo then
+      local okI, info = pcall(C_Spell.GetSpellInfo, s.spell)
+      if okI and type(info) == "table" and not IsHidden(info.spellID) then id = info.spellID end
+    end
+    add(("%s is spell %s"):format(Str(s.spell), Str(id)))
+    for _, btn in ipairs(buttons) do
+      local slot = slotOf(btn)
+      if slot then
+        local okA, kind, aid = pcall(GetActionInfo, slot)
+        if okA and kind == "spell" and type(aid) == "number" and not IsHidden(aid) and id then
+          local related = aid == id
+          if not related and FindBaseSpellByID then
+            local okB, base = pcall(FindBaseSpellByID, aid)
+            related = okB and base == id
+            local okB2, base2 = pcall(FindBaseSpellByID, id)
+            related = related or (okB2 and base2 == aid)
+          end
+          if not related and C_Spell and C_Spell.GetOverrideSpell then
+            local okO, over = pcall(C_Spell.GetOverrideSpell, aid)
+            related = okO and over == id
+          end
+          if related then
+            local isMatched = false
+            for _, m in ipairs(matched) do if m == btn then isMatched = true end end
+            if not isMatched then
+              add(("NOT matched but related: %s, slot %s: %s; %s"):format(btn:GetName() or "?", Str(slot), SlotInfo(slot), ButtonKeys(btn)))
+            end
+          end
+        end
+      end
+    end
+  end
+  local text = table.concat(L, "\n")
+  TactaraDB.hotkeyDumps = TactaraDB.hotkeyDumps or {}
+  TactaraDB.hotkeyDumps[ns.Profiles.CharKey()] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  ns.ShowCopyText("Tactara hotkey probe", text)
+  ns.Print("hotkey probe: saved. Send your SavedVariables file or copy the window.")
+end
+
+function ns.ProbeKeys(arg)
+  local delay = tonumber(arg and arg:match("(%d+)"))
+  if delay and delay > 0 and C_Timer and C_Timer.After then
+    delay = math.min(delay, 60)
+    ns.Print(("hotkey probe in %d seconds."):format(delay))
+    C_Timer.After(delay, RunKeyProbe)
+  else
+    RunKeyProbe()
+  end
+end
+
+---------------------------------------------------------------------------
 -- /tac probe reminders
 -- Read only: what the trainer and before-the-pull reminders can see
 -- (spells not learned yet and their levels, weapon enchants, poison and

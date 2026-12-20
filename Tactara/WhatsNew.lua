@@ -18,6 +18,7 @@ ns.WHATS_NEW = {
     "- `/tac probe` now shows which game Tactara thinks it's in, and your specialization on retail.",
     "- Rotations can check whether a spell is lit up by a proc (`@lit`), for the rotation helper.",
     "- Rotations can top a buff or debuff up early: `@missing Bone Shield @refresh 24` counts it as running out once less than 24 seconds are left.",
+    "- New: `/tac probe hotkeys` shows why a helper icon shows its key or not: the action buttons Tactara matched to each spell, what each holds, its key text and the key bound to it. Run it while an icon is missing its key.",
     "- New: `/tac probe auras` watches your buffs and debuffs for 90 seconds and notes every one Tactara manages to read, with how long it lasts. The game hides them during a fight, so this catches the moments it doesn't, like when combat starts and ends.",
     "- New: `/tac probe combat 10` shows what Tactara can see during a fight: ten seconds after you type it (start attacking a training dummy), it lists your power and runes, and for each of your spells whether it's on cooldown, usable or lit up by a proc, then your buffs and your debuffs on the target. Saved per character and specialization, like `/tac probe spells`.",
   } },
