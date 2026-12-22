@@ -1,0 +1,226 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, DRUID level 80, specialization Feral 103 (DAMAGER)
+
+== Druid ==
+Barkskin (22812)
+Bear Form (5487)
+Cat Form (768)
+Dreamwalk (193753)
+Entangling Roots (339)
+Ferocious Bite (22568)
+Frenzied Regeneration (22842)
+Growl (6795)
+Mangle (33917)
+Mark of the Wild (1126)
+Moonfire (8921)
+Prowl (5215)
+Rake (1822)
+Rebirth (20484)
+Regrowth (8936)
+Remove Corruption (2782)
+Revive (50769)
+Rip (1079)
+Shred (5221)
+Soothe (2908)
+Stampeding Roar (106898)
+Swipe (213764)
+Thrash (77758)
+Tiger Dash (252216)
+Travel Form (783)
+Wrath (5176)
+Aquatic Form (276012) - passive
+Flight Form (276029) - passive
+
+== Feral (spec 103) ==
+Berserk (106951)
+Skull Bash (106839)
+Survival Instincts (61336)
+Tiger's Fury (5217)
+Feline Adept (300349) - passive
+Feral Instinct (16949) - passive
+Mastery: Razor Claws (77493) - passive
+Predatory Swiftness (16974) - passive
+
+== Balance (spec 102) (other spec 102) ==
+Celestial Alignment (194223) - other spec
+Force of Nature (205636) - other spec
+Fury of Elune (202770) - other spec
+Incarnation: Chosen of Elune (102560) - other spec
+Moonfire (326646) - passive, other spec
+New Moon (274281) - other spec
+Solar Beam (78675) - other spec
+Solar Eclipse (1233346) - other spec
+Starfall (191034) - other spec
+Wild Mushroom (88747) - other spec
+Wrath (190984) - other spec
+Mastery: Astral Invocation (393014) - passive, other spec
+Owlkin Frenzy (231042) - passive, other spec
+Stellar Protection (1297521) - passive, other spec
+
+== Guardian (spec 104) (other spec 104) ==
+Bear Form (270100) - passive, other spec
+Berserk (50334) - other spec
+Bristling Fur (155835) - other spec
+Convoke the Spirits (391528) - other spec
+Incarnation: Guardian of Ursoc (102558) - other spec
+Lunar Beam (204066) - other spec
+Maul (6807) - other spec
+Raze (400254) - other spec
+Red Moon (1252871) - other spec
+Sundering Roar (1253799) - other spec
+Survival Instincts (61336) - other spec
+Lightning Reflexes (231065) - passive, other spec
+Mastery: Nature's Guardian (155783) - passive, other spec
+Ursine Adept (300346) - passive, other spec
+
+== Restoration (spec 105) (other spec 105) ==
+Efflorescence (145205) - other spec
+Incarnation: Tree of Life (33891) - other spec
+Ironbark (102342) - other spec
+Lifebloom (33763) - other spec
+Nature's Cure (88423) - other spec
+Nature's Swiftness (132158) - other spec
+Revitalize (212040) - other spec
+Swiftmend (18562) - other spec
+Tranquility (740) - other spec
+Flourish (197721) - passive, other spec
+Grove Guardians (1226140) - passive, other spec
+Mastery: Harmony (77495) - passive, other spec
+Omen of Clarity (113043) - passive, other spec
+Reactive Resin (468146) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Feral, trees 793
+
+== Class talents (53) ==
+Rake (1822) - taken 1/1
+Frenzied Regeneration (22842) - taken 1/1
+Rejuvenation (774) - not taken
+Starfire (197628) - not taken
+Grievous Wounds (474526) passive - taken 1/1
+Swipe (213764) - taken 1/1
+Ursoc's Spirit (449182) passive - taken 1/1
+Wild Growth (48438) - not taken
+Starsurge (197626) - not taken
+Rip (1079) - taken 1/1
+Verdant Heart (301768) passive - taken 1/1
+Remove Corruption (2782) - taken 1/1
+Moonkin Form (24858) - not taken
+Killer Instinct (108299) passive - taken 2/2
+Maim (22570) - not taken
+Ironfur (192081) - not taken
+Improved Barkskin (327993) passive - taken 1/1
+Hibernate (2637) - not taken
+Nurturing Instinct (33873) passive - not taken
+Sunfire (93402) - not taken
+Primal Fury (159286) passive - taken 1/1
+Thick Hide (16931) passive - taken 1/1
+Skull Bash (106839) - taken 1/1
+Natural Recovery (377796) passive - taken 1/1
+Astral Influence (197524) passive - not taken
+choice: Wild Charge (102401) OR Tiger Dash (252216) replaces Dash (1850) - took Tiger Dash
+Aessina's Renewal (474678) passive - not taken
+choice: Soothe (2908) OR Cyclone (33786) - took Soothe
+Starlight Conduit (451211) passive - not taken
+Feline Swiftness (131768) passive - taken 1/1
+Well-Honed Instincts (377847) passive - taken 1/1
+Matted Fur (385786) passive - taken 1/2
+Stampeding Roar (106898) - taken 1/1
+Lingering Healing (231040) passive - not taken
+Typhoon (132469) - not taken
+choice: Mass Entanglement (102359) OR Ursol's Vortex (102793) - not taken
+Oakskin (449191) passive - not taken
+Perfectly-Honed Instincts (1213597) passive - not taken
+Instincts of the Claw (449184) passive - not taken
+Lycara's Teachings (378988) passive - not taken
+Lore of the Grove (449185) passive - not taken
+choice: Gale Winds (400142) passive OR Incessant Tempest (400140) passive - not taken
+Gift of the Wild (1262034) passive - not taken
+choice: Incapacitating Roar (99) OR Mighty Bash (5211) - not taken
+Ursine Vigor (377842) passive - not taken
+Improved Stampeding Roar (288826) passive - not taken
+choice: Circle of the Wild (474530) passive OR Circle of the Heavens (474541) passive - not taken
+Lycara's Inspiration (1232897) passive - not taken
+Symbiotic Relationship (474750) - not taken
+Forestwalk (400129) passive - not taken
+Fluid Form (449193) passive - not taken
+Heart of the Wild (1261867) - not taken
+Innervate (29166) - not taken
+
+== Specialization talents (39) ==
+Tiger's Fury (5217) - taken 1/1
+Omen of Clarity (16864) passive - taken 1/1
+Coiled to Spring (449537) passive - not taken
+Primal Wrath (285381) - not taken
+Rampant Ferocity (391709) passive - taken 1/1
+Predator (202021) passive - taken 1/1
+Double-Clawed Rake (391700) passive - not taken
+Sabertooth (202031) passive - taken 1/1
+Tireless Energy (383352) passive - taken 2/2
+Pouncing Strikes (390772) passive - taken 1/1
+Taste for Blood (384665) passive - taken 1/1
+Survival Instincts (61336) - taken 1/1
+Dreadful Bleeding (391045) passive - taken 1/1
+Berserk (106951) - taken 1/1
+Panther's Guile (1280316) passive - taken 1/1
+Sudden Ambush (384667) passive - taken 1/1
+Moment of Clarity (236068) passive - taken 1/1
+Savage Fury (449645) passive - not taken
+Merciless Claws (231063) passive - not taken
+Infected Wounds (48484) passive - taken 1/1
+choice: Raging Fury (391078) passive OR Tiger's Tenacity (391872) passive - took Tiger's Tenacity
+Wild Slashes (390864) passive - taken 1/1
+Berserk: Heart of the Lion (391174) passive - not taken
+Blood Spattered (1244532) passive - taken 1/1
+Soul of the Forest (158476) passive - not taken
+Carnivorous Instinct (390902) passive - not taken
+Frantic Momentum (391875) passive - not taken
+Saber Jaws (421432) passive - not taken
+Feral Frenzy (274837) - not taken
+choice: Incarnation: Avatar of Ashamane (102543) replaces Berserk (106951) OR Convoke the Spirits (391528) - not taken
+Lacerating Claws (1244632) passive - not taken
+Apex Predator's Craving (391881) passive - not taken
+choice: Veinripper (391978) passive OR Rip and Tear (391347) passive - not taken
+choice: Lunar Inspiration (155580) passive OR Chomp (1244258) - not taken
+choice: Focused Frenzy (1244544) passive OR Frantic Frenzy (1243807) replaces Feral Frenzy (274837) - not taken
+Ashamane's Guidance (391548) passive - not taken
+Hunger for Battle (1244547) passive - not taken
+Circle of Life and Death (400320) passive - not taken
+choice: Unseen Predator (1263657) passive OR Unseen Predator (1263658) passive OR Unseen Predator (1263660) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Druid of the Claw OR hero tree Wildstalker - took hero tree Wildstalker
+
+== Hero talents: Druid of the Claw (14) ==
+Ravage (441583) passive - taken 1/1
+Fount of Strength (441675) passive - not taken
+Dreadful Wound (441809) passive - not taken
+Bestial Strength (441841) passive - not taken
+Limb from Limb (1271540) passive - not taken
+Wildshape Mastery (441678) passive - not taken
+Pack's Endurance (441844) passive - not taken
+choice: Ruthless Aggression (441814) passive OR Killing Strikes (441824) passive - not taken
+Exacerbating Wounds (1271839) passive - not taken
+choice: Strike for the Heart (441845) passive OR Tear Down the Mighty (441846) passive - not taken
+choice: Empowered Shapeshifting (441689) passive OR Wildpower Surge (441691) passive - not taken
+Aggravate Wounds (441829) passive - not taken
+Twin Claw (1271635) passive - not taken
+Claw Rampage (441835) passive - not taken
+
+== Hero talents: Wildstalker (yours) (14) ==
+Thriving Growth (439528) passive - taken 1/1
+Hunt Beneath the Open Skies (439868) passive - taken 1/1
+Wildstalker's Power (439926) passive - taken 1/1
+Green Thumb (1270565) passive - not taken
+Strategic Infusion (439890) passive - taken 1/1
+choice: Bond with Nature (439929) passive OR Harmonious Constitution (440116) passive - took Bond with Nature
+Lethal Preservation (455461) passive - taken 1/1
+Bursting Growth (440120) passive - not taken
+choice: Entangling Vortex (439895) passive OR Flower Walk (439901) passive - took Flower Walk
+choice: Twin Sprouts (440117) passive OR Implant (440118) passive - took Implant
+choice: Resilient Flourishing (439880) passive OR Root Network (439882) passive - took Resilient Flourishing
+Patient Custodian (1270592) passive - taken 1/1
+Rampancy (1270586) passive - not taken
+Vigorous Creepers (440119) passive - taken 1/1
+
+112 spells listed, 121 talents

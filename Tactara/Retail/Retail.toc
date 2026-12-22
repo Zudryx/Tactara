@@ -12,3 +12,15 @@
 ## Title: Tactara
 ## Notes: One-button rotations or a highlight on your next spell. You press every key. Early version: the rotations are still being written.
 Rotations\DeathKnight.lua
+Rotations\DemonHunter.lua
+Rotations\Druid.lua
+Rotations\Evoker.lua
+Rotations\Hunter.lua
+Rotations\Mage.lua
+Rotations\Monk.lua
+Rotations\Paladin.lua
+Rotations\Priest.lua
+Rotations\Rogue.lua
+Rotations\Shaman.lua
+Rotations\Warlock.lua
+Rotations\Warrior.lua

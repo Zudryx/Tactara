@@ -1,0 +1,191 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, WARRIOR level 80, specialization Fury 72 (DAMAGER)
+
+== Warrior ==
+Battle Shout (6673)
+Berserker Rage (18499)
+Berserker Stance (386196)
+Charge (100)
+Defensive Stance (386208)
+Execute (5308)
+Hamstring (1715)
+Heroic Leap (6544)
+Heroic Throw (57755)
+Impending Victory (202168)
+Piercing Howl (12323)
+Pummel (6552)
+Rallying Cry (97462)
+Shield Block (2565)
+Shield Slam (23922)
+Shockwave (46968)
+Spell Reflection (23920)
+Storm Bolt (107570)
+Taunt (355)
+Whirlwind (190411)
+
+== Fury (spec 72) ==
+Bloodthirst (23881)
+Enraged Regeneration (184364)
+Odyn's Fury (385059)
+Raging Blow (85288)
+Rampage (184367)
+Recklessness (1719)
+Dual Wield (231842) - passive
+Enrage (184361) - passive
+Mastery: Unshackled Fury (76856) - passive
+Titan's Grip (46917) - passive
+Titan's Grip: Single-Minded Fury (81099) - passive
+
+== Arms (spec 71) (other spec 71) ==
+Avatar (107574) - other spec
+Bladestorm (227847) - other spec
+Cleave (845) - other spec
+Colossus Smash (167105) - other spec
+Demolish (436358) - other spec
+Die by the Sword (118038) - other spec
+Ignore Pain (1277297) - other spec
+Mortal Strike (12294) - other spec
+Overpower (7384) - other spec
+Ravager (228920) - other spec
+Rend (772) - other spec
+Slam (1464) - other spec
+Sweeping Strikes (260708) - other spec
+Mastery: Master of Arms (1258398) - passive, other spec
+Seasoned Soldier (279423) - passive, other spec
+
+== Protection (spec 73) (other spec 73) ==
+Challenging Shout (1161) - other spec
+Demoralizing Shout (1160) - other spec
+Devastate (20243) - other spec
+Disrupting Shout (386071) - other spec
+Ignore Pain (190456) - other spec
+Revenge (6572) - other spec
+Shield Charge (385952) - other spec
+Shield Wall (871) - other spec
+Slam (1464) - other spec
+Improved Execute (397708) - passive, other spec
+Mastery: Critical Block (76857) - passive, other spec
+Riposte (161798) - passive, other spec
+Vanguard (71) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Fury, trees 850
+
+== Class talents (40) ==
+Berserker Stance (386196) - taken 1/1
+Defensive Stance (386208) - taken 1/1
+Fast Footwork (382260) passive - taken 1/1
+War Machine (262231) passive - taken 1/1
+Thunder Clap (6343) - not taken
+Leeching Strikes (382258) passive - taken 1/1
+Impending Victory (202168) replaces Victory Rush (34428) - taken 1/1
+Heroic Leap (6544) - taken 1/1
+Crackling Thunder (203201) passive - not taken
+Storm Bolt (107570) - taken 1/1
+Storm of Blood (1299025) passive - not taken
+Second Wind (29838) passive - taken 1/1
+Frothing Berserker (392792) passive - taken 1/1
+Bounding Stride (202163) passive - taken 1/1
+Pain and Gain (382549) passive - taken 1/1
+choice: Intervene (3411) OR Interpose (1244088) - not taken
+Shockwave (46968) - taken 1/1
+Overwhelming Rage (382767) passive - taken 1/1
+Rallying Cry (97462) - taken 1/1
+Field Dressing (1271926) passive - taken 1/1
+Spell Reflection (23920) - taken 1/1
+choice: Wrecking Throw (384110) OR Shattering Throw (64382) - not taken
+Rumbling Earth (275339) passive - not taken
+choice: Berserker Shout (384100) replaces Berserker Rage (18499) OR Fearless (1271925) passive - took Fearless
+choice: Intimidating Shout (5246) OR Piercing Howl (12323) - took Piercing Howl
+Honed Reflexes (391271) passive - taken 1/1
+Armored to the Teeth (384124) passive - taken 2/2
+Reinforced Plates (382939) passive - taken 2/2
+Double Time (103827) passive - taken 1/1
+Barbaric Training (383082) passive - taken 1/1
+Javelineer (1271948) passive - not taken
+Resonant Voice (1243660) passive - taken 1/1
+Crushing Force (382764) passive - taken 1/1
+Cruel Strikes (392777) passive - taken 2/2
+Dual Wield Specialization (382900) passive - taken 1/2
+Wild Strikes (382946) passive - taken 2/2
+Anger Management (152278) passive - not taken
+Champion's Spear (376079) - not taken
+Stance Mastery (1280961) passive - not taken
+Battlefield Commander (424742) passive - not taken
+
+== Specialization talents (38) ==
+Bloodthirst (23881) - taken 1/1
+Raging Blow (85288) - taken 1/1
+Sudden Death (29725) passive - taken 1/1
+choice: Frenzied Enrage (383848) passive OR Powerful Enrage (440277) passive - took Frenzied Enrage
+Improved Execute (316402) passive - taken 1/1
+Focus in Chaos (383486) passive - taken 1/1
+Enraged Regeneration (184364) - taken 1/1
+Warpaint (208154) passive - taken 1/1
+Improved Whirlwind (12950) passive - taken 1/1
+Massacre (206315) passive - not taken
+Fresh Meat (215568) passive - taken 1/1
+Invigorating Fury (383468) passive - not taken
+Improved Raging Blow (383854) passive - taken 1/1
+Rampaging Ruin (1265357) passive - not taken
+Rampage (184367) replaces Slam (1464) - taken 1/1
+Deep Wounds (1261060) passive - taken 1/1
+Spite (383852) passive - taken 2/2
+Scent of Blood (1265355) passive - not taken
+Kill or Be Killed (1265361) passive - not taken
+Hack and Slash (383877) passive - taken 1/1
+Cruelty (392931) passive - taken 2/2
+choice: Meat Cleaver (280392) passive OR Carving Blades (1300463) passive - not taken
+Recklessness (1719) - taken 1/1
+Cold Steel, Hot Blood (383959) passive - not taken
+Ragedrinker (1265356) passive - taken 1/1
+Bloodcraze (393950) passive - taken 1/1
+Wrath and Fury (392936) passive - not taken
+Deft Experience (383295) passive - taken 2/2
+Frenzy (335077) passive - taken 1/1
+Critical Thinking (383297) passive - taken 2/2
+Vicious Contempt (383885) passive - not taken
+Odyn's Fury (385059) - taken 1/1
+Bloodborne (385703) passive - taken 1/1
+Surge of Adrenaline (1265359) passive - taken 1/1
+Executioner's Wrath (1265570) passive - taken 1/1
+Reckless Abandon (396749) passive - not taken
+choice: Avatar (107574) OR Bladestorm (227847) - not taken
+choice: Rampaging Berserker (1269308) passive OR Rampaging Berserker (1269309) passive OR Rampaging Berserker (1269310) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Mountain Thane OR hero tree Slayer - took hero tree Slayer
+
+== Hero talents: Mountain Thane (14) ==
+Lightning Strikes (434969) passive - taken 1/1
+Crashing Thunder (436707) passive - not taken
+Ground Current (436148) passive - not taken
+Strength of the Mountain (437068) passive - not taken
+Storm Surge (275336) passive - not taken
+Thunder Blast (435607) passive - not taken
+choice: Storm Bolts (436162) passive OR Storm Shield (438597) passive - not taken
+Conductivity (1270723) passive - not taken
+choice: Keep Your Feet on the Ground (438590) passive OR Steadfast as the Peaks (434970) passive - not taken
+choice: Gathering Clouds (436201) passive OR Thorim's Might (436152) passive - not taken
+choice: Flashing Skies (437079) passive OR Snap Induction (456270) passive - not taken
+Burst of Power (437118) passive - not taken
+Capacitance (1270724) passive - not taken
+Avatar of the Storm (437134) passive - not taken
+
+== Hero talents: Slayer (yours) (14) ==
+Slayer's Dominance (444767) passive - taken 1/1
+Imminent Demise (444769) passive - taken 1/1
+Overwhelming Blades (444772) passive - taken 1/1
+choice: Relentless Pursuit (444776) passive OR Vicious Agility (444777) passive - took Relentless Pursuit
+Violent Euphoria (1270717) passive - taken 1/1
+Death Drive (444770) passive - taken 1/1
+choice: Culling Cyclone (444778) passive OR Brutal Finish (446085) passive - took Culling Cyclone
+choice: Fierce Followthrough (444773) passive OR Opportunist (444774) passive - took Fierce Followthrough
+Deadly Focus (1270718) passive - taken 1/1
+Show No Mercy (444771) passive - not taken
+Reap the Storm (444775) passive - taken 1/1
+Slayer's Malice (444779) passive - not taken
+Unhinged (386628) passive - not taken
+Unrelenting Onslaught (444780) passive - taken 1/1
+
+90 spells listed, 107 talents

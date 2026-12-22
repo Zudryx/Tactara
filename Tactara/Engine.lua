@@ -208,6 +208,14 @@ function ns.ResolveActive()
       for _, r in ipairs(list) do
         if r.spec == specID then return r.name, true, "your specialization, " .. tostring(specName or specID) end
       end
+      -- Never another specialization's rotation (a Fury key for an Arms
+      -- Warrior): only the ones that don't name a specialization (your own)
+      -- are left to pick from below.
+      local mine = {}
+      for _, r in ipairs(list) do
+        if not r.spec then mine[#mine + 1] = r end
+      end
+      list = mine
     end
   end
   local build = ns.ReadBuild()

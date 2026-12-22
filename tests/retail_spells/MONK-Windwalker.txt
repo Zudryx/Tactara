@@ -1,0 +1,269 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, MONK level 80, specialization Windwalker 269 (DAMAGER)
+
+== Monk ==
+Blackout Kick (100784)
+Crackling Jade Lightning (117952)
+Disable (116095)
+Fortifying Brew (115203)
+Leg Sweep (119381)
+Paralysis (115078)
+Provoke (115546)
+Resuscitate (115178)
+Ring of Peace (116844)
+Roll (109132)
+Spinning Crane Kick (101546)
+Tiger Palm (100780)
+Tiger's Lust (116841)
+Touch of Death (322109)
+Transcendence (101643)
+Transcendence: Transfer (119996)
+Vivify (116670)
+Zen Flight (125883)
+Zen Pilgrimage (126892)
+
+== Windwalker (spec 269) ==
+Fists of Fury (113656)
+Flying Serpent Kick (101545)
+Invoke Xuen, the White Tiger (123904)
+Rising Sun Kick (107428)
+Spear Hand Strike (116705)
+Strike of the Windlord (392983)
+Touch of Karma (122470)
+Zenith (1249625)
+Afterlife (116092) - passive
+Chi-Ji's Swiftness (443566) - passive
+Combo Breaker (137384) - passive
+Courage of the White Tiger (443087) - passive
+Jade Sanctuary (443059) - passive
+Mastery: Combo Strikes (115636) - passive
+Momentum Boost (451294) - passive
+Teachings of the Monastery (116645) - passive
+Temple Training (442743) - passive
+Unity Within (443589) - passive
+Single-Button Assistant (1229376)
+
+== Brewmaster (spec 268) (other spec 268) ==
+Black Ox Brew (115399) - other spec
+Breath of Fire (115181) - other spec
+Celestial Brew (322507) - other spec
+Celestial Infusion (1241059) - other spec
+Chi Burst (123986) - other spec
+Detox (218164) - other spec
+Expel Harm (322101) - other spec
+Expel Harm (322102) - passive, other spec
+Exploding Keg (325153) - other spec
+Invoke Niuzao, the Black Ox (132578) - other spec
+Keg Smash (121253) - other spec
+Purifying Brew (119582) - other spec
+Rushing Jade Wind (116847) - other spec
+Spear Hand Strike (116705) - other spec
+Spinning Crane Kick (322729) - other spec
+Spinning Crane Kick (322700) - passive, other spec
+Summon Black Ox Statue (115315) - other spec
+Brewmaster's Balance (245013) - passive, other spec
+Celestial Fortune (216519) - passive, other spec
+Gift of the Ox (124502) - passive, other spec
+Mastery: Elusive Brawler (117906) - passive, other spec
+Stagger (115069) - passive, other spec
+Touch of Death (325095) - passive, other spec
+
+== Mistweaver (spec 270) (other spec 270) ==
+Celestial Conduit (443028) - other spec
+Detox (115450) - other spec
+Enveloping Mist (124682) - other spec
+Expel Harm (322101) - other spec
+Invoke Chi-Ji, the Red Crane (325197) - other spec
+Invoke Yu'lon, the Jade Serpent (322118) - other spec
+Life Cocoon (116849) - other spec
+Mana Tea (115294) - other spec
+Reawaken (212051) - other spec
+Renewing Mist (115151) - other spec
+Restoral (388615) - other spec
+Revival (115310) - other spec
+Rushing Wind Kick (467307) - other spec
+Sheilun's Gift (399491) - other spec
+Summon Jade Serpent Statue (115313) - other spec
+Thunder Focus Tea (116680) - other spec
+Ancient Teachings (388023) - passive, other spec
+Chi-Ji's Swiftness (443566) - passive, other spec
+Courage of the White Tiger (443087) - passive, other spec
+Crane Style (446260) - passive, other spec
+Deep Clarity (446345) - passive, other spec
+Dome of Mist (202577) - passive, other spec
+Emperor's Elixir (1268807) - passive, other spec
+Heart of the Jade Serpent (443294) - passive, other spec
+Inner Compass (443571) - passive, other spec
+Jade Empowerment (467316) - passive, other spec
+Jade Sanctuary (443059) - passive, other spec
+Jadefire Teachings (467293) - passive, other spec
+Mastery: Gust of Mists (117907) - passive, other spec
+Niuzao's Protection (442747) - passive, other spec
+Restore Balance (442719) - passive, other spec
+Serene Vitality (1285660) - passive, other spec
+Strength of the Black Ox (443110) - passive, other spec
+Tear of Morning (387991) - passive, other spec
+Temple Training (442743) - passive, other spec
+Unity Within (443589) - passive, other spec
+Xuen's Guidance (442687) - passive, other spec
+Yu'lon's Knowledge (443625) - passive, other spec
+Zen Pulse (446326) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Windwalker, trees 1000
+
+== Class talents (52) ==
+Paralysis (115078) - taken 1/1
+Rising Sun Kick (107428) - taken 1/1
+Soothing Mist (115175) - not taken
+Elusive Mists (388681) passive - not taken
+Tiger's Lust (116841) - taken 1/1
+choice: Crashing Momentum (450335) passive OR Disable (116095) - took Disable
+Fast Feet (388809) passive - taken 1/1
+Grace of the Crane (388811) passive - taken 1/1
+Bounding Agility (450520) passive - not taken
+Calming Presence (388664) passive - taken 1/1
+Wind's Reach (450514) passive - not taken
+Detox (218164) - not taken
+Vivacious Vivification (388812) passive - taken 1/1
+Silent Sanctuary (1266719) passive - taken 1/1
+Jade Walk (450553) passive - taken 1/1
+Pressure Points (450432) passive - not taken
+Spear Hand Strike (116705) - taken 1/1
+Reinvigoration (1266740) passive - not taken
+Ancient Arts (344359) passive - taken 2/2
+Tiger Fang (1272781) passive - taken 1/1
+Transcendence (101643) - taken 1/1
+Energy Transfer (450631) passive - not taken
+choice: Celerity (115173) passive OR Chi Torpedo (115008) replaces Roll (109132) - took Celerity
+Stillstep Coil (1266733) passive - taken 1/1
+choice: Quick Footed (450503) passive OR Hasty Provocation (328670) passive - not taken
+Ferocity of Xuen (388674) passive - taken 2/2
+choice: Ring of Peace (116844) OR Song of Chi-Ji (198898) - took Ring of Peace
+Spirit's Essence (450595) passive - not taken
+Tiger Tail Sweep (264348) passive - taken 1/1
+Improved Touch of Death (322113) passive - taken 1/1
+Vigorous Expulsion (392900) passive - not taken
+Peace and Prosperity (450448) passive - not taken
+Fortifying Brew (115203) - taken 1/1
+Dance of the Wind (432181) passive - taken 1/1
+Yu'lon's Grace (414131) passive - taken 1/1
+Save Them All (389579) passive - not taken
+Swift Art (450622) passive - not taken
+choice: Strength of Spirit (387276) passive OR Profound Rebuttal (392910) passive - took Strength of Spirit
+Zenith Stomp (1272694) passive - taken 1/1
+choice: Ironshell Brew (388814) passive OR Expeditious Fortification (388813) passive - took Ironshell Brew
+Diffuse Magic (1243287) passive - not taken
+Celestial Determination (450638) passive - not taken
+Chi Proficiency (450426) passive - not taken
+Healing Winds (450560) passive - not taken
+Windwalking (157411) passive - taken 1/1
+Chi Transfer (1272452) passive - taken 1/1
+Martial Instincts (450427) passive - taken 2/2
+Lighter Than Air (449582) passive - not taken
+Flow of Chi (450569) passive - not taken
+choice: Escape from Reality (394110) passive OR Transcendence: Linked Spirits (434774) passive - not taken
+Fatal Touch (394123) passive - taken 1/1
+Rushing Reflexes (450154) passive - not taken
+
+== Specialization talents (47) ==
+Fists of Fury (113656) - taken 1/1
+Momentum Boost (451294) passive - taken 1/1
+Combat Wisdom (121817) passive replaces Expel Harm (322101) - taken 1/1
+Sharp Reflexes (261917) passive - taken 1/1
+Touch of the Tiger (388856) passive - taken 1/1
+Ferociousness (458623) passive - not taken
+Hardened Soles (391383) passive - not taken
+Ascension (115396) passive - taken 1/1
+Dual Threat (451823) passive - taken 1/1
+Teachings of the Monastery (116645) passive - taken 1/1
+Glory of the Dawn (392958) passive - not taken
+Crane Vortex (388848) passive - taken 1/1
+Meridian Strikes (391330) passive - taken 1/1
+Rising Star (388849) passive - taken 1/1
+Zenith (1249625) - taken 1/1
+Hit Combo (196740) passive - taken 1/1
+Brawler's Intensity (451485) passive - not taken
+Jade Ignition (392979) passive - not taken
+choice: Cyclone's Drift (1248749) passive OR Crashing Fists (1248747) passive - took Crashing Fists
+choice: Drinking Horn Cover (391370) passive OR Spiritual Focus (280197) passive - took Spiritual Focus
+Obsidian Spiral (1249832) passive - not taken
+Combo Breaker (137384) passive - taken 1/1
+Dance of Chi-Ji (325201) passive - taken 1/1
+Shadowboxing Treads (392982) passive - taken 1/1
+choice: Strike of the Windlord (392983) OR Whirling Dragon Punch (152175) - took Strike of the Windlord
+Energy Burst (451498) passive - not taken
+Inner Peace (397768) passive - taken 1/1
+Sequenced Strikes (451515) passive - taken 1/1
+Sunfire Spiral (1272415) passive - taken 1/1
+Communion With Wind (451576) passive - taken 1/1
+choice: Revolving Whirl (451524) passive OR Echo Technique (1250042) passive - took Revolving Whirl
+Universal Energy (1272175) passive - not taken
+Memory of the Monastery (454969) passive - not taken
+Rushing Wind Kick (1250566) passive - not taken
+Xuen's Battlegear (392993) passive - taken 1/1
+Thunderfist (392985) passive - taken 1/1
+Weapon of Wind (1272678) passive - taken 1/1
+Knowledge of the Broken Temple (451529) passive - taken 1/1
+Slicing Winds (1217413) replaces Flying Serpent Kick (101545) - not taken
+Jadefire Stomp (457974) passive - not taken
+Skyfire Heel (1248704) passive - not taken
+Harmonic Combo (1250041) passive - not taken
+Flurry of Xuen (452137) passive - taken 1/1
+Martial Agility (1272685) passive - taken 1/1
+choice: Airborne Rhythm (1248833) passive OR Hurricane's Vault (1248837) passive - not taken
+choice: Path of Jade (392994) passive OR Singularly Focused Jade (451573) passive - not taken
+choice: Tigereye Brew (1261703) passive OR Tigereye Brew (1261844) passive OR Tigereye Brew (1261849) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Conduit of the Celestials OR hero tree Shado-Pan - took hero tree Conduit of the Celestials
+
+== Hero talents: Conduit of the Celestials (yours) (14) ==
+Invoke Xuen, the White Tiger (123904) - taken 1/1
+choice: Temple Training (442743) passive OR Xuen's Guidance (442687) passive - took Temple Training
+Courage of the White Tiger (443087) passive - taken 1/1
+choice: Restore Balance (442719) passive OR Xuen's Bond (392986) passive - not taken
+Heart of the Jade Serpent (443294) passive - not taken
+Chi-Ji's Swiftness (443566) passive - taken 1/1
+Strength of the Black Ox (443110) passive - not taken
+Path of the Falling Star (1273154) passive - not taken
+Yu'lon's Avatar (1262667) passive - not taken
+choice: Niuzao's Protection (442747) passive OR Jade Sanctuary (443059) passive - took Jade Sanctuary
+Celestial Conduit (1248989) passive - not taken
+choice: Inner Compass (443571) passive OR ? - not taken
+Flowing Wisdom (1262672) passive - not taken
+Unity Within (443589) passive - taken 1/1
+
+== Hero talents: Master of Harmony (14) ==
+Aspect of Harmony (450508) passive - taken 1/1
+Manifestation (450875) passive - not taken
+choice: Purified Spirit (450867) passive OR Harmonic Gambit (450870) passive - not taken
+Balanced Stratagem (450889) passive - not taken
+Harmonic Surge (1270958) passive - not taken
+choice: Tiger's Vigor (451041) passive OR Roar from the Heavens (451043) passive - not taken
+Endless Draught (450892) passive - not taken
+choice: Mantra of Purity (451036) passive OR Mantra of Tenacity (451029) passive - not taken
+Potential Energy (1271048) passive - not taken
+Overwhelming Force (451024) passive - not taken
+choice: Path of Resurgence (450912) passive OR Way of a Thousand Strikes (450965) passive - not taken
+Clarity of Purpose (451017) passive - not taken
+Meditative Focus (1271105) passive - not taken
+Coalescence (450529) passive - not taken
+
+== Hero talents: Shado-Pan (14) ==
+Flurry Strikes (450615) passive - taken 1/1
+choice: Pride of Pandaria (450979) passive OR High Impact (450982) passive - not taken
+Veteran's Eye (450987) passive - not taken
+Martial Precision (450990) passive - not taken
+Shado Over the Battlefield (1262612) passive - not taken
+choice: Combat Stance (1272844) passive OR Initiator's Edge (1272849) passive - not taken
+One Versus Many (450988) passive - not taken
+choice: Whirling Steel (450991) passive OR Predictive Training (450992) passive - not taken
+Stand Ready (1262603) passive - not taken
+Against All Odds (450986) passive - not taken
+Efficient Training (450989) passive - not taken
+Vigilant Watch (450993) passive - not taken
+Weapons of the Wall (1262610) passive - not taken
+Wisdom of the Wall (1272821) passive - not taken
+
+127 spells listed, 142 talents

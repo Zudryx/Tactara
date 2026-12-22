@@ -52,6 +52,16 @@ def append(path, text):
 RETAIL_ROT = 'local ADDON, ns = ...\nns.RegisterBuiltin([=[\nname: Warrior - Arms\nclass: WARRIOR\ngame: retail\nspec: 71\n\n[loop]\nMortal Strike\n]=])\n'
 
 
+def put_retail_rot(src, text, name="Warrior.lua"):
+    """Write a retail rotation file (replacing the real one) and list it in Retail.toc once."""
+    write(os.path.join(src, "Retail", "Rotations", name), text)
+    toc = os.path.join(src, "Retail", "Retail.toc")
+    with open(toc, encoding="utf-8") as f:
+        listed = ("Rotations\\" + name) in f.read().splitlines()
+    if not listed:
+        append(toc, "Rotations\\" + name + "\n")
+
+
 def build(src, tmp, name):
     return pkg.build(src, os.path.join(tmp, name))
 
@@ -88,13 +98,14 @@ with tempfile.TemporaryDirectory() as tmp:
             return x.read() == y.read()
     check(all(from_retail(f) for f in rfiles if pkg.top_dir(f) in pkg.DATA_DIRS),
           "retail download's rotations and talent builds all come from Retail/")
-    check(not os.path.exists(os.path.join(retail, "Rotations", "Warrior.lua")), "no Forever rotation file in the retail download")
-    check(os.path.isfile(os.path.join(forever, "Rotations", "Warrior.lua")), "Forever download keeps its rotations")
-    check(os.path.isfile(os.path.join(retail, "LICENSE.txt")) and os.path.isfile(os.path.join(forever, "LICENSE.txt")),
-          "the license travels with both")
     def same(a, b):
         with open(a, "rb") as x, open(b, "rb") as y:
             return x.read() == y.read()
+    check(all(same(os.path.join(retail, "Rotations", f), os.path.join(REPO, "Tactara", "Retail", "Rotations", f))
+              for f in os.listdir(os.path.join(retail, "Rotations"))), "no Forever rotation file in the retail download")
+    check(os.path.isfile(os.path.join(forever, "Rotations", "Warrior.lua")), "Forever download keeps its rotations")
+    check(os.path.isfile(os.path.join(retail, "LICENSE.txt")) and os.path.isfile(os.path.join(forever, "LICENSE.txt")),
+          "the license travels with both")
     check(same(os.path.join(retail, "SpellIDs.lua"), os.path.join(REPO, "Tactara", "Retail", "SpellIDs.lua")),
           "retail download has retail's SpellIDs.lua")
     check(same(os.path.join(forever, "SpellIDs.lua"), os.path.join(REPO, "Tactara", "SpellIDs.lua")),
@@ -105,8 +116,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 2. a retail rotation goes where WoW Forever's were
     src = fake_source(tmp)
-    write(os.path.join(src, "Retail", "Rotations", "Warrior.lua"), RETAIL_ROT)
-    append(os.path.join(src, "Retail", "Retail.toc"), "Rotations\\Warrior.lua\n")
+    put_retail_rot(src, RETAIL_ROT)
     forever, retail, problems = build(src, tmp, "b2")
     check(problems == [], "with a retail rotation: builds cleanly " + "; ".join(problems))
     rfiles = pkg.file_lines(toc_of(retail))
@@ -115,7 +125,7 @@ with tempfile.TemporaryDirectory() as tmp:
           "retail rotation loads where WoW Forever's did (after Locale.lua, before Build.lua)")
     with open(os.path.join(retail, "Rotations", "Warrior.lua"), encoding="utf-8") as f:
         check("game: retail" in f.read(), "retail download has retail's Warrior file")
-    want = sorted(os.listdir(os.path.join(REPO, "Tactara", "Retail", "Rotations")) + ["Warrior.lua"])
+    want = sorted(set(os.listdir(os.path.join(REPO, "Tactara", "Retail", "Rotations"))) | {"Warrior.lua"})
     check(sorted(os.listdir(os.path.join(retail, "Rotations"))) == want, "and only retail's rotation files")
     with open(os.path.join(forever, "Rotations", "Warrior.lua"), encoding="utf-8") as f:
         check("game: retail" not in f.read(), "Forever download keeps WoW Forever's Warrior file")
@@ -144,18 +154,17 @@ with tempfile.TemporaryDirectory() as tmp:
     def toc_add(line):
         return lambda s: append(os.path.join(s, "Retail", "Retail.toc"), line + "\n")
 
-    msg = broken("e1", lambda s: (write(os.path.join(s, "Retail", "Rotations", "Warrior.lua"), RETAIL_ROT.replace("game: retail\n", "")),
-                                  toc_add("Rotations\\Warrior.lua")(s)))
+    msg = broken("e1", lambda s: put_retail_rot(s, RETAIL_ROT.replace("game: retail\n", "")))
     check("game: retail" in msg, "refused: a retail rotation without 'game: retail' (%s)" % msg)
     msg = broken("e2", toc_add("Extra.lua"))
     check("code goes in Tactara.toc" in msg, "refused: code listed in Retail.toc (%s)" % msg)
     msg = broken("e3", toc_add("## Version: 9.9.9"))
     check("Version" in msg, "refused: Retail.toc setting its own version (%s)" % msg)
-    msg = broken("e4", toc_add("Rotations\\Mage.lua"))
-    check("Mage.lua" in msg and "isn't in the folder" in msg, "refused: Retail.toc lists a missing file (%s)" % msg)
+    msg = broken("e4", toc_add("Rotations\\Missing.lua"))
+    check("Missing.lua" in msg and "isn't in the folder" in msg, "refused: Retail.toc lists a missing file (%s)" % msg)
     msg = broken("e5", lambda s: write(os.path.join(s, "Retail", "README.md"), "hi\n"))
     check("README.md" in msg, "refused: a stray file in Retail/ (%s)" % msg)
-    msg = broken("e6", lambda s: write(os.path.join(s, "Retail", "Rotations", "Warrior.lua"), RETAIL_ROT))
+    msg = broken("e6", lambda s: write(os.path.join(s, "Retail", "Rotations", "Unlisted.lua"), RETAIL_ROT))
     check("not in Tactara.toc" in msg, "refused: a retail rotation file Retail.toc doesn't list (%s)" % msg)
 
     def forever_gets_retail(s):

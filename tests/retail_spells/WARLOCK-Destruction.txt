@@ -1,0 +1,204 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, WARLOCK level 77, specialization Destruction 267 (DAMAGER)
+
+== Warlock ==
+Banish (710)
+Burning Rush (111400)
+Create Healthstone (6201)
+Create Soulwell (29893)
+Curse of Tongues (1714)
+Curse of Weakness (702)
+Dark Pact (108416)
+Demonic Circle (48018)
+Demonic Circle: Teleport (48020)
+Demonic Gateway (111771)
+Drain Life (234153)
+Eye of Kilrogg (126)
+Fear (5782)
+Fel Domination (333889)
+Mortal Coil (6789)
+Ritual of Doom (342601)
+Ritual of Summoning (698)
+Shadow Bulwark (119907)
+Shadowfury (30283)
+Soulstone (20707)
+Subjugate Demon (1098)
+Summon Demon (10) - flyout
+Summon Felhunter (691)
+Summon Imp (688)
+Summon Sayaad (366222)
+Summon Voidwalker (697)
+Unending Breath (5697)
+Unending Resolve (104773)
+Soul Shards (246985) - passive
+
+== Destruction (spec 267) ==
+Chaos Bolt (116858)
+Conflagrate (17962)
+Havoc (80240)
+Incinerate (29722)
+Rain of Fire (5740)
+Shadowburn (17877)
+Soul Fire (6353)
+Summon Infernal (1122)
+Wither (445468)
+Aura of Enfeeblement (440059) - passive
+Mastery: Chaotic Energies (77220) - passive
+
+== Affliction (spec 265) (other spec 265) ==
+Agony (980) - other spec
+Corruption (172) - other spec
+Dark Harvest (1257052) - other spec
+Haunt (48181) - other spec
+Malevolence (442726) - other spec
+Seed of Corruption (27243) - other spec
+Shadow Bolt (686) - other spec
+Soulstone (231811) - passive, other spec
+Summon Darkglare (205180) - other spec
+Unstable Affliction (1259790) - other spec
+Aura of Enfeeblement (440059) - passive, other spec
+Mastery: Potent Afflictions (77215) - passive, other spec
+Nightfall (108558) - passive, other spec
+
+== Demonology (spec 266) (other spec 266) ==
+Call Dreadstalkers (104316) - other spec
+Corruption (172) - other spec
+Demonbolt (264178) - other spec
+Grimoire: Fel Ravager (1276467) - other spec
+Grimoire: Imp Lord (1276452) - other spec
+Hand of Gul'dan (105174) - other spec
+Implosion (196277) - other spec
+Power Siphon (264130) - other spec
+Shadow Bolt (686) - other spec
+Summon Demon (10) - other spec, flyout
+Summon Demonic Tyrant (265187) - other spec
+Summon Doomguard (1276672) - other spec
+Demonic Core (267102) - passive, other spec
+Fel Firebolt (334591) - passive, other spec
+Mastery: Master Demonologist (77219) - passive, other spec
+Soulstone (231811) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Destruction, trees 720
+
+== Class talents (42) ==
+Fel Domination (333889) - taken 1/1
+Soul Leech (1311653) passive - taken 1/1
+Burning Rush (111400) - taken 1/1
+Fel Pact (386113) passive - not taken
+Demon Skin (219272) passive - taken 2/2
+Fel Armor (386124) passive - taken 2/2
+Fiendish Stride (386110) passive - not taken
+Demonic Embrace (288843) passive - taken 1/1
+choice: Nightmare (386648) passive OR Horrify (56244) passive - not taken
+Demonic Fortitude (386617) passive - taken 1/1
+Banish (710) - taken 1/1
+Curse of Exhaustion (334275) - not taken
+Curse of Tongues (1714) - taken 1/1
+Infernal Beneficiary (1265810) passive - not taken
+Mortal Coil (6789) - taken 1/1
+Pact of the Annihilan (1270693) passive - taken 1/1
+Demonic Circle (268358) passive - taken 1/1
+Pact of the Satyr (1270691) passive - taken 1/1
+Improved Mortal Coil (1265816) passive - taken 1/1
+Dark Pact (108416) - taken 1/1
+Foul Mouth (1265813) passive - taken 1/1
+Empowered Healthstone (1271699) passive - taken 1/1
+Abyss Walker (389609) passive - taken 1/1
+Fortified Soul (1271694) passive - taken 1/1
+Teachings of the Black Harvest (385881) passive - not taken
+Gorefiend's Avarice (1270701) passive - not taken
+choice: Ichor of Devils (386664) passive OR Frequent Donor (386686) passive - took Ichor of Devils
+Pact of the Eredar (1270695) passive - taken 1/1
+Pact of the Nathrezim (1270690) passive - taken 1/1
+Demonic Resilience (389590) passive - not taken
+Empowered Drain Life (1271689) passive - not taken
+choice: Strength of Will (317138) passive OR Dark Accord (386659) passive - took Strength of Will
+Demonic Gateway (111771) - taken 1/1
+choice: Howl of Terror (5484) OR Shadowfury (30283) - took Shadowfury
+Swift Artifice (452902) passive - taken 1/1
+Soul Link (108415) passive - taken 2/2
+Frequent Traveler (1265801) passive - not taken
+Fel Synergy (389367) passive - taken 2/2
+Oppressive Darkness (1270255) passive - not taken
+Pact of Gluttony (386689) passive - not taken
+Soulburn (385899) - not taken
+choice: Blight of Weakness (1271748) OR Blight of Tongues (1271802) - not taken
+
+== Specialization talents (39) ==
+Chaos Bolt (116858) - taken 1/1
+Conflagrate (17962) - taken 1/1
+choice: Rain of Fire (5740) OR Rain of Fire (1214467) - took Rain of Fire
+Improved Conflagrate (231793) passive - not taken
+Backdraft (196406) passive - taken 1/1
+Practiced Chaos (1244284) passive - taken 1/1
+Roaring Blaze (1244310) passive - taken 1/1
+Explosive Potential (388827) passive - taken 1/1
+choice: Mayhem (387506) passive OR Havoc (80240) - took Havoc
+Scalding Flames (388832) passive - taken 1/1
+Shadowburn (17877) - taken 1/1
+Backlash (387384) passive - taken 1/2
+Improved Havoc (1244460) passive - taken 1/1
+Ashen Remains (387252) passive - taken 2/2
+Cataclysm (152108) - not taken
+Fiendish Cruelty (1245633) passive - taken 1/1
+Chaotic Inferno (1244788) passive - not taken
+Flashpoint (387259) passive - not taken
+Summon Infernal (1122) - taken 1/1
+Emberstorm (454744) passive - taken 1/1
+Fire and Brimstone (196408) passive - not taken
+Lake of Fire (1244877) passive - not taken
+choice: Reverse Entropy (205148) passive OR Internal Combustion (266134) passive - took Reverse Entropy
+choice: Crashing Chaos (417234) passive OR Rain of Chaos (266086) passive - took Crashing Chaos
+choice: Summoner's Embrace (453105) passive OR Grimoire of Sacrifice (108503) - took Summoner's Embrace
+Ruin (387103) passive - taken 2/2
+Improved Chaos Bolt (456951) passive - taken 1/1
+Destructive Rapidity (1244928) passive - taken 1/1
+Devastation (454735) passive - not taken
+choice: Dimensional Rift (1280868) passive OR Soul Fire (6353) - took Soul Fire
+Chaos Incarnate (387275) passive - taken 1/1
+Conflagration of Chaos (387108) passive - taken 1/1
+Diabolic Embers (387173) passive - taken 1/1
+choice: Demonfire Infusion (1214442) passive OR Channel Demonfire (196447) - not taken
+Avatar of Destruction (1245089) passive - taken 1/1
+Inferno (1280483) passive - taken 1/1
+Alythess's Ire (1244941) passive - not taken
+Raging Demonfire (387166) passive - not taken
+choice: Embers of Nihilam (1265770) passive OR Embers of Nihilam (1265772) passive OR Embers of Nihilam (1265774) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Diabolist OR hero tree Hellcaller - took hero tree Hellcaller
+
+== Hero talents: Diabolist (14) ==
+Diabolic Ritual (428514) passive - taken 1/1
+Cloven Souls (428517) passive - not taken
+Touch of Rancora (429893) passive - not taken
+Secrets of the Coven (428518) passive - not taken
+Diabolic Oculi (1268709) passive - not taken
+choice: Soul-Etched Circles (428911) passive OR Annihilan's Bellow (429072) passive - not taken
+choice: Cruelty of Kerxan (429902) passive OR Infernal Machine (429917) passive - not taken
+choice: Infernal Vitality (429115) passive OR Infernal Bulwark (429130) passive - not taken
+Looks That Kill (1268713) passive - not taken
+Flames of Xoroth (429657) passive - not taken
+Abyssal Dominion (429581) passive - not taken
+Gloom of Nathreza (429899) passive - not taken
+Mind's Eyes (1268716) passive - not taken
+Ruination (428522) passive - not taken
+
+== Hero talents: Hellcaller (yours) (14) ==
+Wither (445468) - taken 1/1
+Xalan's Ferocity (440044) passive - taken 1/1
+Blackened Soul (440043) passive - taken 1/1
+Xalan's Cruelty (440040) passive - taken 1/1
+Through the Felvine (1266799) passive - taken 1/1
+choice: Curse of the Satyr (440057) passive OR Aura of Enfeeblement (440059) passive - took Aura of Enfeeblement
+choice: Hatefury Rituals (440048) passive OR Bleakheart Tactics (440051) passive - took Bleakheart Tactics
+choice: Zevrim's Resilience (440065) passive OR Illhoof's Design (440070) passive - took Zevrim's Resilience
+Devil Fruit (1266805) passive - not taken
+Mark of Xavius (440046) passive - not taken
+Seeds of Their Demise (440055) passive - not taken
+Mark of Peroth'arn (440045) passive - not taken
+Alzzin's Iniquity (1266803) passive - not taken
+Malevolence (442726) - not taken
+
+97 spells listed, 110 talents
