@@ -1,0 +1,220 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, DEMONHUNTER level 80, specialization Devourer 1480 (DAMAGER)
+
+== Demon Hunter ==
+Consume Magic (278326)
+Disrupt (183752)
+Glide (131347)
+Imprison (217832)
+Sigil of Misery (207684)
+Throw Glaive (185123)
+Torment (185245)
+Vengeful Retreat (198793)
+Chaos Brand (255260) - passive
+Double Jump (196055) - passive
+
+== Devourer (spec 1480) ==
+Blur (198589)
+Consume (473662)
+Reap (1226019)
+Shift (1234796)
+Soul Immolation (1241937)
+Spectral Sight (1251417)
+Void Metamorphosis (1217605)
+Void Nova (1234195)
+Void Ray (473728)
+Voidblade (1245412)
+Demonic Wards (1277736) - passive
+Grim Focus (1260008) - passive
+Mastery: Monster Within (1238855) - passive
+Shattered Souls (1227619) - passive
+
+== Havoc (spec 577) (other spec 577) ==
+Blade Dance (320402) - passive, other spec
+Blade Dance (188499) - other spec
+Blur (198589) - other spec
+Chaos Nova (179057) - other spec
+Chaos Strike (162794) - other spec
+Demon's Bite (162243) - other spec
+Essence Break (258860) - other spec
+Eye Beam (198013) - other spec
+Fel Rush (195072) - other spec
+Felblade (232893) - other spec
+Immolation Aura (258920) - other spec
+Demon Blades (203555) - passive, other spec
+Demonic Appetite (206478) - passive, other spec
+Demonic Wards (278386) - passive, other spec
+Immolation Aura (320377) - passive, other spec
+Metamorphosis (191427) - other spec
+Spectral Sight (188501) - other spec
+The Hunt (370965) - other spec
+Mastery: Demonic Presence (185164) - passive, other spec
+Shattered Souls (178940) - passive, other spec
+
+== Vengeance (spec 581) (other spec 581) ==
+Demon Spikes (203720) - other spec
+Demon Spikes (321028) - passive, other spec
+Fel Devastation (212084) - other spec
+Fiery Brand (320962) - passive, other spec
+Fiery Brand (204021) - other spec
+Fracture (263642) - other spec
+Immolation Aura (258920) - other spec
+Immolation Aura (320378) - passive, other spec
+Infernal Strike (189110) - other spec
+Mastery: Fel Blood (321299) - passive, other spec
+Metamorphosis (187827) - other spec
+Sigil of Chains (202138) - other spec
+Sigil of Flame (204596) - other spec
+Sigil of Silence (202137) - other spec
+Sigil of Spite (390163) - other spec
+Soul Carver (207407) - other spec
+Soul Cleave (228477) - other spec
+Spectral Sight (188501) - other spec
+Spirit Bomb (247454) - other spec
+Throw Glaive (204157) - other spec
+Demonic Wards (203513) - passive, other spec
+Mastery: Fel Blood (203747) - passive, other spec
+Riposte (207197) - passive, other spec
+Shattered Souls (204254) - passive, other spec
+Thick Skin (320380) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Devourer, trees 854
+
+== Class talents (42) ==
+Vengeful Retreat (198793) - taken 1/1
+Voidblade (1245412) - taken 1/1
+Sigil of Misery (207684) - taken 1/1
+Vengeful Bonds (320635) passive - not taken
+Unrestrained Fury (320770) passive - taken 1/1
+Shattered Restoration (389824) passive - taken 1/1
+Improved Sigil of Misery (320418) passive - not taken
+Bouncing Glaives (320386) passive - taken 1/1
+Imprison (217832) - taken 1/1
+Charred Warblades (213010) passive - not taken
+Void Nova (1234195) - taken 1/1
+Improved Disrupt (320361) passive - taken 1/1
+Consume Magic (278326) - taken 1/1
+Aldrachi Design (391409) passive - not taken
+Focused Ire (1266296) passive - taken 1/1
+choice: Master of the Glaive (389763) passive OR Champion of the Glaive (429211) passive - not taken
+Disrupting Fury (183782) passive - taken 1/1
+Blazing Path (320416) passive - taken 1/1
+Swallowed Anger (320313) passive - not taken
+Aura of Pain (207347) passive - taken 1/1
+Live by the Glaive (428607) passive - not taken
+Pursuit (320654) passive - taken 1/1
+Soul Rending (204909) passive - taken 2/2
+Felfire Haste (389846) passive - taken 1/1
+Infernal Armor (320331) passive - not taken
+choice: Burn It Out (1266316) passive OR Soul Cleanse (1266496) passive - took Soul Cleanse
+Lost in Darkness (389849) passive - not taken
+Illidari Knowledge (389696) passive - taken 2/2
+Guile (1223171) passive - taken 1/1
+Will of the Illidari (389695) passive - taken 2/2
+Internal Struggle (393822) passive - not taken
+Furious (1266326) passive - taken 1/1
+Remorseless (1266328) passive - taken 1/1
+First In, Last Out (1266497) passive - taken 1/1
+Erratic Felheart (391397) passive - not taken
+Final Breath (1266500) passive - taken 1/1
+Darkness (196718) - not taken
+Demon Muzzle (1266329) passive - taken 1/1
+Soul Splitter (1266330) passive - taken 2/2
+Wings of Wrath (1266493) passive - not taken
+choice: Long Night (389781) passive OR Pitch Black (389783) passive - not taken
+Demonic Resilience (1266307) passive - taken 1/1
+
+== Specialization talents (38) ==
+Void Ray (473728) - taken 1/1
+Soul Immolation (1241937) replaces Immolation Aura (258920) - taken 1/1
+Predator's Thirst (1215617) passive - taken 1/1
+choice: Tempered Soul (1246555) passive OR Spontaneous Immolation (1246556) passive - took Spontaneous Immolation
+Void Metamorphosis (471306) passive - taken 1/1
+Feast of Souls (1237270) passive - taken 1/1
+choice: Scythe's Embrace (1246558) passive OR Duty Eternal (1246562) passive - took Scythe's Embrace
+Collapsing Star (1221167) passive - taken 1/1
+Moment of Craving (1238488) passive - taken 1/1
+Gift of the Void (1272847) passive - taken 1/1
+The Hunt (1246167) - not taken
+Entropy (1261684) passive - taken 1/1
+Star Fragments (1240204) passive - taken 1/1
+Eradicate (1226033) passive - taken 1/1
+Soulshaper (1238739) passive - taken 1/1
+Singed Spirit (1272832) passive - not taken
+Sweet Suffering (1244295) passive - taken 2/2
+Second Helping (1239537) passive - taken 1/1
+Umbral Blade (1272842) passive - not taken
+Improved Consume (1272817) passive - taken 1/1
+Sweet Release (1242768) passive - taken 2/2
+Waste Not (1223918) passive - taken 1/1
+Hungering Slash (1239519) passive - not taken
+Voidrage (1242956) passive - not taken
+Focused Ray (1240203) passive - taken 1/1
+Singular Strikes (1272770) passive - not taken
+Demonic Instinct (1247538) passive - not taken
+Devourer's Edge (1244222) passive - taken 2/2
+Rolling Torment (1244237) passive - taken 1/1
+Voidrush (1272422) passive - not taken
+Soulforged Blades (1272432) passive - not taken
+Impending Apocalypse (1227707) passive - taken 1/1
+Calamitous (1242495) passive - taken 1/1
+Voidglare Boon (1240202) passive - taken 1/1
+Devourer's Bite (1240201) passive - not taken
+choice: Emptiness (1242492) passive OR Soul Glutton (1247534) passive - took Emptiness
+Voidpurge (1244220) passive - taken 1/1
+choice: Midnight (1242486) passive OR Midnight (1250088) passive OR Midnight (1250094) passive - not taken
+
+== Talents (2) ==
+? - not taken
+choice: hero tree Annihilator OR hero tree Void-Scarred - not taken
+
+== Hero talents: Annihilator (14) ==
+Voidfall (1253304) passive - taken 1/1
+Swift Erasure (1253668) passive - not taken
+Meteoric Rise (1253377) passive - not taken
+Catastrophe (1253769) passive - not taken
+Phase Shift (1256245) passive - not taken
+choice: Path to Oblivion (1253399) passive OR State of Matter (1253402) passive - not taken
+Mass Acceleration (1256295) passive - not taken
+choice: Doomsayer (1253676) passive OR Harness the Cosmos (1279247) passive - not taken
+Celestial Echoes (1253415) passive - not taken
+Final Hour (1253805) passive - not taken
+Meteoric Fall (1253391) passive - not taken
+Dark Matter (1256307) passive - not taken
+Otherworldly Focus (1253817) passive - not taken
+World Killer (1256353) passive - not taken
+
+== Hero talents: Fel-Scarred (14) ==
+Demonsurge (452402) passive - not taken
+choice: Wave of Debilitation (452403) passive OR Pursuit of Angriness (452404) passive - not taken
+Focused Hatred (452405) passive - not taken
+choice: Set Fire to the Pain (452406) passive OR Improved Soul Rending (452407) passive - not taken
+Blind Focus (1272364) passive - not taken
+Burning Blades (452408) passive - not taken
+Violent Transformation (452409) passive - not taken
+Enduring Torment (452410) passive - not taken
+Undying Embers (1272405) passive - not taken
+Untethered Fury (452411) passive - not taken
+choice: Student of Suffering (452412) passive OR Flamebound (452413) passive - not taken
+Monster Rising (452414) passive - not taken
+Volatile Instinct (1272453) passive - not taken
+Demonic Intensity (452415) passive - not taken
+
+== Hero talents: Void-Scarred (14) ==
+Voidsurge (452402) passive - taken 1/1
+choice: Wave of Debilitation (452403) passive OR Pursuit of Angriness (452404) passive - not taken
+Focused Hatred (452405) passive - not taken
+choice: Set Fire to the Pain (452406) passive OR Improved Soul Rending (452407) passive - not taken
+Blind Focus (1272364) passive - not taken
+Burning Blades (452408) passive - not taken
+Violent Transformation (452409) passive - not taken
+Enduring Torment (452410) passive - not taken
+Undying Embers (1272405) passive - not taken
+Untethered Fury (452411) passive - not taken
+choice: Student of Suffering (452412) passive OR Flamebound (452413) passive - not taken
+Monster Rising (452414) passive - not taken
+Volatile Instinct (1272453) passive - not taken
+Demonic Intensity (452415) passive - not taken
+
+100 spells listed, 124 talents

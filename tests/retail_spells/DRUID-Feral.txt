@@ -22,8 +22,8 @@ Revive (50769)
 Rip (1079)
 Shred (5221)
 Soothe (2908)
-Stampeding Roar (106898)
-Swipe (213764)
+Stampeding Roar (77764)
+Swipe (106785)
 Thrash (77758)
 Tiger Dash (252216)
 Travel Form (783)
@@ -46,14 +46,14 @@ Celestial Alignment (194223) - other spec
 Force of Nature (205636) - other spec
 Fury of Elune (202770) - other spec
 Incarnation: Chosen of Elune (102560) - other spec
-Moonfire (326646) - passive, other spec
 New Moon (274281) - other spec
 Solar Beam (78675) - other spec
 Solar Eclipse (1233346) - other spec
-Starfall (191034) - other spec
 Wild Mushroom (88747) - other spec
 Wrath (190984) - other spec
 Mastery: Astral Invocation (393014) - passive, other spec
+Moonfire (326646) - passive, other spec
+Starfall (191034) - other spec
 Owlkin Frenzy (231042) - passive, other spec
 Stellar Protection (1297521) - passive, other spec
 

@@ -1,0 +1,188 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, WARLOCK level 77, specialization Affliction 265 (DAMAGER)
+
+== Warlock ==
+Burning Rush (111400)
+Corruption (172)
+Create Healthstone (6201)
+Create Soulwell (29893)
+Curse of Weakness (702)
+Drain Life (234153)
+Eye of Kilrogg (126)
+Fear (5782)
+Fel Domination (333889)
+Ritual of Doom (342601)
+Ritual of Summoning (698)
+Shadow Bolt (686)
+Shadow Bulwark (119907)
+Soulstone (20707)
+Subjugate Demon (1098)
+Summon Demon (10) - flyout
+Summon Felhunter (691)
+Summon Imp (688)
+Summon Sayaad (366222)
+Summon Voidwalker (697)
+Unending Breath (5697)
+Unending Resolve (104773)
+Soul Shards (246985) - passive
+
+== Affliction (spec 265) ==
+Agony (980)
+Seed of Corruption (27243)
+Mastery: Potent Afflictions (77215) - passive
+
+== Demonology (spec 266) (other spec 266) ==
+Call Dreadstalkers (104316) - other spec
+Demonbolt (264178) - other spec
+Grimoire: Fel Ravager (1276467) - other spec
+Grimoire: Imp Lord (1276452) - other spec
+Hand of Gul'dan (105174) - other spec
+Implosion (196277) - other spec
+Power Siphon (264130) - other spec
+Summon Demon (10) - other spec, flyout
+Summon Demonic Tyrant (265187) - other spec
+Summon Doomguard (1276672) - other spec
+Demonic Core (267102) - passive, other spec
+Fel Firebolt (334591) - passive, other spec
+Mastery: Master Demonologist (77219) - passive, other spec
+Soulstone (231811) - passive, other spec
+
+== Destruction (spec 267) (other spec 267) ==
+Cataclysm (152108) - other spec
+Channel Demonfire (196447) - other spec
+Chaos Bolt (116858) - other spec
+Conflagrate (17962) - other spec
+Grimoire of Sacrifice (108503) - other spec
+Havoc (80240) - other spec
+Immolate (348) - other spec
+Incinerate (29722) - other spec
+Rain of Fire (1214467) - other spec
+Rain of Fire (5740) - other spec
+Shadowburn (17877) - other spec
+Soul Fire (6353) - other spec
+Soulstone (231811) - passive, other spec
+Summon Infernal (1122) - other spec
+Mastery: Chaotic Energies (77220) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Affliction, trees 720
+
+== Class talents (42) ==
+Fel Domination (333889) - taken 1/1
+Soul Leech (1311653) passive - taken 1/1
+Burning Rush (111400) - taken 1/1
+Fel Pact (386113) passive - not taken
+Demon Skin (219272) passive - taken 2/2
+Fel Armor (386124) passive - taken 2/2
+Fiendish Stride (386110) passive - taken 1/1
+Demonic Embrace (288843) passive - taken 1/1
+choice: Nightmare (386648) passive OR Horrify (56244) passive - took Horrify
+Demonic Fortitude (386617) passive - taken 1/1
+Banish (710) - not taken
+Curse of Exhaustion (334275) - not taken
+Curse of Tongues (1714) - not taken
+Infernal Beneficiary (1265810) passive - not taken
+Mortal Coil (6789) - not taken
+Pact of the Annihilan (1270693) passive - not taken
+Demonic Circle (268358) passive - not taken
+Pact of the Satyr (1270691) passive - not taken
+Improved Mortal Coil (1265816) passive - not taken
+Dark Pact (108416) - not taken
+Foul Mouth (1265813) passive - not taken
+Empowered Healthstone (1271699) passive - not taken
+Abyss Walker (389609) passive - not taken
+Fortified Soul (1271694) passive - not taken
+Teachings of the Black Harvest (385881) passive - not taken
+Gorefiend's Avarice (1270701) passive - not taken
+choice: Ichor of Devils (386664) passive OR Frequent Donor (386686) passive - not taken
+Pact of the Eredar (1270695) passive - not taken
+Pact of the Nathrezim (1270690) passive - not taken
+Demonic Resilience (389590) passive - not taken
+Empowered Drain Life (1271689) passive - not taken
+choice: Strength of Will (317138) passive OR Dark Accord (386659) passive - not taken
+Demonic Gateway (111771) - not taken
+choice: Howl of Terror (5484) OR Shadowfury (30283) - not taken
+Swift Artifice (452902) passive - not taken
+Soul Link (108415) passive - not taken
+Frequent Traveler (1265801) passive - not taken
+Fel Synergy (389367) passive - not taken
+Oppressive Darkness (1270255) passive - not taken
+Pact of Gluttony (386689) passive - not taken
+Soulburn (385899) - not taken
+choice: Blight of Weakness (1271748) OR Blight of Tongues (1271802) - not taken
+
+== Specialization talents (37) ==
+Agony (980) - taken 1/1
+Unstable Affliction (1259790) - not taken
+Seed of Corruption (27243) - taken 1/1
+Nightfall (108558) passive - not taken
+Haunt (48181) - not taken
+Shared Agony (1259825) passive - not taken
+choice: Improved Shadow Bolt (453080) passive OR Drain Soul (388667) passive - not taken
+Improved Haunt (458034) passive - not taken
+choice: Absolute Corruption (196103) passive OR Siphon Life (452999) passive - not taken
+Cunning Cruelty (453172) passive - not taken
+Withering Bolt (386976) passive - not taken
+Creeping Death (264000) passive - not taken
+Dark Harvest (1257052) - not taken
+Practiced Pestilence (1259811) passive - not taken
+Summon Darkglare (205180) - not taken
+choice: Summoner's Embrace (453105) passive OR Grimoire of Sacrifice (108503) - not taken
+Cull the Weak (1259886) passive - not taken
+Malediction (453087) passive - not taken
+Sudden Onset (1260209) passive - not taken
+Eye Contract (1279521) passive - not taken
+Malefic Grasp (1261149) passive - not taken
+Nether Plating (1280733) passive - not taken
+Sacrolash's Dark Strike (386986) passive - not taken
+Contagion (453096) passive - not taken
+Shard Instability (1260264) passive - not taken
+Niskaran Methods (1279510) passive - not taken
+Potent Soul Shards (1259815) passive - not taken
+Impetuous Wrath (1312998) passive - not taken
+Xavius' Gambit (416615) passive - not taken
+Ravenous Afflictions (459440) passive - not taken
+Seeds of Destruction (1259838) passive - not taken
+Fatal Echoes (1260229) passive - not taken
+Cascading Calamity (1261124) passive - not taken
+Death's Embrace (234876) passive - not taken
+Hedonic Gorging (1311969) passive - not taken
+Sow the Seeds (196226) passive - not taken
+choice: Shadow of Nathreza (1261984) passive OR Shadow of Nathreza (1261990) passive OR Shadow of Nathreza (1261992) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Hellcaller OR hero tree Soul Harvester - not taken
+
+== Hero talents: Hellcaller (14) ==
+Wither (445468) - taken 1/1
+Xalan's Ferocity (440044) passive - not taken
+Blackened Soul (440043) passive - not taken
+Xalan's Cruelty (440040) passive - not taken
+Through the Felvine (1266799) passive - not taken
+choice: Curse of the Satyr (440057) passive OR Aura of Enfeeblement (440059) passive - not taken
+choice: Hatefury Rituals (440048) passive OR Bleakheart Tactics (440051) passive - not taken
+choice: Zevrim's Resilience (440065) passive OR Illhoof's Design (440070) passive - not taken
+Devil Fruit (1266805) passive - not taken
+Mark of Xavius (440046) passive - not taken
+Seeds of Their Demise (440055) passive - not taken
+Mark of Peroth'arn (440045) passive - not taken
+Alzzin's Iniquity (1266803) passive - not taken
+Malevolence (442726) - not taken
+
+== Hero talents: Soul Harvester (14) ==
+Demonic Soul (449614) passive - taken 1/1
+Necrolyte Teachings (449620) passive - not taken
+Soul Anathema (449624) passive - not taken
+Demoniac's Fervor (449629) passive - not taken
+Manifested Avarice (1268884) passive - not taken
+choice: Gorebound Fortitude (449701) passive OR Friends In Dark Places (449703) passive - not taken
+choice: Shared Fate (449704) passive OR Feast of Souls (449706) passive - not taken
+choice: Eternal Servitude (449707) passive OR Gorefiend's Resolve (389623) passive - not taken
+Shared Vessel (1268889) passive - not taken
+Wicked Reaping (449631) passive - not taken
+Quietus (449634) passive - not taken
+Sataiel's Volition (449637) passive - not taken
+Eternal Hunger (1268903) passive - not taken
+Shadow of Death (449638) passive - not taken
+
+85 spells listed, 108 talents

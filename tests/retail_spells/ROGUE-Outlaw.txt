@@ -1,0 +1,200 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, ROGUE level 80, specialization Outlaw 260 (DAMAGER)
+
+== Rogue ==
+Ambush (8676)
+Blind (2094)
+Cheap Shot (1833)
+Cloak of Shadows (31224)
+Crimson Vial (185311)
+Crippling Poison (3408)
+Distract (1725)
+Feint (1966)
+Instant Poison (315584)
+Kick (1766)
+Kidney Shot (408)
+Pick Lock (1804)
+Pick Pocket (921)
+Poisons (66) - flyout
+Sap (6770)
+Shiv (5938)
+Shroud of Concealment (114018)
+Sinister Strike (193315)
+Slice and Dice (315496)
+Sprint (2983)
+Stealth (1784)
+Tricks of the Trade (57934)
+Vanish (1856)
+Wound Poison (8679)
+Safe Fall (1860) - passive
+
+== Outlaw (spec 260) ==
+Adrenaline Rush (13750)
+Between the Eyes (315341)
+Blade Flurry (13877)
+Dispatch (2098)
+Grappling Hook (195457)
+Pistol Shot (185763)
+Roll the Bones (1214909)
+Cut to the Chase (51667) - passive
+Mastery: Main Gauche (76806) - passive
+Restless Blades (79096) - passive
+
+== Assassination (spec 259) (other spec 259) ==
+Crimson Tempest (1247227) - other spec
+Deathmark (360194) - other spec
+Envenom (32645) - other spec
+Fan of Knives (51723) - other spec
+Garrote (703) - other spec
+Kingsbane (385627) - other spec
+Mark for Death (1293340) - other spec
+Mutilate (1329) - other spec
+Poisoned Knife (185565) - other spec
+Poisons (66) - other spec, flyout
+Rupture (1943) - other spec
+Cut to the Chase (51667) - passive, other spec
+Mastery: Potent Assassin (319473) - passive, other spec
+Mastery: Potent Assassin (76803) - passive, other spec
+
+== Subtlety (spec 261) (other spec 261) ==
+Backstab (53) - other spec
+Black Powder (319175) - other spec
+Eviscerate (196819) - other spec
+Gloomblade (200758) - other spec
+Goremaw's Bite (426591) - other spec
+Secret Technique (280719) - other spec
+Shadow Blades (121471) - other spec
+Shadow Dance (185313) - other spec
+Shadowstrike (185438) - other spec
+Shuriken Storm (197835) - other spec
+Shuriken Toss (114014) - other spec
+Cut to the Chase (51667) - passive, other spec
+Mastery: Executioner (76808) - passive, other spec
+Shadow Techniques (196912) - passive, other spec
+Shuriken Storm (1279401) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Outlaw, trees 852
+
+== Class talents (44) ==
+Shiv (5938) - taken 1/1
+Blind (2094) - taken 1/1
+Cloak of Shadows (31224) - taken 1/1
+Toxic Stiletto (1267182) passive - not taken
+Fleet Footed (378813) passive - taken 1/1
+choice: Gouge (1776) OR Airborne Irritant (200733) passive - took Airborne Irritant
+Thrill Seeking (394931) passive - taken 1/1
+Shadowrunner (378807) passive - not taken
+Master Poisoner (378436) passive - not taken
+choice: Elusiveness (79008) passive OR Cheat Death (31230) passive - took Cheat Death
+choice: Tricks of the Trade (57934) OR Blackjack (379005) passive - took Tricks of the Trade
+Improved Wound Poison (319066) passive - not taken
+Nimble Fingers (378427) passive - not taken
+Deadened Nerves (231719) passive - not taken
+Quick Fingers (1267210) passive - taken 1/1
+Improved Sprint (231691) passive - taken 1/1
+Superior Mixture (423701) passive - not taken
+Evasion (5277) - not taken
+Iron Stomach (193546) passive - not taken
+Virulent Poisons (381543) passive - not taken
+Stillshroud (423662) passive - taken 1/1
+Graceful Guile (423647) passive - not taken
+Featherfoot (423683) passive - not taken
+choice: Numbing Poison (5761) OR Atrophic Poison (381637) - not taken
+Deadly Precision (381542) passive - not taken
+Sanguine Vial (1293135) passive - not taken
+Deep Cuts (1267216) passive - taken 1/1
+Unbreakable Stride (400804) passive - not taken
+Danger Sense (1267220) passive - not taken
+Swift Slasher (381988) passive - taken 1/1
+choice: Improved Ambush (381620) passive OR Tight Spender (381621) passive - took Improved Ambush
+Leeching Poison (280716) passive - not taken
+Lethality (382238) passive - not taken
+Recuperator (378996) passive - not taken
+Alacrity (193539) passive - not taken
+Soothing Darkness (393970) passive - not taken
+Vigor (14983) passive - not taken
+Supercharger (470347) passive - not taken
+Subterfuge (108208) passive - not taken
+choice: Thistle Tea (381623) OR Thistle Tea (1298826) - not taken
+Cold Blooded Killer (382245) passive - not taken
+choice: Echoing Reprimand (470669) passive OR Forced Induction (470668) passive - not taken
+Deeper Stratagem (193531) passive - not taken
+Without a Trace (382513) passive - not taken
+
+== Specialization talents (38) ==
+Opportunity (279876) passive - taken 1/1
+choice: Hit and Run (196922) passive OR Combat Stamina (381877) passive - took Hit and Run
+Adrenaline Rush (13750) - taken 1/1
+choice: Retractable Hook (256188) passive OR Blinding Powder (256165) passive - took Retractable Hook
+Expert Duelist (1259498) passive - not taken
+Combat Potency (61329) passive - taken 1/1
+Deadly Pursuit (1259612) passive - not taken
+Precision Shot (428377) passive - not taken
+Crescendo of Violence (1259499) passive - not taken
+Deft Maneuvers (381878) passive - taken 1/1
+Devious Stratagem (394321) passive - not taken
+Fatal Flourish (35551) passive - not taken
+Quick Draw (196938) passive - not taken
+Ruthlessness (14161) passive - not taken
+Blade Rush (271877) - not taken
+Loaded Dice (256170) passive - not taken
+Sleight of Hand (381839) passive - not taken
+Improved Between the Eyes (235484) passive - not taken
+choice: Thief's Versatility (381619) passive OR Flickering Steel (1259492) passive - not taken
+Audacity (381845) passive - not taken
+Heavy Hitter (381885) passive - not taken
+Improved Adrenaline Rush (395422) passive - not taken
+Ace Up Your Sleeve (381828) passive - not taken
+Dancing Steel (272026) passive - not taken
+Find an Opening (1259457) passive - not taken
+Acrobatic Strikes (455143) passive - not taken
+choice: Heightened Rush (1259465) passive OR Menacing Rush (1256630) passive - not taken
+Zero In (1259485) passive - not taken
+Grand Melee (1259469) passive - not taken
+Summarily Dispatched (381990) passive - not taken
+Dragon-Bone Dice (1259481) passive - not taken
+Fan the Hammer (381846) passive - not taken
+Hidden Opportunity (383281) passive - not taken
+Killing Spree (51690) - not taken
+Keep It Rolling (381989) - not taken
+Fast Action (1259480) passive - not taken
+Preparation (1277933) - not taken
+choice: Gravedigger (1265861) passive OR Gravedigger (1265862) passive OR Gravedigger (1265863) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Fatebound OR hero tree Trickster - not taken
+
+== Hero talents: Fatebound (14) ==
+Hand of Fate (452536) passive - taken 1/1
+choice: Chosen's Revelry (1249201) passive OR Tempted Fate (454286) passive - not taken
+Mean Streak (453428) passive - not taken
+choice: Inexorable March (454432) passive OR Death's Arrival (454433) passive - not taken
+Sometimes Lucky (1277030) passive - not taken
+Deal Fate (454419) passive - not taken
+Fate Intertwined (1249215) passive - not taken
+Edge Case (453457) passive - not taken
+Controlled Chaos (1276816) passive - not taken
+Delivered Doom (1249194) passive - not taken
+choice: Overflowing Purse (1249190) passive OR Destiny Defined (454435) passive - not taken
+Rush to the Inevitable (1249204) passive - not taken
+Ravenholdt Mint (1276809) passive - not taken
+Lucky Coin (1248970) passive - not taken
+
+== Hero talents: Trickster (14) ==
+Unseen Blade (441146) passive - taken 1/1
+choice: Smoke (441247) passive OR Mirrors (441250) passive - not taken
+Flawless Form (441321) passive - not taken
+Surprising Strikes (441273) passive - not taken
+Hoodwink (1276626) passive - not taken
+choice: So Tricky (441403) passive OR Don't Be Suspicious (441415) passive - not taken
+choice: Thousand Cuts (441346) passive OR Flickerstrike (441359) passive - not taken
+Flashing Steel (1276630) passive - not taken
+Devious Distractions (441263) passive - not taken
+Disorienting Strikes (441274) passive - not taken
+choice: Cloud Cover (441429) passive OR No Scruples (441398) passive - not taken
+Nimble Flurry (441367) passive - not taken
+Clever Combatant (1276679) passive - not taken
+Coup de Grace (441423) passive - not taken
+
+94 spells listed, 111 talents

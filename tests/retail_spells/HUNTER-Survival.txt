@@ -1,0 +1,191 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, HUNTER level 80, specialization Survival 255 (DAMAGER)
+
+== Hunter ==
+Aspect of the Cheetah (186257)
+Aspect of the Turtle (186265)
+Beast Lore (1462)
+Call Pet (9) - flyout
+Call Myonix (883)
+Call Wolf (83242)
+Call Pet 3 (83243)
+Call Pet 4 (83244)
+Call Pet 5 (83245)
+Command Pet (272651)
+Disengage (781)
+Dismiss Pet (2641)
+Exhilaration (109304)
+Feed Pet (6991)
+Feign Death (5384)
+Flare (1543)
+Freezing Trap (187650)
+Hunter's Mark (257284)
+Kill Command (259489)
+Pet Utility (103) - flyout
+Revive Pet (982)
+Survival of the Fittest (264735)
+Tame Beast (1515)
+Wing Clip (195645)
+
+== Survival (spec 255) ==
+Aspect of the Eagle (186289)
+Eyes of the Beast (321297)
+Harpoon (190925)
+Hatchet Toss (193265)
+Raptor Strike (186270)
+Wildfire Bomb (259495)
+Mastery: Spirit Bond (263135) - passive
+
+== Beast Mastery (spec 253) (other spec 253) ==
+Arcane Shot (185358) - other spec
+Barbed Shot (217200) - other spec
+Bestial Wrath (19574) - other spec
+Cobra Shot (193455) - other spec
+Eyes of the Beast (321297) - other spec
+Intimidation (19577) - other spec
+Wild Thrash (1264359) - other spec
+Exotic Beasts (53270) - passive, other spec
+Mastery: Master of Beasts (76657) - passive, other spec
+
+== Marksmanship (spec 254) (other spec 254) ==
+Aimed Shot (19434) - other spec
+Arcane Shot (185358) - other spec
+Eagle Eye (6197) - other spec
+Explosive Shot (212431) - other spec
+Fetch: Eagle (1232995) - other spec
+Harrier's Cry (466904) - other spec
+Intimidation (474421) - other spec
+Multi-Shot (257620) - other spec
+Rapid Fire (257044) - other spec
+Trueshot (288613) - other spec
+Volley (260243) - other spec
+Air Superiority (470937) - passive, other spec
+Bleak Arrows (467749) - passive, other spec
+Manhunter (1217788) - passive, other spec
+Mastery: Sniper Training (193468) - passive, other spec
+Spotter's Mark (1219616) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Survival, trees 774
+
+== Class talents (44) ==
+Rejuvenating Wind (385539) passive - taken 1/1
+Survival of the Fittest (264735) - taken 1/1
+Posthaste (109215) passive - taken 1/1
+Natural Mending (270581) passive - taken 1/2
+Padded Armor (459450) passive - taken 1/1
+Hunter's Avoidance (384799) passive - taken 1/1
+Wilderness Medicine (343242) passive - not taken
+Combat Experience (1268871) passive - not taken
+Improved Aspect of the Cheetah (1258407) passive - not taken
+Concussive Shot (5116) replaces Wing Clip (195645) - not taken
+Precision Strikes (1267003) passive - not taken
+Muzzle (187707) - not taken
+Serrated Tips (459502) passive - not taken
+Tranquilizing Shot (19801) - not taken
+Pathfinding (378002) passive - not taken
+Disruptive Rounds (343244) passive - not taken
+Improved Feign Death (1258486) passive - not taken
+Misdirection (34477) - not taken
+choice: Kodo Tranquilizer (459983) passive OR Devilsaur Tranquilizer (459991) passive - not taken
+Kindling Flare (459506) passive - not taken
+Trigger Finger (459534) passive - not taken
+choice: Tar Trap (187698) OR Scare Beast (1513) - not taken
+Touch of Grass (1258402) passive - not taken
+Camouflage (199483) - not taken
+No Hard Feelings (459546) passive - not taken
+Improved Aspect of the Turtle (1258485) passive - not taken
+Specialized Arsenal (459542) passive - not taken
+Scout's Instincts (459455) passive - not taken
+Shell Wall (1267218) passive - not taken
+Intimidation (19577) - not taken
+Improved Snaring (1268868) passive - not taken
+Lone Survivor (388039) passive - not taken
+Catlike Reflexes (1258404) passive - not taken
+Binding Shot (109248) - not taken
+choice: Trailblazer (199921) passive OR Moment of Opportunity (459488) passive - not taken
+Cold Feet (1268671) passive - not taken
+choice: Territorial Instincts (459507) passive OR Guttural Roar (1258509) passive - not taken
+Born To Be Wild (266921) passive - not taken
+Keen Eyesight (378004) passive - not taken
+choice: Tar-Coated Bindings (459460) passive OR Horsehair Tether (472729) passive - not taken
+Improved Traps (343247) passive - not taken
+Emergency Salve (459517) passive - not taken
+choice: Roar of Sacrifice (53480) OR Guardian's Hide (1272094) passive - not taken
+Unnatural Causes (459527) passive - not taken
+
+== Specialization talents (37) ==
+Kill Command (259489) replaces Steady Shot (56641) - taken 1/1
+Wildfire Bomb (259495) - taken 1/1
+Raptor Strike (186270) - taken 1/1
+Guerrilla Tactics (264332) passive - taken 1/1
+Tip of the Spear (260285) passive - taken 1/1
+Lunge (378934) passive - taken 1/1
+Boomstick (1261193) - not taken
+Strike as One (1251717) passive - not taken
+choice: Shrapnel Bomb (1253172) passive OR Flamebreak (1253176) passive - not taken
+Bloodseeker (260248) passive - not taken
+Quick Reload (1272136) passive - not taken
+Flanker's Advantage (459964) passive - not taken
+Sic 'Em (1253137) passive - not taken
+Two Against Many (1251718) passive - not taken
+Mongoose Fury (1252708) passive - not taken
+choice: Mongoose Rounds (1253945) passive OR Wildfire Shells (1261229) passive - not taken
+Shellshock (1252931) passive - not taken
+Primal Surge (1272154) passive - not taken
+choice: Bloody Claws (385737) passive OR Wallop (1252738) passive - not taken
+Improved Wildfire Bomb (321290) passive - not taken
+Bonding (1262442) passive - not taken
+Sweeping Spear (378950) passive - not taken
+choice: Vulnerability (1257011) passive OR Blackrock Munitions (462036) passive - not taken
+Outland Venom (459939) passive - not taken
+Explosives Expert (378937) passive - not taken
+Takedown (1250646) - not taken
+Killer Companion (378955) passive - not taken
+Bombardier (1311963) passive - not taken
+Twin Fangs (1272139) passive - not taken
+Savagery (1251790) passive - not taken
+Wildfire Infusion (460198) passive - not taken
+Grenade Juggler (459843) passive - not taken
+Wildfire Imbuement (1252943) passive - not taken
+Flanked (1256938) passive - not taken
+Lethal Calibration (1262409) passive - not taken
+Razor Edge (1253053) passive - not taken
+choice: Raptor Swipe (1259003) passive OR Raptor Swipe (1259017) passive OR Raptor Swipe (1259019) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Pack Leader OR hero tree Sentinel - not taken
+
+== Hero talents: Pack Leader (14) ==
+Howl of the Pack Leader (471876) passive - taken 1/1
+Pack Mentality (472358) passive - not taken
+Dire Summons (472352) passive - not taken
+Better Together (472357) passive - not taken
+choice: Slicked Shoes (472719) passive OR Masterful Call (1268705) passive - not taken
+choice: Ursine Fury (472476) passive OR Sharpened Claws (472524) passive - not taken
+Fury of the Wyvern (472550) passive - not taken
+Hogstrider (472639) passive - not taken
+Lethal Barbs (1264781) passive - not taken
+No Mercy (472660) passive - not taken
+Shell Cover (472707) passive - not taken
+choice: Hoof and Blade (1264797) passive OR Wyvern's Gaze (1264792) passive - not taken
+Sharpened Fangs (1264775) passive - not taken
+Stampede! (472741) passive - not taken
+
+== Hero talents: Sentinel (14) ==
+Sentinel (1253599) passive - taken 1/1
+Don't Look Back (450373) passive - not taken
+Moon's Blessing (1253825) passive - not taken
+Sanctified Armaments (1253831) passive - not taken
+Moonlight Chakram (1264902) passive - not taken
+choice: Stargazer (1253751) passive OR Open Fire (1253807) passive - not taken
+Can't Miss, Won't Miss (1253830) passive - not taken
+Invigorating Pulse (450379) passive - not taken
+choice: Twilight Requiem (1264904) passive OR Stalk and Strike (1266069) passive - not taken
+Arcane Talons (1253846) passive - not taken
+Lunar Calling (1253852) passive - not taken
+choice: Conditioning (1253887) passive OR Scout's Vigil (1253892) passive - not taken
+Radiant Edge (1264903) passive - not taken
+Lunar Storm (1253732) passive - not taken
+
+88 spells listed, 110 talents

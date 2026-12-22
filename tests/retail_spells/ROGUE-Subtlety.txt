@@ -1,0 +1,209 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, ROGUE level 80, specialization Subtlety 261 (DAMAGER)
+
+== Rogue ==
+Atrophic Poison (381637)
+Cheap Shot (1833)
+Cloak of Shadows (31224)
+Crimson Vial (185311)
+Crippling Poison (3408)
+Distract (1725)
+Evasion (5277)
+Eviscerate (196819)
+Feint (1966)
+Instant Poison (315584)
+Kick (1766)
+Kidney Shot (408)
+Pick Lock (1804)
+Pick Pocket (921)
+Poisons (66) - flyout
+Sap (6770)
+Shiv (5938)
+Shroud of Concealment (114018)
+Slice and Dice (315496)
+Sprint (2983)
+Stealth (1784)
+Tricks of the Trade (57934)
+Vanish (1856)
+Wound Poison (8679)
+Safe Fall (1860) - passive
+
+== Subtlety (spec 261) ==
+Backstab (53)
+Black Powder (319175)
+Secret Technique (280719)
+Shadow Blades (121471)
+Shadow Dance (185313)
+Shadowstep (36554)
+Shadowstrike (185438)
+Shuriken Storm (197835)
+Shuriken Toss (114014)
+Cut to the Chase (51667) - passive
+Mastery: Executioner (76808) - passive
+Shadow Techniques (196912) - passive
+
+== Assassination (spec 259) (other spec 259) ==
+Ambush (8676) - other spec
+Crimson Tempest (1247227) - other spec
+Deathmark (360194) - other spec
+Envenom (32645) - other spec
+Fan of Knives (51723) - other spec
+Garrote (703) - other spec
+Kingsbane (385627) - other spec
+Mark for Death (1293340) - other spec
+Mutilate (1329) - other spec
+Poisoned Knife (185565) - other spec
+Poisons (66) - other spec, flyout
+Rupture (1943) - other spec
+Shadowstep (36554) - other spec
+Cut to the Chase (51667) - passive, other spec
+Mastery: Potent Assassin (76803) - passive, other spec
+Mastery: Potent Assassin (319473) - passive, other spec
+
+== Outlaw (spec 260) (other spec 260) ==
+Adrenaline Rush (13750) - other spec
+Ambush (8676) - other spec
+Between the Eyes (315341) - other spec
+Blade Flurry (13877) - other spec
+Blade Rush (271877) - other spec
+Dispatch (2098) - other spec
+Grappling Hook (195457) - other spec
+Keep It Rolling (381989) - other spec
+Killing Spree (51690) - other spec
+Pistol Shot (185763) - other spec
+Preparation (1277933) - other spec
+Roll the Bones (1214909) - other spec
+Shadowstep (36554) - other spec
+Sinister Strike (193315) - other spec
+Cut to the Chase (51667) - passive, other spec
+Mastery: Main Gauche (76806) - passive, other spec
+Restless Blades (79096) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Subtlety, trees 852
+
+== Class talents (44) ==
+Shiv (5938) - taken 1/1
+Blind (2094) - not taken
+Cloak of Shadows (31224) - taken 1/1
+Toxic Stiletto (1267182) passive - not taken
+Fleet Footed (378813) passive - taken 1/1
+choice: Gouge (1776) OR Airborne Irritant (200733) passive - not taken
+Thrill Seeking (394931) passive - taken 1/1
+Shadowrunner (378807) passive - not taken
+Master Poisoner (378436) passive - taken 1/1
+choice: Elusiveness (79008) passive OR Cheat Death (31230) passive - took Cheat Death
+choice: Tricks of the Trade (57934) OR Blackjack (379005) passive - took Tricks of the Trade
+Improved Wound Poison (319066) passive - not taken
+Nimble Fingers (378427) passive - taken 1/1
+Deadened Nerves (231719) passive - not taken
+Quick Fingers (1267210) passive - taken 1/1
+Improved Sprint (231691) passive - taken 1/1
+Superior Mixture (423701) passive - not taken
+Evasion (5277) - taken 1/1
+Iron Stomach (193546) passive - taken 1/1
+Virulent Poisons (381543) passive - not taken
+Stillshroud (423662) passive - taken 1/1
+Graceful Guile (423647) passive - not taken
+Featherfoot (423683) passive - taken 1/1
+choice: Numbing Poison (5761) OR Atrophic Poison (381637) - took Atrophic Poison
+Deadly Precision (381542) passive - taken 1/1
+Sanguine Vial (1293135) passive - not taken
+Deep Cuts (1267216) passive - taken 1/1
+Unbreakable Stride (400804) passive - taken 1/1
+Danger Sense (1267220) passive - taken 1/1
+Swift Slasher (381988) passive - taken 1/1
+choice: Improved Ambush (381620) passive OR Tight Spender (381621) passive - took Improved Ambush
+Leeching Poison (280716) passive - not taken
+Lethality (382238) passive - not taken
+Recuperator (378996) passive - not taken
+Alacrity (193539) passive - not taken
+Soothing Darkness (393970) passive - not taken
+Vigor (14983) passive - not taken
+Supercharger (470347) passive - not taken
+Subterfuge (108208) passive - not taken
+choice: Thistle Tea (381623) OR Thistle Tea (1298826) - not taken
+Cold Blooded Killer (382245) passive - not taken
+choice: Echoing Reprimand (470669) passive OR Forced Induction (470668) passive - not taken
+Deeper Stratagem (193531) passive - not taken
+Without a Trace (382513) passive - not taken
+
+== Specialization talents (41) ==
+Find Weakness (91023) passive - taken 1/1
+Improved Backstab (319949) passive - taken 1/1
+Shadow Blades (121471) - taken 1/1
+Improved Shuriken Storm (319951) passive - taken 1/1
+Premeditation (343160) passive - taken 1/1
+choice: Quick Decisions (382503) passive OR Ephemeral Bond (426563) passive - not taken
+Silent Storm (385722) passive - not taken
+Shrouded in Darkness (382507) passive - taken 1/1
+choice: Shot in the Dark (257505) passive OR Exhilarating Execution (428486) passive - took Shot in the Dark
+choice: Cloaked in Shadows (382515) passive OR Fade to Nothing (382514) passive - not taken
+choice: Night Terrors (277953) passive OR Terrifying Pace (428387) passive - not taken
+Master of Shadows (196976) passive - not taken
+Gloomblade (200758) replaces Backstab (53) - not taken
+Shadow Focus (108209) passive - not taken
+Improved Secret Technique (1279444) passive - not taken
+Relentless Strikes (58423) passive - not taken
+Weaponmaster (193537) passive - not taken
+choice: Planned Execution (382508) passive OR Warning Signs (426555) passive - not taken
+Double Dance (394930) passive - not taken
+Shadowed Finishers (382511) passive - not taken
+Secret Stratagem (394320) passive - not taken
+Shuriken Tornado (1264764) passive - not taken
+Umbral Edge (1281468) passive - not taken
+Deepening Shadows (185314) passive - not taken
+Goremaw's Bite (426591) - not taken
+Veiltouched (382017) passive - not taken
+Replicating Shadows (382506) passive - not taken
+Improved Find Weakness (382512) passive - not taken
+Perforated Veins (382518) passive - not taken
+Lingering Shadow (382524) passive - not taken
+Deeper Daggers (382517) passive - not taken
+Potent Powder (1265952) passive - not taken
+Death Perception (469642) passive - not taken
+Dark Shadow (245687) passive - not taken
+Finality (382525) passive - not taken
+The Rotten (382015) passive - not taken
+Shadowcraft (426594) passive - not taken
+Danse Macabre (382528) passive - not taken
+The First Dance (382505) passive - not taken
+Dark Brew (382504) passive - not taken
+choice: Ancient Arts (1268932) passive OR Ancient Arts (1268936) passive OR Ancient Arts (1268939) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Deathstalker OR hero tree Trickster - took hero tree Trickster
+
+== Hero talents: Deathstalker (14) ==
+Deathstalker's Mark (457052) passive - taken 1/1
+Clear the Witnesses (1248793) passive - not taken
+Hunt Them Down (457054) passive - not taken
+Singular Focus (457055) passive - not taken
+Precise Killer (1272989) passive - not taken
+Quietus Celeris (1273017) passive - not taken
+Unshakeable Drive (1248774) passive - not taken
+Corrupt the Blood (1248785) passive - not taken
+choice: Lingering Darkness (457056) passive OR Symbolic Victory (457062) passive - not taken
+choice: Ethereal Cloak (457022) passive OR Bait and Switch (457034) passive - not taken
+choice: Momentum of Despair (457067) passive OR Follow the Blood (457068) passive - not taken
+choice: Shadewalker (457057) passive OR Shroud of Night (457063) passive - not taken
+Mass Casualty (1273035) passive - not taken
+Darkest Night (457058) passive - not taken
+
+== Hero talents: Trickster (yours) (14) ==
+Unseen Blade (441146) passive - taken 1/1
+choice: Smoke (441247) passive OR Mirrors (441250) passive - not taken
+Flawless Form (441321) passive - taken 1/1
+Surprising Strikes (441273) passive - taken 1/1
+Hoodwink (1276626) passive - not taken
+choice: So Tricky (441403) passive OR Don't Be Suspicious (441415) passive - not taken
+choice: Thousand Cuts (441346) passive OR Flickerstrike (441359) passive - not taken
+Flashing Steel (1276630) passive - not taken
+Devious Distractions (441263) passive - not taken
+Disorienting Strikes (441274) passive - not taken
+choice: Cloud Cover (441429) passive OR No Scruples (441398) passive - not taken
+Nimble Flurry (441367) passive - not taken
+Clever Combatant (1276679) passive - not taken
+Coup de Grace (441423) passive - not taken
+
+100 spells listed, 114 talents

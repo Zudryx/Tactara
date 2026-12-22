@@ -1,0 +1,216 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, PALADIN level 80, specialization Holy 65 (HEALER)
+
+== Paladin ==
+Blessing of Freedom (1044)
+Blinding Light (115750)
+Concentration Aura (317920)
+Consecration (26573)
+Crusader Aura (32223)
+Devotion Aura (465)
+Divine Shield (642)
+Divine Steed (190784)
+Flash of Light (19750)
+Hammer of Justice (853)
+Hand of Reckoning (62124)
+Holy Shock (20473)
+Intercession (391054)
+Judgment (275773)
+Lay on Hands (633)
+Redemption (7328)
+Sense Undead (5502)
+
+== Holy (spec 65) ==
+Absolution (212056)
+Aura Mastery (31821)
+Beacon of Light (53563)
+Cleanse (4987)
+Divine Protection (498)
+Eternal Flame (156322)
+Holy Light (82326)
+Light of Dawn (85222)
+Shield of the Righteous (415091)
+Infusion of Light (53576) - passive
+Mastery: Lightbringer (183997) - passive
+
+== Protection (spec 66) (other spec 66) ==
+Ardent Defender (31850) - other spec
+Avenger's Shield (31935) - other spec
+Blessed Hammer (204019) - other spec
+Blessing of Spellwarding (204018) - other spec
+Cleanse Toxins (213644) - other spec
+Aegis of Light (353367) - passive, other spec
+Aegis of Light (358934) - passive, other spec
+Consecration (327980) - passive, other spec
+Crusader Strike (342348) - passive, other spec
+Guardian of Ancient Kings (86659) - other spec
+Hammer of the Righteous (53595) - other spec
+Holy Bulwark (432459) - other spec
+Judgment (275779) - other spec
+Judgment (315867) - passive, other spec
+Rebuke (96231) - other spec
+Sentinel (389539) - other spec
+Shield of the Righteous (53600) - other spec
+Mastery: Divine Bulwark (76671) - passive, other spec
+Mastery: Divine Bulwark (317907) - passive, other spec
+Riposte (161800) - passive, other spec
+Word of Glory (315921) - passive, other spec
+
+== Retribution (spec 70) (other spec 70) ==
+Avenging Wrath (31884) - other spec
+Blade of Justice (184575) - other spec
+Divine Protection (403876) - other spec
+Divine Storm (53385) - other spec
+Divine Toll (375576) - other spec
+Execution Sentence (343527) - other spec
+Final Verdict (383328) - other spec
+Shield of the Righteous (53600) - other spec
+Templar Strike (407480) - other spec
+Templar's Verdict (85256) - other spec
+Wake of Ashes (255937) - other spec
+Consecrated Blade (404834) - passive, other spec
+Crusader Strike (342348) - passive, other spec
+Instrument of Retribution (404752) - passive, other spec
+Judgment (315867) - passive, other spec
+Mastery: Highlord's Judgment (267316) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Holy, trees 790
+
+== Class talents (52) ==
+Lay on Hands (633) - taken 1/1
+Hammer of Wrath (1241288) passive - not taken
+Auras of the Resolute (385633) passive - taken 1/1
+Empyreal Ward (387791) passive - not taken
+Fist of Justice (234299) passive - not taken
+Blinding Light (115750) - taken 1/1
+Improved Cleanse (393024) passive - taken 1/1
+Turn Evil (10326) - not taken
+A Just Reward (469411) passive - not taken
+Afterimage (385414) passive - taken 1/1
+Guided Prayer (404357) passive - not taken
+Divine Steed (190784) - taken 1/1
+Light's Countenance (469325) passive - not taken
+choice: Wrench Evil (460720) passive OR Stand Against Evil (469317) passive - not taken
+Greater Judgment (231644) passive - taken 1/1
+Holy Reprieve (469445) passive - not taken
+Divine Spurs (469409) passive - not taken
+choice: Steed of Liberty (469304) passive OR Blessing of Freedom (1044) - took Blessing of Freedom
+Armory of Light (1277443) passive - not taken
+Cavalier (230332) passive - taken 1/1
+Obduracy (385427) passive - not taken
+choice: Divine Toll (375576) OR Holy Prism (114165) - not taken
+choice: Echoing Blessings (387801) passive OR Unbound Freedom (305394) passive - not taken
+Sanctified Plates (402964) passive - not taken
+Divine Reach (469476) passive - not taken
+Brought to Light (1265549) passive - not taken
+choice: Divine Resonance (386738) passive OR Quickened Invocation (379391) passive - not taken
+Fear No Evil (1265541) passive - not taken
+Consecrated Ground (204054) passive - not taken
+Blessing of Sacrifice (6940) - not taken
+Blessing of Protection (1022) - not taken
+choice: Sacrifice of the Just (384820) passive OR Recompense (384914) passive - not taken
+Improved Blessing of Protection (384909) passive - not taken
+Holy Aegis (385515) passive - not taken
+choice: Sacred Strength (469337) passive OR Divine Purpose (223817) passive - not taken
+Unbreakable Spirit (114154) passive - not taken
+Lightforged Blessing (406468) passive - not taken
+Lead the Charge (469780) passive - not taken
+choice: Worthy Sacrifice (469279) passive OR Righteous Protection (469321) passive - not taken
+Holy Ritual (199422) passive - not taken
+Blessed Calling (469770) passive - not taken
+Inspired Guard (469439) passive - not taken
+Light's Revocation (146956) passive - not taken
+Faith's Armor (406101) passive - not taken
+Stoicism (469316) passive - not taken
+Seal of Might (385450) passive - not taken
+Vengeful Wrath (1241958) passive - not taken
+Eye for an Eye (469309) passive - not taken
+choice: Golden Path (377128) passive OR Selfless Healer (469434) passive - not taken
+Blessing of Dawn (183416) passive - not taken
+Lightbearer (469416) passive - not taken
+Blessing of Dusk (1241945) passive - not taken
+
+== Specialization talents (45) ==
+Holy Shock (20473) replaces Crusader Strike (35395) - taken 1/1
+Light of Dawn (85222) - taken 1/1
+Infusion of Light (53576) passive - taken 1/1
+Light's Conviction (414073) passive - taken 1/1
+Aura Mastery (31821) - taken 1/1
+Beacon of the Lightbringer (197446) passive - taken 1/1
+Awestruck (417855) passive - taken 1/1
+Unending Light (1271221) passive - not taken
+Extrication (461278) passive - not taken
+Ringing of the Heavens (1241542) passive - not taken
+choice: Moment of Compassion (387786) passive OR Resplendent Light (392902) passive - not taken
+Divine Favor (1270916) passive - not taken
+choice: Unwavering Spirit (392911) passive OR Protection of Tyr (200430) passive - not taken
+Imbued Infusions (392961) passive - not taken
+Light of the Martyr (447985) passive - not taken
+Light's Protection (461243) passive - not taken
+Righteous Judgment (414113) passive replaces Consecration (26573) - not taken
+Saved by the Light (157047) passive - not taken
+Overflowing Light (461244) passive - not taken
+Shining Righteousness (414443) passive - not taken
+choice: Liberation (461287) passive OR Crusader's Might (196926) passive - not taken
+Tirion's Devotion (414720) passive - not taken
+Commanding Light (387781) passive - not taken
+Glistening Radiance (1241805) passive - not taken
+Breaking Dawn (387879) passive - not taken
+Divine Revelations (387808) passive - not taken
+Divine Glimpse (387805) passive - not taken
+Bestow Light (448040) passive - not taken
+choice: Beacon of Faith (156910) OR Beacon of Virtue (200025) replaces Beacon of Light (53563) - not taken
+Empyrean Legacy (1241358) passive - not taken
+Veneration (392938) passive - not taken
+choice: Avenging Wrath (31884) OR Avenging Crusader (216331) - not taken
+Reclamation (415364) passive - not taken
+Seek Deliverance (1271016) passive - not taken
+Pillars of Light (1232616) passive - not taken
+choice: Sanctified Wrath (53376) passive OR Awakening (414195) passive - not taken
+Call of the Righteous (1241511) passive - not taken
+Truth Prevails (461273) passive - not taken
+Divine Overload (1271077) passive - not taken
+Rising Sunlight (1277651) passive - not taken
+Glorious Dawn (461246) passive - not taken
+Seraphic Barrier (1241714) passive - not taken
+choice: Tyr's Deliverance (1241275) passive OR Hand of Divinity (1242008) passive - not taken
+Inflorescence of the Sunwell (392907) passive - not taken
+choice: Beacon of the Savior (1244878) passive OR Beacon of the Savior (1245367) passive OR Beacon of the Savior (1245368) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Herald of the Sun OR hero tree Lightsmith - took hero tree Herald of the Sun
+
+== Hero talents: Herald of the Sun (yours) (14) ==
+Dawnlight (431377) passive - taken 1/1
+choice: Morning Star (431482) passive OR Gleaming Rays (431480) passive - took Gleaming Rays
+Eternal Flame (156322) replaces Word of Glory (85673) - taken 1/1
+Luminosity (431402) passive - taken 1/1
+Endless Gleam (1263787) passive - not taken
+choice: Illumine (431423) passive OR Will of the Dawn (431406) passive - took Illumine
+choice: Blessing of An'she (445200) passive OR Lingering Radiance (431407) passive - took Blessing of An'she
+Sun Sear (431413) passive - taken 1/1
+Solar Grace (431404) passive - not taken
+Aurora (439760) passive - taken 1/1
+Walk Into Light (1263782) passive - taken 1/1
+Second Sunrise (431474) passive - taken 1/1
+Born in Sunlight (1263920) passive - not taken
+Sun's Avatar (431425) passive - taken 1/1
+
+== Hero talents: Lightsmith (14) ==
+Holy Armaments (432459) - taken 1/1
+choice: Rite of Sanctification (433568) OR Rite of Adjuration (433583) - not taken
+Solidarity (432802) passive - not taken
+choice: Divine Guidance (433106) passive OR Blessed Assurance (433015) passive - not taken
+Masterwork (1271387) passive - not taken
+choice: Divine Inspiration (432964) passive OR Forewarning (432804) passive - not taken
+choice: Authoritative Rebuke (469886) passive OR Tempered in Battle (469701) passive - not taken
+Laying Down Arms (432866) passive - not taken
+Hammer and Anvil (433718) passive - not taken
+Valiance (432919) passive - not taken
+Shared Resolve (432821) passive - not taken
+Reflection of Radiance (1271466) passive - not taken
+Resounding Strike (1271553) passive - not taken
+Blessing of the Forge (433011) passive - not taken
+
+92 spells listed, 126 talents

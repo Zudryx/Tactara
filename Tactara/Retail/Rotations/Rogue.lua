@@ -3,10 +3,10 @@
 
 -- Tactara (retail): built-in Rogue rotations.
 --
--- From the Icy Veins Midnight Assassination rotation page (Fatebound, patch
--- 12.1.7, checked December 21 2026), turned into a one-button sequence.
--- Every spell name is the game's own, from /tac probe spells on a level 80
--- Assassination Rogue (tests/retail_spells).
+-- From the Icy Veins Midnight rotation pages for Assassination (Fatebound),
+-- Outlaw and Subtlety (Trickster) (patch 12.1.7, checked December 21 2026),
+-- turned into one-button sequences. Every spell name is the game's own,
+-- from /tac probe spells on a level 80 Rogue (tests/retail_spells).
 --
 -- First version: the key, the AoE button, interrupts and defensives. Tactara
 -- hasn't looked at a Rogue mid-fight yet (/tac probe combat), so there's no
@@ -93,6 +93,164 @@ notes: Garrote and Rupture kept up, Mutilate to build combo points, Envenom to s
 /cast Kidney Shot
 
 # Defensives (orange): suggested in combat when the checks pass.
+[defensive]
+/cast Crimson Vial @health 50
+/cast Feint @health 45
+/cast Evasion @health 35
+/cast Cloak of Shadows @health 30
+]=])
+
+ns.RegisterBuiltin([=[
+name: Rogue - Outlaw
+class: ROGUE
+game: retail
+spec: 260
+notes: Roll the Bones and Adrenaline Rush on cooldown, Sinister Strike to build combo points, Between the Eyes and Dispatch to spend them, Pistol Shot on Opportunity. AoE button: Blade Flurry first. Poisons are yours.
+
+[keypress]
+/startattack [harm,nodead]
+
+[opener]
+/cast Ambush
+    /cast Sinister Strike
+/cast Roll the Bones
+    /cast Sinister Strike
+/cast Adrenaline Rush
+    /cast Sinister Strike
+/cast Sinister Strike
+/cast Sinister Strike
+/cast Between the Eyes
+    /cast Dispatch
+
+# Indented lines are fallbacks: when the first spell can't be cast (not
+# enough Energy, cooldown), the next line is tried. Adrenaline Rush doesn't
+# use the global cooldown, so the line under it goes out in the same press.
+# Tactara doesn't know yet whether the game shows your combo points
+# mid-fight, so the key spends them on a count: about four builders per
+# finisher (Icy Veins: Dispatch and Between the Eyes at 6).
+[loop]
+1x /cast Roll the Bones
+    /cast Sinister Strike
+1x /cast Adrenaline Rush
+    /cast Sinister Strike
+1x /cast Blade Rush
+    /cast Sinister Strike
+1x /cast Keep It Rolling
+    /cast Sinister Strike
+1x /cast Preparation
+    /cast Sinister Strike
+1x /cast Killing Spree
+    /cast Dispatch
+1x /cast Between the Eyes
+    /cast Dispatch
+2x /cast Dispatch
+    /cast Sinister Strike
+1x /cast Pistol Shot
+    /cast Sinister Strike
+7x /cast Sinister Strike
+
+# AoE button (Icy Veins: Blade Flurry whenever a second enemy is in reach).
+[aoe]
+2x /cast Blade Flurry
+    /cast Sinister Strike
+1x /cast Roll the Bones
+    /cast Sinister Strike
+1x /cast Adrenaline Rush
+    /cast Sinister Strike
+1x /cast Blade Rush
+    /cast Sinister Strike
+1x /cast Killing Spree
+    /cast Dispatch
+1x /cast Between the Eyes
+    /cast Dispatch
+2x /cast Dispatch
+    /cast Sinister Strike
+1x /cast Pistol Shot
+    /cast Sinister Strike
+6x /cast Sinister Strike
+
+[interrupt]
+/cast Kick
+/cast Kidney Shot
+
+[defensive]
+/cast Crimson Vial @health 50
+/cast Feint @health 45
+/cast Evasion @health 35
+/cast Cloak of Shadows @health 30
+]=])
+
+ns.RegisterBuiltin([=[
+name: Rogue - Subtlety
+class: ROGUE
+game: retail
+spec: 261
+notes: Shadow Blades and Shadow Dance with Secret Technique, Shadowstrike in Stealth and Shadow Dance, Backstab otherwise, Eviscerate to spend combo points, Goremaw's Bite on cooldown. AoE button: Shuriken Storm and Black Powder. Poisons are yours.
+
+[keypress]
+/startattack [harm,nodead]
+
+# Icy Veins' opener (from Stealth): Shadowstrike, Eviscerate, Goremaw's
+# Bite, Shadow Blades, Shadow Dance and Secret Technique.
+[opener]
+/cast Shadowstrike
+    /cast Backstab
+/cast Eviscerate
+/cast Goremaw's Bite
+    /cast Backstab
+/cast Shadow Blades
+    /cast Shadow Dance
+    /cast Backstab
+/cast Shadow Dance
+    /cast Shadowstrike
+    /cast Backstab
+/cast Secret Technique
+    /cast Eviscerate
+
+# Indented lines are fallbacks: when the first spell can't be cast (not
+# enough Energy, cooldown, not in Stealth), the next line is tried. Shadow
+# Blades and Shadow Dance don't use the global cooldown, so the line under
+# them goes out in the same press. Shadowstrike only works in Stealth or
+# Shadow Dance, so it falls back to Backstab. Tactara doesn't know yet
+# whether the game shows your combo points mid-fight, so the key spends them
+# on a count (Icy Veins: finishers at 6). Eviscerate turns into Coup de
+# Grace by itself for Trickster.
+[loop]
+1x /cast Goremaw's Bite
+    /cast Shadowstrike
+    /cast Backstab
+1x /cast Shadow Blades
+    /cast Shadowstrike
+    /cast Backstab
+1x /cast Shadow Dance
+    /cast Shadowstrike
+    /cast Backstab
+1x /cast Secret Technique
+    /cast Eviscerate
+3x /cast Eviscerate
+    /cast Shadowstrike
+    /cast Backstab
+12x /cast Shadowstrike
+    /cast Backstab
+
+# AoE button (Icy Veins): Shuriken Storm builds, Black Powder spends.
+[aoe]
+1x /cast Goremaw's Bite
+    /cast Shuriken Storm
+1x /cast Shadow Blades
+    /cast Shuriken Storm
+1x /cast Shadow Dance
+    /cast Shuriken Storm
+1x /cast Secret Technique
+    /cast Black Powder
+3x /cast Black Powder
+    /cast Shuriken Storm
+10x /cast Shuriken Storm
+
+[interrupt]
+/cast Kick
+/cast Kidney Shot
+
 [defensive]
 /cast Crimson Vial @health 50
 /cast Feint @health 45

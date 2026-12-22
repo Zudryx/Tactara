@@ -1,0 +1,192 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, PRIEST level 61, specialization Holy 257 (HEALER)
+
+== Priest ==
+Angelic Feather (121536)
+Flash Heal (2061)
+Holy Nova (132157)
+Leap of Faith (73325)
+Levitate (1706)
+Mind Soothe (453)
+Mind Vision (2096)
+Power Word: Fortitude (21562)
+Resurrection (2006)
+Shadow Word: Pain (589)
+Smite (585)
+Focused Will (45243) - passive
+
+== Holy (spec 257) ==
+Apotheosis (200183)
+Divine Hymn (64843)
+Guardian Spirit (47788)
+Holy Word: Sanctify (34861)
+Holy Word: Serenity (2050)
+Mass Resurrection (212036)
+Prayer of Healing (596)
+Prayer of Mending (33076)
+Purify (527)
+Mastery: Echo of Light (77485) - passive
+Serendipity (63733) - passive
+Spirit of Redemption (20711) - passive
+
+== Discipline (spec 256) (other spec 256) ==
+Evangelism (472433) - other spec
+Mass Resurrection (212036) - other spec
+Pain Suppression (33206) - other spec
+Penance (47540) - other spec
+Power Word: Barrier (62618) - other spec
+Power Word: Radiance (194509) - other spec
+Power Word: Shield (17) - other spec
+Purify (527) - other spec
+Ultimate Penitence (421453) - other spec
+Mastery: Grace (271534) - passive, other spec
+Plea (200829) - other spec
+
+== Shadow (spec 258) (other spec 258) ==
+Dispersion (47585) - other spec
+Mind Blast (8092) - other spec
+Mind Flay (15407) - other spec
+Power Word: Shield (17) - other spec
+Shadow Word: Madness (335467) - other spec
+Shadowform (232698) - other spec
+Silence (15487) - other spec
+Tentacle Slam (1227280) - other spec
+Vampiric Embrace (15286) - other spec
+Vampiric Touch (34914) - other spec
+Void Torrent (263165) - other spec
+Voidform (228260) - other spec
+Hallucinations (280752) - passive, other spec
+Mastery: Shadow Weaving (343690) - passive, other spec
+Shadowfiend (34433) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Holy, trees 795
+
+== Class talents (48) ==
+Improved Flash Heal (393870) passive - taken 1/1
+Angelic Feather (121536) - taken 1/1
+Holy Fire (14914) replaces Shadow Word: Pain (589) - not taken
+Holy Nova (132157) - taken 1/1
+Dispel Magic (528) - not taken
+Spiritual Guidance (1250818) passive - not taken
+Psychic Scream (8122) - not taken
+Lightburst (1246549) passive - taken 1/1
+Leap of Faith (73325) - taken 1/1
+Improved Purify (390632) passive - not taken
+Power Infusion (10060) - not taken
+Painful Invocation (1251030) passive - not taken
+choice: Sheer Terror (390919) passive OR Petrifying Scream (55676) passive - not taken
+Surge of Light (109186) passive - taken 1/1
+Body and Soul (64129) passive - not taken
+Mass Dispel (32375) - not taken
+Twins of the Sun Priestess (373466) passive - not taken
+Strength of Resolve (1250820) passive - not taken
+choice: Mind Control (605) OR Dominate Mind (205364) - not taken
+choice: Psychic Voice (196704) passive OR Void Tendrils (1250691) passive - not taken
+Everlasting Light (1249233) passive - not taken
+Move with Grace (390620) passive - not taken
+Mental Agility (341167) passive - not taken
+Twin Disciplines (1251077) passive - not taken
+Dark Enlightenment (1250835) passive - not taken
+False Autonomy (1250806) passive - not taken
+Shackle Horror (9484) - not taken
+Inspiration (390676) passive - not taken
+Binding Heals (368275) passive - not taken
+Shadow Word: Death (32379) - not taken
+Sanguine Teachings (373218) passive - not taken
+Desperate Prayer (19236) - not taken
+Twist of Fate (390972) passive - not taken
+Tithe Evasion (373223) passive - not taken
+Fade (586) - not taken
+Angel's Mercy (238100) passive - not taken
+Protective Light (193063) passive - not taken
+Mindpierce (1251029) passive - not taken
+Spectral Illusion (1250378) passive - not taken
+Improved Fade (390670) passive - not taken
+Light's Inspiration (373450) passive - not taken
+Unwavering Will (373456) passive - not taken
+Spell Warding (390667) passive - not taken
+Phantasm (108942) passive - not taken
+Angelic Bulwark (108945) passive - not taken
+choice: Benevolence (415416) passive OR Focused Power (1249230) passive - not taken
+Phantom Reach (459559) passive - not taken
+Translucent Image (373446) passive - not taken
+
+== Specialization talents (43) ==
+Holy Word: Serenity (2050) - taken 1/1
+Holy Word: Sanctify (34861) - taken 1/1
+Guardian Spirit (47788) - taken 1/1
+Holy Word: Chastise (88625) - not taken
+Prayer of Healing (596) - taken 1/1
+choice: Restitution (391124) passive OR Guardian Angel (200209) passive - took Restitution
+Censure (200199) passive - not taken
+Empyreal Blaze (372616) passive - not taken
+Prayerful Litany (391209) passive - taken 1/1
+Cosmic Ripple (238136) passive - taken 1/1
+Afterlife (196707) passive - not taken
+Voice of Harmony (390994) passive - taken 1/1
+Burning Vehemence (372307) passive - not taken
+Uplifting Words (1250562) passive - taken 1/1
+Cosmic Wave (1248418) passive - not taken
+Divine Hymn (64843) - taken 1/1
+Enlightenment (193155) passive - not taken
+Light's Resurgence (193157) passive - taken 1/1
+Efficient Prayers (1247131) passive - not taken
+Healing Focus (1247166) passive - taken 1/1
+choice: Seraphic Crescendo (419110) passive OR Gales of Song (372370) passive - not taken
+Divine Service (391233) passive - taken 1/1
+Renewed Faith (341997) passive - not taken
+Angelic Touch (1250565) passive - taken 1/1
+Apotheosis (200183) - taken 1/1
+Prayers of the Virtuous (390977) passive - taken 1/1
+choice: Dispersing Light (1215265) passive OR Trail of Light (200128) passive - not taken
+Miracle Worker (235587) passive - not taken
+choice: Eternal Sanctity (1215245) passive OR Divinity (1215241) passive - not taken
+Ultimate Serenity (1246517) passive replaces Holy Word: Sanctify (34861) - not taken
+Say Your Prayers (391186) passive - not taken
+Crisis Management (390954) passive - not taken
+Light of the Naaru (196985) passive - not taken
+Light in the Darkness (471668) passive - not taken
+Prismatic Echoes (390967) passive - not taken
+Desperate Times (391381) passive - not taken
+Radiant Plea (1250684) passive - not taken
+Lightweaver (390992) passive - not taken
+Holy Celerity (1215275) passive - not taken
+Divine Image (392988) passive - not taken
+Lasting Words (471504) passive - not taken
+Epiphany (414553) passive - not taken
+choice: Benediction (1262755) passive OR Benediction (1262758) passive OR Benediction (1262760) passive - not taken
+
+== Hero talents: Archon (14) ==
+Halo (120517) - taken 1/1
+Perfected Form (453917) passive - not taken
+Power Surge (453109) passive - not taken
+Manifested Power (453783) passive - not taken
+Focused Outburst (1272320) passive - not taken
+choice: Shock Pulse (453852) passive OR Incessant Screams (453918) passive - not taken
+Energy Conservation (1272308) passive - not taken
+Empowered Surges (453799) passive - not taken
+choice: Word of Supremacy (453726) passive OR Heightened Alteration (453729) passive - not taken
+choice: Energy Compression (449874) passive OR Sustained Potency (454001) passive - not taken
+Resonant Energy (453845) passive - not taken
+Energy Cycle (453828) passive - not taken
+choice: Realized Potential (1272326) passive OR Spiritwell (1247178) passive - not taken
+Divine Halo (449806) passive - not taken
+
+== Hero talents: Oracle (14) ==
+Guiding Light (1248423) passive - not taken
+Preventive Measures (440662) passive - not taken
+Preemptive Care (440671) passive - not taken
+Waste No Time (440681) passive - not taken
+Words of the Wise (1272352) passive - not taken
+Assured Safety (440766) passive - not taken
+choice: Divine Feathers (440670) passive OR Save the Day (440669) passive - not taken
+Foreseen Circumstances (440738) passive - not taken
+Prophet's Insight (1272359) passive - not taken
+choice: Prophet's Will (433905) passive OR Desperate Measures (458718) passive - not taken
+Prompt Prognosis (1246799) passive - not taken
+Piety (1246802) passive - not taken
+Unfolding Vision (1272363) passive - not taken
+Twinsight (440742) passive - not taken
+
+80 spells listed, 119 talents

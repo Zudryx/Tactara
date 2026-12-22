@@ -1,0 +1,193 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, PRIEST level 61, specialization Discipline 256 (HEALER)
+
+== Priest ==
+Angelic Feather (121536)
+Flash Heal (2061)
+Holy Nova (132157)
+Leap of Faith (73325)
+Levitate (1706)
+Mind Soothe (453)
+Mind Vision (2096)
+Power Word: Fortitude (21562)
+Power Word: Shield (17)
+Psychic Scream (8122)
+Resurrection (2006)
+Shadow Word: Pain (589)
+Smite (585)
+Focused Will (45243) - passive
+
+== Discipline (spec 256) ==
+Evangelism (472433)
+Mass Resurrection (212036)
+Mind Blast (8092)
+Pain Suppression (33206)
+Penance (47540)
+Power Word: Barrier (62618)
+Power Word: Radiance (194509)
+Purify (527)
+Mastery: Grace (271534) - passive
+Plea (200829) - not learned yet
+
+== Holy (spec 257) (other spec 257) ==
+Apotheosis (200183) - other spec
+Divine Hymn (64843) - other spec
+Guardian Spirit (47788) - other spec
+Holy Fire (14914) - other spec
+Holy Word: Chastise (88625) - other spec
+Holy Word: Sanctify (34861) - other spec
+Holy Word: Serenity (2050) - other spec
+Mass Resurrection (212036) - other spec
+Prayer of Healing (596) - other spec
+Prayer of Mending (33076) - other spec
+Purify (527) - other spec
+Mastery: Echo of Light (77485) - passive, other spec
+Serendipity (63733) - passive, other spec
+Spirit of Redemption (20711) - passive, other spec
+
+== Shadow (spec 258) (other spec 258) ==
+Dispersion (47585) - other spec
+Mind Blast (8092) - other spec
+Mind Flay (15407) - other spec
+Shadow Word: Madness (335467) - other spec
+Shadowform (232698) - other spec
+Silence (15487) - other spec
+Tentacle Slam (1227280) - other spec
+Vampiric Embrace (15286) - other spec
+Vampiric Touch (34914) - other spec
+Void Torrent (263165) - other spec
+Voidform (228260) - other spec
+Hallucinations (280752) - passive, other spec
+Mastery: Shadow Weaving (343690) - passive, other spec
+Shadowfiend (34433) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Discipline, trees 795
+
+== Class talents (48) ==
+Improved Flash Heal (393870) passive - taken 1/1
+Angelic Feather (121536) - taken 1/1
+Mind Blast (8092) - taken 1/1
+Holy Nova (132157) - taken 1/1
+Dispel Magic (528) - not taken
+Spiritual Guidance (1250818) passive - not taken
+Psychic Scream (8122) - taken 1/1
+Lightburst (1246549) passive - not taken
+Leap of Faith (73325) - taken 1/1
+Improved Purify (390632) passive - not taken
+Power Infusion (10060) - not taken
+Painful Invocation (1251030) passive - not taken
+choice: Sheer Terror (390919) passive OR Petrifying Scream (55676) passive - not taken
+Surge of Light (109186) passive - taken 1/1
+Body and Soul (64129) passive - not taken
+Mass Dispel (32375) - not taken
+Twins of the Sun Priestess (373466) passive - not taken
+Strength of Resolve (1250820) passive - not taken
+choice: Mind Control (605) OR Dominate Mind (205364) - not taken
+choice: Psychic Voice (196704) passive OR Void Tendrils (1250691) passive - not taken
+Everlasting Light (1249233) passive - not taken
+Move with Grace (390620) passive - not taken
+Mental Agility (341167) passive - not taken
+Twin Disciplines (1251077) passive - not taken
+Dark Enlightenment (1250835) passive - not taken
+False Autonomy (1250806) passive - not taken
+Shackle Horror (9484) - not taken
+Inspiration (390676) passive - not taken
+Binding Heals (368275) passive - not taken
+Shadow Word: Death (32379) - not taken
+Sanguine Teachings (373218) passive - not taken
+Desperate Prayer (19236) - not taken
+Twist of Fate (390972) passive - not taken
+Tithe Evasion (373223) passive - not taken
+Fade (586) - not taken
+Angel's Mercy (238100) passive - not taken
+Protective Light (193063) passive - not taken
+Mindpierce (1251029) passive - not taken
+Spectral Illusion (1250378) passive - not taken
+Improved Fade (390670) passive - not taken
+Light's Inspiration (373450) passive - not taken
+Unwavering Will (373456) passive - not taken
+Spell Warding (390667) passive - not taken
+Phantasm (108942) passive - not taken
+Angelic Bulwark (108945) passive - not taken
+choice: Benevolence (415416) passive OR Focused Power (1249230) passive - not taken
+Phantom Reach (459559) passive - not taken
+Translucent Image (373446) passive - not taken
+
+== Specialization talents (42) ==
+Atonement (81749) passive - taken 1/1
+Power Word: Radiance (194509) - taken 1/1
+Pain Suppression (33206) - taken 1/1
+Power of the Dark Side (198068) passive - taken 1/1
+Light's Promise (322115) passive - taken 1/1
+Sanctuary (231682) passive - taken 1/1
+choice: Pain Transformation (372991) passive OR Protector of the Frail (373035) passive - not taken
+Dark Indulgence (372972) passive - taken 1/1
+Encroaching Shadows (472568) passive - taken 1/1
+choice: Bright Pupil (390684) passive OR Enduring Luminescence (390685) passive - took Bright Pupil
+Shield Discipline (197045) passive - not taken
+choice: Ultimate Penitence (421453) OR Power Word: Barrier (62618) - took Power Word: Barrier
+Painful Punishment (390686) passive - taken 1/1
+Revel in Darkness (373003) passive - taken 1/1
+Holy Ray (372969) passive - taken 1/1
+Lenience (238063) passive - taken 1/1
+Shadow Tap (1235211) passive - taken 1/1
+Purge the Wicked (1250218) passive - taken 1/1
+Castigation (193134) passive - taken 1/1
+Indemnity (373049) passive - not taken
+Pain and Suffering (390689) passive - taken 2/2
+Occultist (1250293) passive - taken 1/1
+Harsh Discipline (373180) passive - not taken
+Evangelism (472433) - taken 1/1
+Abyssal Reverie (373054) passive - not taken
+Divine Procession (472361) passive - not taken
+Inner Focus (390693) passive - taken 1/1
+choice: Archangel (197862) passive OR Mindbender (1280137) passive - not taken
+Shadow Mend (1252217) passive - not taken
+Shadowfiend (34433) passive - not taken
+Greater Smite (1253724) passive - not taken
+Divine Aegis (47515) passive - not taken
+Borrowed Time (390691) passive - taken 2/2
+Blaze of Light (215768) passive - not taken
+Grim Deliverance (1298779) passive - not taken
+Death's Torment (1240364) passive - not taken
+Inescapable Torment (373427) passive - not taken
+Eternal Barrier (238135) passive - not taken
+Weal and Woe (390786) passive - not taken
+Searing Light (1280131) passive - not taken
+Expiation (390832) passive - not taken
+choice: Master the Darkness (1253590) passive OR Master the Darkness (1253845) passive OR Master the Darkness (1253827) passive - not taken
+
+== Hero talents: Oracle (14) ==
+Guiding Light (1248423) passive - not taken
+Preventive Measures (440662) passive - not taken
+Preemptive Care (440671) passive - not taken
+Waste No Time (440681) passive - not taken
+Words of the Wise (1272352) passive - not taken
+Assured Safety (440766) passive - not taken
+choice: Divine Feathers (440670) passive OR Save the Day (440669) passive - not taken
+Foreseen Circumstances (440738) passive - not taken
+Prophet's Insight (1272359) passive - not taken
+choice: Prophet's Will (433905) passive OR Desperate Measures (458718) passive - not taken
+Prompt Prognosis (1246799) passive - not taken
+Piety (1246802) passive - not taken
+Unfolding Vision (1272363) passive - not taken
+Twinsight (440742) passive - not taken
+
+== Hero talents: Voidweaver (14) ==
+Entropic Rift (447444) passive - taken 1/1
+choice: No Escape (451204) passive OR Dark Energy (451018) passive - not taken
+Void Blast (450405) passive - not taken
+Inner Quietus (448278) passive - not taken
+Voidheart (449880) passive - not taken
+Devour Matter (451840) passive - not taken
+choice: Void Empowerment (450138) passive OR Darkening Horizon (449912) passive - not taken
+Voidwraith (451234) passive - not taken
+Touch of the Void (1266856) passive - not taken
+Quickened Pulse (1266845) passive - not taken
+Void Infusion (450612) passive - not taken
+choice: Void Leech (451311) passive OR Embrace the Shadow (451569) passive - not taken
+Overwhelming Shadows (1266883) passive - not taken
+Collapsing Void (448403) passive - not taken
+
+83 spells listed, 118 talents

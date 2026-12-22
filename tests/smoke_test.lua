@@ -144,7 +144,8 @@ if RETAIL then
   -- a small Arms talent tree: a class talent, a spec choice, a hero talent,
   -- the hero tree pick and another specialization's talent
   local SPELLS = { [386164] = "Battle Stance", [260643] = "Skullsplitter", [772] = "Rend",
-    [444767] = "Slayer's Dominance", [23922] = "Shield Slam", [1464] = "Slam", [1680] = "Whirlwind" }
+    [444767] = "Slayer's Dominance", [23922] = "Shield Slam", [1464] = "Slam", [1680] = "Whirlwind",
+    [6343] = "Thunder Clap", [999001] = "Thunder Clap" }
   local getName = C_Spell.GetSpellName
   C_Spell.GetSpellName = function(id) return SPELLS[id] or getName(id) end
   C_Spell.IsSpellPassive = function(id) return id == 444767 end
@@ -155,13 +156,15 @@ if RETAIL then
     [4] = { ID = 4, posX = 1, posY = 4, entryIDs = { 41 }, activeRank = 0, maxRanks = 1, isVisible = false },
     [5] = { ID = 5, posX = 2, posY = 1, entryIDs = { 51 }, activeRank = 0, maxRanks = 2, isVisible = true },
     [6] = { ID = 6, posX = 1, posY = 0, entryIDs = { 61, 62 }, activeEntry = { entryID = 61 }, activeRank = 1, maxRanks = 1, isVisible = true },
+    -- two versions of one spell (Earthquake on the ground or on your target)
+    [7] = { ID = 7, posX = 2, posY = 2, entryIDs = { 71, 72 }, activeEntry = { entryID = 72 }, activeRank = 1, maxRanks = 1, isVisible = true },
   }
-  local ENTRY_SPELL = { [11] = 386164, [21] = 260643, [22] = 772, [31] = 444767, [41] = 23922, [51] = 1464 }
+  local ENTRY_SPELL = { [11] = 386164, [21] = 260643, [22] = 772, [31] = 444767, [41] = 23922, [51] = 1464, [71] = 6343, [72] = 999001 }
   C_ClassTalents = { GetActiveConfigID = function() return 7 end, GetActiveHeroTalentSpec = function() return 50 end }
   C_Traits = {
     GetConfigInfo = function() return { name = "Arms raid", treeIDs = { 9 } } end,
     GetTreeCurrencyInfo = function() return { { traitCurrencyID = 100 }, { traitCurrencyID = 101 } } end,
-    GetTreeNodes = function() return { 1, 2, 3, 4, 5, 6 } end,
+    GetTreeNodes = function() return { 1, 2, 3, 4, 5, 6, 7 } end,
     GetNodeInfo = function(_, id) return NODES[id] end,
     GetNodeCost = function(_, id) return { { ID = (id == 1 or id == 6) and 100 or 101, amount = 1 } } end,
     GetEntryInfo = function(_, e)
@@ -243,6 +246,15 @@ if RETAIL then
     if ns.Parse(ns.builtin[name]).meta.game ~= "retail" then foreverRots[#foreverRots + 1] = name end
   end
   check(#foreverRots == 0, "retail: no WoW Forever rotations registered: " .. table.concat(foreverRots, ", "))
+  -- every specialization has a built-in rotation now: hide Arms's to test a
+  -- specialization that has none yet
+  for i = #ns.builtinOrder, 1, -1 do
+    local name = ns.builtinOrder[i]
+    if ns.builtin[name]:find("\nspec: 71\n", 1, true) then
+      ns.builtin[name] = nil
+      table.remove(ns.builtinOrder, i)
+    end
+  end
   for _, s in ipairs({ "Charge", "Battle Shout", "Mortal Strike" }) do known[s] = true end
   fire("ADDON_LOADED", "Tactara")
   check(#ns.Talents.BuildsForClass("WARRIOR") == 0, "retail: no WoW Forever talent builds")
@@ -279,12 +291,13 @@ if RETAIL then
   local function has(text) return shown and shown:find(text, 1, true) ~= nil end
   check(has("loadout Arms raid") and has("== Class talents (2) ==") and has("Battle Stance (386164) - taken 1/1")
     and has("choice: hero tree Slayer OR hero tree Colossus - took hero tree Slayer")
-    and has("== Specialization talents (2) ==")
+    and has("== Specialization talents (3) ==")
     and has("choice: Skullsplitter (260643) OR Rend (772) - took Rend")
+    and has("choice: Thunder Clap (6343) OR Thunder Clap (999001) - took Thunder Clap (999001)")
     and has("Slam (1464) replaces Whirlwind (1680) - not taken")
     and has("== Hero talents: Slayer (yours) (1) ==") and has("Slayer's Dominance (444767) passive - not taken")
     and has("== Not in this specialization") and has("Shield Slam (23922) - not taken")
-    and has("5 spells listed, 6 talents"),
+    and has("5 spells listed, 7 talents"),
     "retail: /tac probe spells lists every talent, taken or not: " .. tostring(shown and shown:gsub("\n", " // ")))
   local saved = TactaraDB.spellDumps and next(TactaraDB.spellDumps)
   inCombat = true

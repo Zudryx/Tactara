@@ -1,0 +1,224 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, DRUID level 80, specialization Balance 102 (DAMAGER)
+
+== Druid ==
+Barkskin (22812)
+Bear Form (5487)
+Cat Form (768)
+Dash (1850)
+Dreamwalk (193753)
+Entangling Roots (339)
+Ferocious Bite (22568)
+Frenzied Regeneration (22842)
+Growl (6795)
+Mangle (33917)
+Mark of the Wild (1126)
+Moonfire (8921)
+Moonkin Form (24858)
+Prowl (5215)
+Rebirth (20484)
+Regrowth (8936)
+Remove Corruption (2782)
+Revive (50769)
+Shred (5221)
+Soothe (2908)
+Stampeding Roar (106898)
+Starfire (194153)
+Starsurge (78674)
+Sunfire (93402)
+Thrash (77758)
+Travel Form (783)
+Wild Charge (102401)
+Wrath (190984)
+Aquatic Form (276012) - passive
+Flight Form (276029) - passive
+
+== Balance (spec 102) ==
+Celestial Alignment (194223)
+Solar Beam (78675)
+Solar Eclipse (1233346)
+Starfall (191034)
+Mastery: Astral Invocation (393014) - passive
+Owlkin Frenzy (231042) - passive
+Stellar Protection (1297521) - passive
+
+== Feral (spec 103) (other spec 103) ==
+Berserk (106951) - other spec
+Chomp (1244258) - other spec
+Feral Frenzy (274837) - other spec
+Frantic Frenzy (1243807) - other spec
+Incarnation: Avatar of Ashamane (102543) - other spec
+Primal Wrath (285381) - other spec
+Skull Bash (106839) - other spec
+Tiger's Fury (5217) - other spec
+Feline Adept (300349) - passive, other spec
+Feral Instinct (16949) - passive, other spec
+Mastery: Razor Claws (77493) - passive, other spec
+Predatory Swiftness (16974) - passive, other spec
+
+== Guardian (spec 104) (other spec 104) ==
+Bear Form (270100) - passive, other spec
+Berserk (50334) - other spec
+Bristling Fur (155835) - other spec
+Convoke the Spirits (391528) - other spec
+Incarnation: Guardian of Ursoc (102558) - other spec
+Lunar Beam (204066) - other spec
+Maul (6807) - other spec
+Raze (400254) - other spec
+Red Moon (1252871) - other spec
+Sundering Roar (1253799) - other spec
+Survival Instincts (61336) - other spec
+Lightning Reflexes (231065) - passive, other spec
+Mastery: Nature's Guardian (155783) - passive, other spec
+Ursine Adept (300346) - passive, other spec
+
+== Restoration (spec 105) (other spec 105) ==
+Efflorescence (145205) - other spec
+Incarnation: Tree of Life (33891) - other spec
+Ironbark (102342) - other spec
+Lifebloom (33763) - other spec
+Nature's Cure (88423) - other spec
+Nature's Swiftness (132158) - other spec
+Revitalize (212040) - other spec
+Swiftmend (18562) - other spec
+Tranquility (740) - other spec
+Flourish (197721) - passive, other spec
+Grove Guardians (1226140) - passive, other spec
+Mastery: Harmony (77495) - passive, other spec
+Omen of Clarity (113043) - passive, other spec
+Reactive Resin (468146) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Balance, trees 793
+
+== Class talents (53) ==
+Rake (1822) - not taken
+Frenzied Regeneration (22842) - taken 1/1
+Rejuvenation (774) - not taken
+Starfire (194153) - taken 1/1
+Grievous Wounds (474526) passive - not taken
+Swipe (213764) - not taken
+Ursoc's Spirit (449182) passive - taken 1/1
+Wild Growth (48438) - not taken
+Starsurge (78674) - taken 1/1
+Rip (1079) - not taken
+Verdant Heart (301768) passive - taken 1/1
+Remove Corruption (2782) - taken 1/1
+Moonkin Form (24858) - taken 1/1
+Killer Instinct (108299) passive - not taken
+Maim (22570) - not taken
+Ironfur (192081) - not taken
+Improved Barkskin (327993) passive - taken 1/1
+Hibernate (2637) - not taken
+Nurturing Instinct (33873) passive - taken 2/2
+Sunfire (93402) - taken 1/1
+Primal Fury (159286) passive - not taken
+Thick Hide (16931) passive - taken 1/1
+Light of the Sun (202918) passive - taken 1/1
+Natural Recovery (377796) passive - taken 1/1
+Astral Influence (197524) passive - taken 1/1
+choice: Wild Charge (102401) OR Tiger Dash (252216) replaces Dash (1850) - took Wild Charge
+Aessina's Renewal (474678) passive - not taken
+choice: Soothe (2908) OR Cyclone (33786) - took Soothe
+Starlight Conduit (451211) passive - taken 1/1
+Feline Swiftness (131768) passive - taken 1/1
+Well-Honed Instincts (377847) passive - taken 1/1
+Matted Fur (385786) passive - not taken
+Stampeding Roar (106898) - taken 1/1
+Lingering Healing (231040) passive - not taken
+Typhoon (132469) - not taken
+choice: Mass Entanglement (102359) OR Ursol's Vortex (102793) - not taken
+Oakskin (449191) passive - not taken
+Perfectly-Honed Instincts (1213597) passive - not taken
+Instincts of the Claw (449184) passive - not taken
+Lycara's Teachings (378988) passive - not taken
+Lore of the Grove (449185) passive - not taken
+choice: Gale Winds (400142) passive OR Incessant Tempest (400140) passive - not taken
+Gift of the Wild (1262034) passive - not taken
+choice: Incapacitating Roar (99) OR Mighty Bash (5211) - not taken
+Ursine Vigor (377842) passive - not taken
+Improved Stampeding Roar (288826) passive - not taken
+choice: Circle of the Wild (474530) passive OR Circle of the Heavens (474541) passive - not taken
+Lycara's Inspiration (1232897) passive - not taken
+Symbiotic Relationship (474750) - not taken
+Forestwalk (400129) passive - not taken
+Fluid Form (449193) passive - not taken
+Heart of the Wild (1261867) - not taken
+Innervate (29166) - not taken
+
+== Specialization talents (38) ==
+Eclipse (1239669) passive - taken 1/1
+Shooting Stars (202342) passive - taken 1/1
+Solar Beam (78675) - taken 1/1
+Solstice (343647) passive - taken 1/1
+Force of Nature (205636) - not taken
+Twin Moons (279620) passive - taken 1/1
+Improved Eclipse (1240906) passive - taken 1/1
+Nature's Balance (202430) passive - not taken
+Umbral Intensity (383195) passive - taken 1/1
+choice: Aetherial Kindling (327541) passive OR Meteor Storm (1240262) passive - took Aetherial Kindling
+Wild Surges (406890) passive - taken 1/1
+Celestial Alignment (194223) - taken 1/1
+Soul of the Forest (114107) passive - taken 1/1
+Stellar Amplification (450212) passive - taken 1/1
+choice: Whirling Stars (468743) passive OR Orbital Strike (390378) passive - took Whirling Stars
+Touch the Cosmos (450356) passive - not taken
+choice: Sunseeker Mushroom (468936) passive OR Wild Mushroom (88747) - took Sunseeker Mushroom
+choice: Nature's Grace (450347) passive OR Elune's Challenge (1240283) passive - not taken
+Meteorites (1240907) passive - not taken
+Cosmic Rapidity (400059) passive - taken 2/2
+Celestial Fire (1240185) passive - not taken
+Sculpt the Stars (1240188) passive - taken 1/1
+Hail of Stars (469004) passive - not taken
+Starlord (202345) passive - taken 2/2
+Astral Communion (450598) passive - not taken
+Balance of All Things (394048) passive - not taken
+Total Eclipse (1240206) passive - not taken
+choice: Starweaver (393940) passive OR Rattle the Stars (393954) passive - not taken
+Power of Goldrinn (394046) passive - not taken
+choice: Incarnation: Chosen of Elune (102560) OR Convoke the Spirits (391528) - not taken
+choice: Fury of Elune (202770) OR New Moon (274281) - not taken
+choice: Sundered Firmament (394094) passive OR Orbit Breaker (383197) passive - not taken
+Umbral Embrace (393760) passive - not taken
+Harmony of the Heavens (450558) passive - not taken
+Denizen of the Dream (394065) passive - not taken
+Radiant Moonlight (394121) passive - not taken
+Elune's Guidance (393991) passive - not taken
+choice: Ascendant Eclipses (1261564) passive OR Ascendant Eclipses (1261565) passive OR Ascendant Eclipses (1261566) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Elune's Chosen OR hero tree Keeper of the Grove - took hero tree Elune's Chosen
+
+== Hero talents: Elune's Chosen (yours) (14) ==
+Boundless Moonlight (424058) passive - taken 1/1
+Moon Guardian (429520) passive - taken 1/1
+Lunar Insight (429530) passive - taken 1/1
+Glistening Fur (429533) passive - taken 1/1
+Star Cascade (1271206) passive - not taken
+Stellar Command (429668) passive - taken 1/1
+Atmospheric Exposure (429532) passive - taken 1/1
+choice: Moondust (429538) passive OR Elune's Grace (443046) passive - took Elune's Grace
+Penumbral Swell (1271261) passive - not taken
+Lunar Calling (429523) passive - not taken
+choice: The Light of Elune (428655) passive OR Astral Insight (429536) passive - took The Light of Elune
+choice: Arcane Affinity (429540) passive OR Lunation (429539) passive - took Lunation
+Bask in Moonlight (1271305) passive - not taken
+The Eternal Moon (424113) passive - taken 1/1
+
+== Hero talents: Keeper of the Grove (14) ==
+Dream Surge (433831) passive - taken 1/1
+Treants of the Moon (428544) passive - not taken
+Expansiveness (429399) passive - not taken
+Sylvan Beckoning (1264614) passive - not taken
+Protective Growth (433748) passive - not taken
+Dryad's Dance (1264776) passive - not taken
+choice: Power of Nature (428859) passive OR Durability of Nature (429227) passive - not taken
+Cenarius' Might (455797) passive - not taken
+choice: Grove's Inspiration (429402) passive OR Potent Enchantments (429420) passive - not taken
+Spirit of the Thicket (1264899) passive - not taken
+choice: Bounteous Bloom (429215) passive OR Early Spring (428937) passive - not taken
+choice: Power of the Dream (434220) passive OR Control of the Dream (434249) passive - not taken
+Blooming Infusion (429433) passive - not taken
+Harmony of the Grove (428731) passive - not taken
+
+111 spells listed, 120 talents

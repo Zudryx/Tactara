@@ -1,0 +1,216 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, MAGE level 80, specialization Fire 63 (DAMAGER)
+
+== Mage ==
+Alter Time (342245)
+Arcane Explosion (1449)
+Arcane Intellect (1459)
+Blink (1953)
+Cone of Cold (120)
+Conjure Refreshment (190336)
+Counterspell (2139)
+Frost Nova (122)
+Ice Block (45438)
+Invisibility (66)
+Mirror Image (55342)
+Polymorph (118)
+Portal (12) - flyout
+Portal: Boralus (281400)
+Portal: Dalaran - Broken Isles (224871)
+Portal: Dalaran - Northrend (53142)
+Portal: Darnassus (11419)
+Portal: Dornogal (446534)
+Portal: Exodar (32266)
+Portal: Ironforge (11416)
+Portal: Oribos (344597)
+Portal: Shattrath (33691)
+Portal: Stormshield (176246)
+Portal: Stormwind (10059)
+Portal: Theramore (49360)
+Portal: Tol Barad (88345)
+Portal: Valdrakken (395289)
+Portal: Vale of Eternal Blossoms (132620)
+Slow Fall (130)
+Teleport (8) - flyout
+Teleport: Boralus (281403)
+Teleport: Dalaran - Broken Isles (224869)
+Teleport: Dalaran - Northrend (53140)
+Teleport: Darnassus (3565)
+Teleport: Dornogal (446540)
+Teleport: Exodar (32271)
+Teleport: Hall of the Guardian (193759)
+Teleport: Ironforge (3562)
+Teleport: Oribos (344587)
+Teleport: Shattrath (33690)
+Teleport: Stormshield (176248)
+Teleport: Stormwind (3561)
+Teleport: Theramore (49359)
+Teleport: Tol Barad (88342)
+Teleport: Valdrakken (395277)
+Teleport: Vale of Eternal Blossoms (132621)
+Time Warp (80353)
+
+== Fire (spec 63) ==
+Blazing Barrier (235313)
+Combustion (190319)
+Fire Blast (108853)
+Fireball (133)
+Pyroblast (11366)
+Hot Streak (195283) - passive
+Mastery: Ignite (12846) - passive
+
+== Arcane (spec 62) (other spec 62) ==
+Arcane Barrage (44425) - other spec
+Arcane Blast (30451) - other spec
+Arcane Missiles (5143) - other spec
+Arcane Orb (153626) - other spec
+Arcane Pulse (1241462) - other spec
+Arcane Surge (365350) - other spec
+Evocation (12051) - other spec
+Presence of Mind (205025) - other spec
+Prismatic Barrier (235450) - other spec
+Touch of the Magi (321507) - other spec
+Clearcasting (79684) - passive, other spec
+Mastery: Savant (190740) - passive, other spec
+
+== Frost (spec 64) (other spec 64) ==
+Blizzard (190356) - other spec
+Blizzard (1248829) - other spec
+Cold Snap (235219) - other spec
+Flurry (44614) - other spec
+Frostbolt (116) - other spec
+Frostfire Bolt (431044) - other spec
+Frozen Orb (84714) - other spec
+Ice Barrier (11426) - other spec
+Ice Lance (30455) - other spec
+Ray of Frost (205021) - other spec
+Summon Water Elemental (31687) - other spec
+Mastery: Freeze and Shatter (1246752) - passive, other spec
+Shatter (1246769) - passive, other spec
+Winter's End (1247775) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Fire, trees 658
+
+== Class talents (42) ==
+Alter Time (342245) - taken 1/1
+Ice Block (45438) - taken 1/1
+choice: Time Walk (1244087) passive OR Temporal Realignment (1244090) passive - not taken
+Master of Time (342249) passive - taken 1/2
+Winter's Protection (382424) passive - taken 2/2
+Frost Conditioning (1250315) passive - taken 1/1
+Arcane Warding (383092) passive - not taken
+Inspired Intellect (458437) passive - not taken
+Mirror Image (55342) - taken 1/1
+Spellsteal (30449) - not taken
+Quick Witted (382297) passive - not taken
+choice: Dragon's Breath (31661) OR Supernova (157980) - not taken
+Remove Curse (475) - not taken
+Improved Conjuration (1244025) passive - not taken
+Improved Spellsteal (1270827) passive - not taken
+choice: Shimmer (212653) replaces Blink (1953) OR Improved Blink (1244340) passive - not taken
+Improved Counterspell (1270865) passive - not taken
+Overflowing Energy (390218) passive - not taken
+Improved Remove Curse (1270847) passive - not taken
+Greater Invisibility (110959) replaces Invisibility (66) - not taken
+choice: Improved Frost Nova (343183) passive OR Ice Ward (205036) passive - not taken
+Captured Thoughts (1270872) passive - not taken
+Tome of Rhonin (382493) passive - not taken
+Improved Warding (1297073) passive - not taken
+Tome of Antonidas (382490) passive - not taken
+Incantation of Swiftness (382293) passive - not taken
+Master of Escape (210476) passive - not taken
+Charm of Aegwynn (1244105) passive - not taken
+Brainstorm (461261) passive - not taken
+Flow of Time (382268) passive - not taken
+Mana Confluence (1270845) passive - not taken
+Charm of Medivh (1244107) passive - not taken
+Permafrost Bauble (1265517) passive - not taken
+choice: Freezing Cold (386763) passive OR Ice Nova (157997) replaces Cone of Cold (120) - not taken
+Time Manipulation (387807) passive - not taken
+choice: Ring of Frost (113724) OR Mass Polymorph (383121) - not taken
+Energized Barriers (386828) passive - not taken
+Mass Invisibility (414664) - not taken
+Barrier Diffusion (455428) passive - not taken
+Ice Cold (414658) replaces Ice Block (45438) - not taken
+choice: Spatial Manipulation (1244031) passive OR Reflection (1270829) passive - not taken
+Improved Blazing Barrier (321708) passive - not taken
+
+== Specialization talents (39) ==
+Pyroblast (11366) - taken 1/1
+Fire Blast (108853) replaces Fire Blast (319836) - taken 1/1
+Firestarter (205026) passive - not taken
+choice: Flamestrike (2120) OR Flamestrike (1254851) - not taken
+Ignition (1254756) passive - not taken
+Combustion (190319) - taken 1/1
+Fuel the Fire (416094) passive - not taken
+Fervent Flickering (387044) passive - not taken
+Cauterize (86949) passive - not taken
+Meteor (153561) - not taken
+Scorch (2948) - not taken
+Flame On (205029) passive - not taken
+Kindling (1254194) passive - not taken
+Critical Mass (117216) passive - not taken
+Deep Impact (1254857) passive - not taken
+Heat Shimmer (457735) passive - not taken
+Scald (450746) passive - not taken
+Controlled Destruction (383669) passive - not taken
+Mote of Flame (343230) passive - not taken
+Blast Zone (416719) passive - not taken
+Conflagration (1271171) passive - not taken
+Intensifying Flame (416714) passive - not taken
+Spontaneous Combustion (451875) passive - not taken
+Molten Fury (457803) passive - not taken
+Inflame (417467) passive - not taken
+Wildfire (1254828) passive - not taken
+Fevered Incantation (383810) passive - not taken
+Fire's Ire (450831) passive - not taken
+Master of Flame (384174) passive - not taken
+From the Ashes (342344) passive - not taken
+Fiery Rush (383634) passive - not taken
+Flame Accelerant (453282) passive - not taken
+Pyromaniac (451466) passive - not taken
+Burnout (1271177) passive - not taken
+Feel the Burn (383391) passive - not taken
+choice: Slow Burn (383967) passive OR Burn It All (1254512) passive - not taken
+Pyroclasm (269650) passive - not taken
+Cinderstorm (1254865) passive - not taken
+choice: Fired Up (1257343) passive OR Fired Up (1257349) passive OR Fired Up (1257348) passive - not taken
+
+== Talents (2) ==
+choice: hero tree Frostfire OR hero tree Sunfury - took hero tree Sunfury
+Blazing Barrier (235313) - taken 1/1
+
+== Hero talents: Frostfire (14) ==
+Frostfire Bolt (431044) replaces Fireball (133) - taken 1/1
+choice: Imbued Warding (431066) passive OR Meltdown (431131) passive - not taken
+Frostfire Empowerment (431176) passive - not taken
+choice: Elemental Affinity (431067) passive OR Flame and Frost (431112) passive - not taken
+Duality (1262843) passive - not taken
+Heat Sink (1248002) passive - not taken
+choice: Thermal Conditioning (431117) passive OR Severe Temperatures (431189) passive - not taken
+Dualcasting Adept (1248014) passive - not taken
+Molten Chill (1262844) passive - not taken
+Frostfire Infusion (431166) passive - not taken
+Flash Freezeburn (431178) passive - not taken
+Blast Radius (1248016) passive - not taken
+Elemental Conduit (1262845) passive - not taken
+Isothermic Core (431095) passive - not taken
+
+== Hero talents: Sunfury (yours) (14) ==
+Spellfire Spheres (448601) passive - taken 1/1
+Mana Cascade (449293) passive - taken 1/1
+Invocation: Arcane Phoenix (448658) passive - taken 1/1
+Burden of Power (451035) passive - taken 1/1
+Glorious Incandescence (449394) passive - not taken
+choice: Merely a Setback (449330) passive OR Time Twist (1255166) passive - took Merely a Setback
+Codex of the Sunstriders (449382) passive - taken 1/1
+choice: Lessons in Debilitation (449627) passive OR Explosive Potential (1246030) passive - took Lessons in Debilitation
+Pyrocosm (1260673) passive - not taken
+choice: Savor the Moment (449412) passive OR Sunfury Execution (449349) passive - took Savor the Moment
+Ashes of Inspiration (1260272) passive - taken 1/1
+Rondurmancy (449596) passive - taken 1/1
+Spellfire Salvo (1260616) passive - not taken
+Memory of Al'ar (449619) passive - taken 1/1
+
+108 spells listed, 111 talents

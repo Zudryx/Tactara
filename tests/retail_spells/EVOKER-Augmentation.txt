@@ -1,0 +1,202 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, EVOKER level 71, specialization Augmentation 1473 (DAMAGER)
+
+== Evoker ==
+Azure Strike (362969)
+Blessing of the Bronze (364342)
+Cauterizing Flame (374251)
+Emerald Blossom (355913)
+Expunge (365585)
+Fire Breath (357208)
+Fury of the Aspects (390386)
+Hover (358267)
+Landslide (358385)
+Living Flame (361469)
+Obsidian Scales (363916)
+Return (361227)
+Tail Swipe (368970)
+Tip the Scales (370553)
+Verdant Embrace (360995)
+Energizing Flame (400006) - passive
+Permeating Chill (381773) - passive
+Tempered Scales (396571) - passive
+
+== Augmentation (spec 1473) ==
+Bestow Weyrnstone (408233)
+Black Attunement (403264)
+Blistering Scales (360827)
+Breath of Eons (403631)
+Bronze Attunement (403265)
+Ebon Might (395152)
+Eruption (395160)
+Prescience (409311)
+Sense Power (361021)
+Time Skip (404977)
+Upheaval (396286)
+Mastery: Timewalker (406380) - passive
+Nourishing Sands (406041) - passive
+Sands of Time (395153) - passive
+
+== Devastation (spec 1467) (other spec 1467) ==
+Dragonrage (375087) - other spec
+Eternity Surge (359073) - other spec
+Pyre (357211) - other spec
+Quell (351338) - other spec
+Engulfing Blaze (370837) - passive, other spec
+Mastery: Giantkiller (362980) - passive, other spec
+Spellweaver's Dominance (370845) - passive, other spec
+
+== Preservation (spec 1468) (other spec 1468) ==
+Dream Breath (355936) - other spec
+Dream Flight (359816) - other spec
+Echo (364343) - other spec
+Improved Emerald Blossom (365262) - passive, other spec
+Mass Return (361178) - other spec
+Naturalize (360823) - other spec
+Reversion (366155) - other spec
+Rewind (363534) - other spec
+Stasis (370537) - other spec
+Temporal Anomaly (373861) - other spec
+Temporal Barrier (1291636) - other spec
+Time Dilation (357170) - other spec
+Chronal Dynamo (1291522) - passive, other spec
+Essence Burst (369297) - passive, other spec
+Mastery: Life-Binder (363510) - passive, other spec
+Time of Need (368412) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Augmentation, trees 872
+
+== Class talents (48) ==
+Landslide (358385) - taken 1/1
+Obsidian Scales (363916) - taken 1/1
+Expunge (365585) - taken 1/1
+Natural Convergence (369913) passive - taken 1/1
+Heavy Wingbeats (368838) passive - taken 1/1
+Verdant Embrace (360995) - taken 1/1
+Forger of Mountains (375528) passive - not taken
+Innate Magic (375520) passive - taken 2/2
+Obsidian Bulwark (375406) passive - taken 1/1
+Enkindled (375554) passive - taken 2/2
+Scarlet Adaptation (372469) passive - taken 1/1
+Inner Radiance (386405) passive - taken 1/1
+Recall (371806) passive - not taken
+Clobbering Sweep (375443) passive - not taken
+Tailwind (375556) passive - not taken
+Cauterizing Flame (374251) - taken 1/1
+Ancient Flame (369990) passive - taken 1/1
+Tip the Scales (370553) - taken 1/1
+Instinctive Arcana (376164) passive - taken 2/2
+Attuned to the Dream (376930) passive - taken 1/2
+Sleep Walk (360806) - not taken
+Protracted Talons (369909) passive - not taken
+Inherent Resistance (375544) passive - not taken
+Draconic Legacy (376166) passive - taken 1/1
+Extended Flight (375517) passive - taken 2/2
+Bountiful Bloom (370886) passive - not taken
+Regenerative Magic (387787) passive - not taken
+Blast Furnace (375510) passive - not taken
+Exuberance (375542) passive - not taken
+Renewing Blaze (374348) passive - not taken
+Walloping Blow (387341) passive - taken 1/1
+Panacea (387761) passive - not taken
+Stretch Time (410352) passive - not taken
+Unravel (1264378) passive - not taken
+Oppressing Roar (372048) - not taken
+Foci of Life (375574) passive - not taken
+Rescue (370665) - not taken
+Lush Growth (375561) passive - not taken
+Source of Magic (369459) - not taken
+Strike from Above (1267206) passive - not taken
+Leaping Flames (369939) passive - not taken
+Overawe (374346) passive - not taken
+Aerial Mastery (365933) passive - not taken
+Twin Guardian (370888) passive - not taken
+Potent Mana (418101) passive - not taken
+Terror of the Skies (371032) passive - not taken
+choice: Time Spiral (374968) OR Spatial Paradox (406732) - not taken
+Zephyr (374227) - not taken
+
+== Specialization talents (44) ==
+Ebon Might (395152) - taken 1/1
+Eruption (395160) replaces Disintegrate (356995) - taken 1/1
+Essence Burst (396187) passive - taken 1/1
+Quell (351338) - not taken
+Ricocheting Pyroclast (406659) passive - taken 1/1
+Essence Attunement (375722) passive - taken 1/1
+choice: Pupil of Alexstrasza (407814) passive OR Echoing Strike (410784) passive - took Pupil of Alexstrasza
+Upheaval (396286) - taken 1/1
+Breath of Eons (403631) replaces Deep Breath (357210) - taken 1/1
+Defy Fate (404195) passive - taken 1/1
+Ignition Rush (408775) passive - not taken
+Power Nexus (369908) passive - not taken
+Volcanism (406904) passive - taken 1/1
+choice: Perilous Fate (410253) passive OR Chrono Ward (409676) passive - not taken
+Bestow Weyrnstone (408233) - taken 1/1
+Timelessness (412710) - not taken
+Improved Defy Fate (1268881) passive - not taken
+Blistering Scales (360827) - taken 1/1
+Draconic Attunements (403208) passive - taken 1/1
+Prescience (409311) - taken 1/1
+choice: Unyielding Domain (412733) passive OR Tectonic Locus (408002) passive - not taken
+choice: Regenerative Chitin (406907) passive OR Molten Blood (410643) passive - took Molten Blood
+Momentum Shift (408004) passive - taken 1/1
+Aspects' Favor (407243) passive - taken 2/2
+Arcane Reach (454983) passive - taken 1/1
+Fate Mirror (412774) passive - taken 1/1
+Symbiotic Bloom (410685) passive - not taken
+Reactive Hide (409329) passive - not taken
+Font of Magic (408083) passive - not taken
+Hoarded Power (375796) passive - not taken
+Motes of Possibility (409267) passive - taken 1/1
+Anachronism (407869) passive - taken 1/1
+choice: Prolong Life (410687) passive OR Dream of Spring (414969) passive - not taken
+Accretion (407876) passive - not taken
+Imminent Destruction (459537) passive - not taken
+Time Skip (404977) - taken 1/1
+Clairvoyant (1250914) passive - taken 1/1
+Inferno's Blessing (410261) passive - not taken
+Rumbling Earth (459120) passive - not taken
+Plot the Future (407866) passive - not taken
+choice: Tomorrow, Today (412723) passive OR Interwoven Threads (412713) passive replaces Time Skip (404977) - not taken
+Overlord (410260) passive - taken 1/1
+Mighty Inferno (1291457) passive - not taken
+choice: Duplicate (1259173) passive OR Duplicate (1259174) passive OR Duplicate (1259175) passive - not taken
+
+== Talents (2) ==
+? - not taken
+choice: hero tree Chronowarden OR hero tree Scalecommander - not taken
+
+== Hero talents: Chronowarden (14) ==
+Chrono Flame (431442) passive - taken 1/1
+Warp (429483) passive - not taken
+Temporal Burst (431695) passive - not taken
+Reverberations (431615) passive - not taken
+Chronoboon (1260484) passive - not taken
+choice: Temporality (431873) passive OR Motes of Acceleration (432008) passive - not taken
+Nozdormu Adept (431715) passive - not taken
+Chronal Dynamo (1291522) passive - not taken
+Primacy (431657) passive - not taken
+choice: Double-time (431874) passive OR Time Convergence (431984) passive - not taken
+Overclock (1260647) passive - not taken
+Golden Opportunity (432004) passive - not taken
+Instability Matrix (431484) passive - not taken
+Afterimage (431875) passive - not taken
+
+== Hero talents: Scalecommander (14) ==
+Mass Eruption (438587) passive - taken 1/1
+Might of the Black Dragonflight (441705) passive - not taken
+Bombardments (434300) passive - not taken
+Onslaught (441245) passive - not taken
+Command Squadron (1260745) passive - not taken
+Melt Armor (441176) passive - not taken
+Wingleader (441206) passive - not taken
+Unrelenting Siege (441246) passive - not taken
+Concentrated Power (1261448) passive - not taken
+choice: Hardened Scales (441180) passive OR Menacing Presence (441181) passive - not taken
+choice: Extended Battle (441212) passive OR Diverted Power (441219) passive - not taken
+choice: Nimble Flyer (441253) passive OR Slipstream (441257) passive - not taken
+Refined Essence (1261452) passive - not taken
+Maneuverability (433871) passive - not taken
+
+88 spells listed, 122 talents

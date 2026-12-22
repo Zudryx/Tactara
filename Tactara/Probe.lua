@@ -777,7 +777,7 @@ local function TalentEntries(configID, node)
       local old = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(def.overriddenSpellID)
       text = text .. (" replaces %s (%s)"):format(Str(old or "?"), Str(def.overriddenSpellID))
     end
-    out[#out + 1] = { id = entryID, name = Str(name), text = text }
+    out[#out + 1] = { id = entryID, name = Str(name), text = text, spellID = id }
   end
   return out
 end
@@ -846,10 +846,18 @@ local function ListRetailTalents(add)
       local took = n.activeEntry and n.activeEntry.entryID
       local line
       if #entries > 1 then
-        local names, chosen = {}, nil
+        local names, chosen, seen, dup = {}, nil, {}, false
+        for _, e in ipairs(entries) do
+          if seen[e.name] then dup = true end
+          seen[e.name] = true
+        end
         for _, e in ipairs(entries) do
           names[#names + 1] = e.text
-          if e.id == took and rank > 0 then chosen = e.name end
+          if e.id == took and rank > 0 then
+            -- both choices can share a name (Earthquake on the ground or on
+            -- your target): then say which one by its ID
+            chosen = (dup and e.spellID) and ("%s (%s)"):format(e.name, Str(e.spellID)) or e.name
+          end
         end
         line = "choice: " .. table.concat(names, " OR ") .. (chosen and (" - took " .. chosen) or " - not taken")
       else

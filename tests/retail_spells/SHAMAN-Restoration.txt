@@ -1,0 +1,202 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, SHAMAN level 80, specialization Restoration 264 (HEALER)
+
+== Shaman ==
+Ancestral Spirit (2008)
+Astral Recall (556)
+Astral Shift (108271)
+Bloodlust (2825)
+Capacitor Totem (192058)
+Chain Heal (1064)
+Chain Lightning (188443)
+Earth Elemental (198103)
+Earth Shield (974)
+Earthgrab Totem (51485)
+Far Sight (6196)
+Flame Shock (470411)
+Ghost Wolf (2645)
+Gust of Wind (192063)
+Healing Stream Totem (5394)
+Lightning Bolt (188196)
+Lightning Shield (192106)
+Primal Strike (73899)
+Skyfury (462854)
+Water Walking (546)
+Wind Shear (57994)
+Reincarnation (20608) - passive
+
+== Restoration (spec 264) ==
+Ancestral Vision (212048)
+Ascendance (114052)
+Earthliving Weapon (382021)
+Healing Rain (73920)
+Healing Wave (77472)
+Purify Spirit (77130)
+Riptide (61295)
+Water Shield (52127)
+Lava Surge (77756) - passive
+Mastery: Deep Healing (77226) - passive
+
+== Elemental (spec 262) (other spec 262) ==
+Ancestral Swiftness (443454) - other spec
+Ascendance (114050) - other spec
+Earth Shock (8042) - other spec
+Earthquake (462620) - other spec
+Earthquake (61882) - other spec
+Elemental Blast (117014) - other spec
+Flametongue Weapon (318038) - other spec
+Healing Surge (8004) - other spec
+Stormkeeper (191634) - other spec
+Thunderstorm (51490) - other spec
+Thunderstrike Ward (462757) - other spec
+Voltaic Blaze (470057) - other spec
+Call of Fire (378255) - passive, other spec
+Inundate (378776) - passive, other spec
+Lava Surge (77756) - passive, other spec
+Mastery: Elemental Overload (168534) - passive, other spec
+
+== Enhancement (spec 263) (other spec 263) ==
+Ascendance (114051) - other spec
+Crash Lightning (187874) - other spec
+Doom Winds (384352) - other spec
+Feral Lunge (196884) - other spec
+Healing Surge (8004) - other spec
+Lava Lash (60103) - other spec
+Stormstrike (17364) - other spec
+Sundering (197214) - other spec
+Windfury Weapon (33757) - other spec
+Feral Spirit (469314) - passive, other spec
+Maelstrom Weapon (187880) - passive, other spec
+Mastery: Enhanced Elements (77223) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Restoration, trees 786
+
+== Class talents (46) ==
+Chain Heal (1064) - taken 1/1
+Lava Burst (51505) replaces Primal Strike (73899) - not taken
+Chain Lightning (188443) - taken 1/1
+Earth Shield (974) - taken 1/1
+Ancestral Wolf Affinity (382197) passive - not taken
+Fire and Ice (382886) passive - not taken
+choice: Spirit Wolf (260878) passive OR Thunderous Paws (378075) passive - took Spirit Wolf
+Frost Shock (196840) - not taken
+Elemental Orbit (383010) passive - taken 1/1
+choice: Spirit Walk (58875) OR Gust of Wind (192063) - took Gust of Wind
+Astral Shift (108271) - taken 1/1
+Nature's Guardian (30884) passive - taken 1/1
+choice: Encasing Cold (462762) passive OR Arctic Snowstorm (462764) passive - not taken
+Healing Stream Totem (5394) - taken 1/1
+Winds of Al'Akir (382215) passive - not taken
+choice: Planes Traveler (381647) passive OR Astral Bulwark (377933) passive - took Astral Bulwark
+Brimming with Life (381689) passive - taken 1/2
+Wind Shear (57994) - taken 1/1
+Elemental Resistance (462368) passive - taken 1/1
+Earthgrab Totem (51485) replaces Earthbind Totem (2484) - taken 1/1
+Capacitor Totem (192058) - taken 1/1
+Spiritual Awakening (1270375) passive - not taken
+Enhanced Imbues (462796) passive - taken 1/1
+Windveil (355630) passive - taken 1/1
+Refreshing Waters (378211) passive - taken 1/1
+Improved Purify Spirit (383016) passive - taken 1/1
+Static Charge (265046) passive - not taken
+Wind Rush Totem (192077) - not taken
+Earth Elemental (198103) - taken 1/1
+choice: Purge (370) OR Greater Purge (378773) - not taken
+Nature's Fury (381655) passive - not taken
+choice: Ascending Air (462791) passive OR Jet Stream (462817) passive - not taken
+Primordial Bond (1279819) passive - not taken
+Hex (51514) - not taken
+Spiritwalker's Grace (79206) - not taken
+Totemic Projection (108287) - not taken
+Elemental Warding (381650) passive - not taken
+Totemic Focus (382201) passive - not taken
+choice: Graceful Spirit (192088) passive OR Spiritwalker's Aegis (378077) passive - not taken
+Mana Spring (381930) passive - not taken
+choice: Tremor Totem (8143) OR Poison Cleansing Totem (383013) - not taken
+choice: Therazane's Resilience (1217622) passive OR Reactive Warding (462454) passive - not taken
+Voodoo Mastery (204268) passive - not taken
+Nature's Swiftness (378081) - not taken
+Totemic Surge (381867) passive - not taken
+Instinctive Imbuements (1270350) passive - not taken
+
+== Specialization talents (42) ==
+Riptide (61295) - taken 1/1
+Healing Rain (73920) - taken 1/1
+Healing Stream Totem (5394) - taken 1/1
+Soothing Rain (1252874) passive - taken 1/1
+Acid Rain (378443) passive - taken 1/1
+choice: Ascendance (114052) OR Healing Tide Totem (108280) - took Ascendance
+Water Totem Mastery (382030) passive - taken 1/1
+Overflowing Shores (383222) passive - not taken
+Ancestral Vigor (207401) passive - taken 2/2
+choice: First Ascendant (462440) passive OR Preeminence (462443) passive - took First Ascendant
+Resurgence (16196) passive - not taken
+Living Stream (382482) passive - taken 1/1
+Current Control (1253093) passive - taken 1/1
+White Water (462587) passive - taken 1/1
+Wavespeaker's Blessing (381946) passive - not taken
+Quickstream (1253099) passive - taken 1/1
+Rip Current (1254251) passive - not taken
+Crashing Waves (1253090) passive - not taken
+Unleash Life (73685) - not taken
+Torrent (200072) passive - taken 1/1
+Earthliving Weapon (382021) - taken 1/1
+Earthweaver (1254210) passive - not taken
+Deluge (200076) passive - not taken
+Earthen Accord (1271104) passive - not taken
+Tidal Waves (51564) passive - not taken
+Improved Earthliving Weapon (382315) passive - not taken
+choice: Ancestral Reach (382732) passive OR Flow of the Tides (382039) passive - took Flow of the Tides
+Downpour (462486) passive - not taken
+Echo of the Elements (333919) passive - not taken
+Spirit Link Totem (98008) - not taken
+Earthen Harmony (382020) passive - not taken
+Water Expulsion (1253014) passive - not taken
+Ancestral Awakening (382309) passive - not taken
+Tidewaters (462424) passive - not taken
+Undercurrent (382194) passive - not taken
+Spouting Spirits (462383) passive - not taken
+Swelling Tides (1312843) passive - not taken
+Double Dip (1252882) passive - not taken
+Primal Tide Core (382045) passive - not taken
+Coalescing Water (470076) passive - not taken
+Deeply Rooted Elements (378270) passive - not taken
+choice: Stormstream Totem (1267016) passive OR Stormstream Totem (1267093) passive OR Stormstream Totem (1267120) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Farseer OR hero tree Totemic - took hero tree Farseer
+
+== Hero talents: Farseer (yours) (14) ==
+Call of the Ancestors (443450) passive - taken 1/1
+choice: Latent Wisdom (443449) passive OR Ancient Fellowship (443423) passive - took Latent Wisdom
+Elemental Reverb (443418) passive - taken 1/1
+choice: Heed My Call (443444) passive OR Routine Communication (443445) passive - took Heed My Call
+Ancestral Influence (1270446) passive - not taken
+Offering from Beyond (443451) passive - taken 1/1
+Primordial Capacity (443448) passive - taken 1/1
+Spiritwalker's Momentum (443425) passive - taken 1/1
+Windspeaker (1270447) passive - not taken
+choice: Natural Harmony (443442) passive OR Earthen Communion (443441) passive - took Natural Harmony
+Maelstrom Supremacy (443447) passive - taken 1/1
+Final Calling (443446) passive - taken 1/1
+Mystic Knowledge (1270450) passive - not taken
+Ancestral Swiftness (443454) - taken 1/1
+
+== Hero talents: Totemic (14) ==
+Surging Totem (444995) - taken 1/1
+Totemic Rebound (445025) passive - not taken
+choice: Amplification Core (445029) passive OR Oversurge (445030) passive - not taken
+Lively Totems (445034) passive - not taken
+Totemic Momentum (1260644) passive - not taken
+choice: Oversized Totems (445026) passive OR Swift Recall (445027) passive - not taken
+Wind Barrier (445031) passive - not taken
+Splitstream (445035) passive - not taken
+Elemental Attunement (1263288) passive - not taken
+Imbuement Mastery (445028) passive - not taken
+choice: Pulse Capacitor (445032) passive OR Supportive Imbuements (445033) passive - not taken
+choice: Totemic Coordination (445036) passive OR Earthsurge (455590) passive - not taken
+Primal Catalyst (1260874) passive - not taken
+Whirling Elements (445024) passive - not taken
+
+90 spells listed, 117 talents

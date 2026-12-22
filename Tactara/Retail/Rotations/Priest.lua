@@ -3,10 +3,12 @@
 
 -- Tactara (retail): built-in Priest rotations.
 --
--- From the Icy Veins Midnight Shadow rotation page (patch 12.1.7, checked
--- December 21 2026), turned into a one-button sequence. Every spell name is
--- the game's own, from /tac probe spells on a level 61 Shadow Priest
--- (tests/retail_spells).
+-- From the Icy Veins Midnight Shadow rotation page and the Discipline and
+-- Holy damage rotations (patch 12.1.7, checked December 21 2026), turned
+-- into one-button sequences. Every spell name is the game's own, from /tac
+-- probe spells on a level 61 Priest (tests/retail_spells). Discipline and
+-- Holy get the solo damage you level with; healing needs you to pick who to
+-- heal, so that stays with you.
 --
 -- First version: the key, the AoE button, interrupts and defensives. Tactara
 -- hasn't looked at a Priest mid-fight yet (/tac probe combat), so there's no
@@ -116,4 +118,98 @@ notes: Vampiric Touch and Shadow Word: Pain kept up, Shadow Word: Madness to spe
 /cast Vampiric Embrace @health 50
 /cast Desperate Prayer @health 40
 /cast Dispersion @health 25
+]=])
+
+ns.RegisterBuiltin([=[
+name: Priest - Discipline
+class: PRIEST
+game: retail
+spec: 256
+notes: Solo damage for a Discipline Priest: Penance and Mind Blast on cooldown, Shadow Word: Pain kept up, Smite to fill. Penance only goes on an enemy here; Shadow Word: Death is yours to press. Healing your group (Power Word: Shield, Radiance, Flash Heal) is up to you.
+
+# Icy Veins (Discipline leveling guide): Penance on cooldown, Mind Blast on
+# cooldown, Smite to fill. Penance only goes on an enemy ([harm]), so it
+# never heals a friend you have targeted by mistake. Shadow Word: Pain is
+# recast on a count because the game hides your debuffs mid-fight.
+[opener]
+/cast Shadow Word: Pain
+/cast [harm,nodead] Penance
+    /cast Mind Blast
+/cast Mind Blast
+    /cast Smite
+/cast Smite
+
+[loop]
+2x /cast Shadow Word: Pain
+3x /cast [harm,nodead] Penance
+    /cast Mind Blast
+    /cast Smite
+3x /cast Mind Blast
+    /cast Smite
+6x /cast Smite
+
+# AoE button: Holy Nova hits everything around you.
+[aoe]
+2x /cast Shadow Word: Pain
+2x /cast [harm,nodead] Penance
+    /cast Holy Nova
+2x /cast Mind Blast
+    /cast Holy Nova
+5x /cast Holy Nova
+    /cast Smite
+
+[interrupt]
+/cast Psychic Scream
+
+[defensive]
+/cast [@player] Power Word: Shield @health 70
+/cast [@player] Flash Heal @health 45
+/cast Desperate Prayer @health 40
+/cast [@player] Pain Suppression @health 30
+]=])
+
+ns.RegisterBuiltin([=[
+name: Priest - Holy
+class: PRIEST
+game: retail
+spec: 257
+notes: Solo damage for a Holy Priest: Holy Word: Chastise on cooldown, Holy Fire often, Shadow Word: Pain kept up, Smite to fill. AoE button: Holy Nova. Healing your group is up to you.
+
+# Icy Veins' damage rotation: Holy Word: Chastise on cooldown, Holy Fire
+# regularly, Smite to fill; Holy Nova against many enemies.
+[opener]
+/cast Holy Fire
+    /cast Smite
+/cast Holy Word: Chastise
+    /cast Smite
+/cast Shadow Word: Pain
+/cast Smite
+
+[loop]
+1x /cast Holy Word: Chastise
+    /cast Smite
+2x /cast Holy Fire
+    /cast Smite
+2x /cast Shadow Word: Pain
+7x /cast Smite
+
+# AoE button (Icy Veins, 4 or more enemies): Chastise, Holy Fire, then
+# Holy Nova.
+[aoe]
+1x /cast Holy Word: Chastise
+    /cast Holy Nova
+2x /cast Holy Fire
+    /cast Holy Nova
+1x /cast Shadow Word: Pain
+6x /cast Holy Nova
+    /cast Smite
+
+[interrupt]
+/cast Psychic Scream
+
+[defensive]
+/cast [@player] Holy Word: Serenity @health 40
+/cast [@player] Flash Heal @health 50
+/cast Desperate Prayer @health 40
+/cast [@player] Guardian Spirit @health 20
 ]=])

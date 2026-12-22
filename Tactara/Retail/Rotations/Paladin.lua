@@ -3,10 +3,12 @@
 
 -- Tactara (retail): built-in Paladin rotations.
 --
--- From the Icy Veins Midnight Retribution rotation page (patch 12.1.5,
--- checked December 21 2026), turned into a one-button sequence. Every spell
--- name is the game's own, from /tac probe spells on a level 80 Retribution
--- Paladin (tests/retail_spells).
+-- From the Icy Veins Midnight Retribution and Protection rotation pages and
+-- the Holy Paladin leveling guide's damage rotation (patch 12.1.5-12.1.7,
+-- checked December 21 2026), turned into one-button sequences. Every spell
+-- name is the game's own, from /tac probe spells on a level 80 Paladin
+-- (tests/retail_spells). Holy gets the solo damage you level with; healing
+-- needs you to pick who to heal, so that stays with you.
 --
 -- First version: the key, the AoE button, interrupts and defensives. Tactara
 -- hasn't looked at a Paladin mid-fight yet (/tac probe combat), so there's
@@ -111,6 +113,184 @@ notes: Wake of Ashes and Hammer of Light, Divine Toll, Blade of Justice and Judg
 # Defensives (orange): suggested in combat when the checks pass.
 [defensive]
 /cast Word of Glory @health 50
+/cast Divine Protection @health 45
+/cast Divine Shield @health 20
+/cast Lay on Hands @health 15
+]=])
+
+ns.RegisterBuiltin([=[
+name: Paladin - Protection
+class: PALADIN
+game: retail
+spec: 66
+notes: Tank. Shield of the Righteous whenever you have 3 Holy Power, Judgment, Avenger's Shield and Blessed Hammer to build it, Consecration under you, Avenging Wrath and Divine Toll on cooldown. Use your own defensives too: the key doesn't know how much damage you're taking.
+
+[keypress]
+/startattack [harm,nodead]
+
+# Icy Veins' opener: Consecration, Avenging Wrath, Divine Toll and Hammer of
+# Light, Shield of the Righteous twice, Hammer of Wrath, Avenger's Shield.
+[opener]
+/cast Consecration
+    /cast Avenger's Shield
+/cast Avenging Wrath
+    /cast Avenger's Shield
+/cast Divine Toll
+    /cast Judgment
+/cast Divine Toll
+    /cast Shield of the Righteous
+    /cast Blessed Hammer
+/cast Shield of the Righteous
+    /cast Judgment
+/cast Avenger's Shield
+    /cast Blessed Hammer
+
+# Indented lines are fallbacks: when the first spell can't be cast (not
+# enough Holy Power, cooldown), the next line is tried. Shield of the
+# Righteous and Avenging Wrath don't use the global cooldown, so the line
+# under them goes out in the same press. Divine Toll is in twice so Hammer
+# of Light (Templar) follows it; Judgment turns into Hammer of Wrath by
+# itself when it can.
+[loop]
+1x /cast Avenging Wrath
+    /cast Sentinel
+    /cast Judgment
+1x /cast Divine Toll
+    /cast Avenger's Shield
+    /cast Judgment
+1x /cast Divine Toll
+    /cast Shield of the Righteous
+    /cast Judgment
+2x /cast Consecration
+    /cast Judgment
+    /cast Blessed Hammer
+3x /cast Shield of the Righteous
+    /cast Judgment
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+3x /cast Judgment
+    /cast Avenger's Shield
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+3x /cast Avenger's Shield
+    /cast Judgment
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+3x /cast Blessed Hammer
+    /cast Hammer of the Righteous
+    /cast Judgment
+    /cast Consecration
+
+# AoE button: Avenger's Shield on cooldown, more Consecration.
+[aoe]
+1x /cast Avenging Wrath
+    /cast Sentinel
+    /cast Avenger's Shield
+1x /cast Divine Toll
+    /cast Avenger's Shield
+1x /cast Divine Toll
+    /cast Shield of the Righteous
+    /cast Avenger's Shield
+2x /cast Consecration
+    /cast Avenger's Shield
+    /cast Blessed Hammer
+3x /cast Shield of the Righteous
+    /cast Avenger's Shield
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+4x /cast Avenger's Shield
+    /cast Judgment
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+2x /cast Judgment
+    /cast Blessed Hammer
+    /cast Hammer of the Righteous
+3x /cast Blessed Hammer
+    /cast Hammer of the Righteous
+    /cast Consecration
+
+[interrupt]
+/cast Rebuke
+/cast Avenger's Shield
+/cast Hammer of Justice
+/cast Blinding Light
+
+[defensive]
+/cast [@player] Word of Glory @health 50
+/cast Ardent Defender @health 40
+/cast Guardian of Ancient Kings @health 30
+/cast Divine Shield @health 15
+/cast Lay on Hands @health 15
+]=])
+
+ns.RegisterBuiltin([=[
+name: Paladin - Holy
+class: PALADIN
+game: retail
+spec: 65
+notes: Solo damage for a Holy Paladin: Holy Shock and Judgment on cooldown, Shield of the Righteous to spend Holy Power, Consecration on groups. Healing your group is up to you: Holy Shock only goes on an enemy here.
+
+[keypress]
+/startattack [harm,nodead]
+
+[opener]
+/cast [harm,nodead] Holy Shock
+    /cast Judgment
+/cast Judgment
+    /cast Consecration
+/cast Avenging Wrath
+    /cast [harm,nodead] Holy Shock
+/cast Shield of the Righteous
+    /cast Consecration
+
+# Icy Veins' damage rotation: Holy Shock and Judgment on cooldown,
+# Consecration against several enemies, Shield of the Righteous with your
+# Holy Power when no healing is needed. Holy Shock only goes on an enemy
+# ([harm]), so it never heals a friend you have targeted by mistake.
+[loop]
+1x /cast Avenging Wrath
+    /cast [harm,nodead] Holy Shock
+    /cast Judgment
+1x /cast Divine Toll
+    /cast [harm,nodead] Holy Shock
+    /cast Judgment
+1x /cast Holy Prism
+    /cast Judgment
+3x /cast [harm,nodead] Holy Shock
+    /cast Judgment
+    /cast Shield of the Righteous
+3x /cast Judgment
+    /cast [harm,nodead] Holy Shock
+    /cast Shield of the Righteous
+2x /cast Shield of the Righteous
+    /cast [harm,nodead] Holy Shock
+    /cast Judgment
+1x /cast Consecration
+    /cast Judgment
+
+# AoE button: Consecration under the enemies comes first.
+[aoe]
+1x /cast Avenging Wrath
+    /cast Consecration
+1x /cast Divine Toll
+    /cast Consecration
+3x /cast Consecration
+    /cast [harm,nodead] Holy Shock
+    /cast Judgment
+2x /cast [harm,nodead] Holy Shock
+    /cast Judgment
+2x /cast Judgment
+    /cast Shield of the Righteous
+2x /cast Shield of the Righteous
+    /cast Judgment
+
+[interrupt]
+/cast Hammer of Justice
+/cast Blinding Light
+
+[defensive]
+/cast [@player] Eternal Flame @health 50
+/cast [@player] Word of Glory @health 50
 /cast Divine Protection @health 45
 /cast Divine Shield @health 20
 /cast Lay on Hands @health 15

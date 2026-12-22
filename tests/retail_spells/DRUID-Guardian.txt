@@ -1,0 +1,226 @@
+Tactara 0.22.0 (test 107) spellbook. Read only: nothing was cast or changed.
+game 12.1.7 (71586), retail, Interface 120107, DRUID level 80, specialization Guardian 104 (TANK)
+
+== Druid ==
+Barkskin (22812)
+Bear Form (5487)
+Cat Form (768)
+Dash (1850)
+Dreamwalk (193753)
+Entangling Roots (339)
+Ferocious Bite (22568)
+Frenzied Regeneration (22842)
+Growl (6795)
+Ironfur (192081)
+Mangle (33917)
+Mark of the Wild (1126)
+Moonfire (8921)
+Prowl (5215)
+Rake (1822)
+Rebirth (20484)
+Regrowth (8936)
+Remove Corruption (2782)
+Revive (50769)
+Rip (1079)
+Shred (5221)
+Soothe (2908)
+Stampeding Roar (77761)
+Swipe (213764)
+Thrash (77758)
+Travel Form (783)
+Wild Charge (16979)
+Wrath (5176)
+Aquatic Form (276012) - passive
+Flight Form (276029) - passive
+
+== Guardian (spec 104) ==
+Berserk (50334)
+Maul (6807)
+Skull Bash (106839)
+Survival Instincts (61336)
+Lightning Reflexes (231065) - passive
+Mastery: Nature's Guardian (155783) - passive
+Ursine Adept (300346) - passive
+
+== Balance (spec 102) (other spec 102) ==
+Celestial Alignment (194223) - other spec
+Force of Nature (205636) - other spec
+Fury of Elune (202770) - other spec
+Incarnation: Chosen of Elune (102560) - other spec
+New Moon (274281) - other spec
+Solar Beam (78675) - other spec
+Wild Mushroom (88747) - other spec
+Wrath (190984) - other spec
+Mastery: Astral Invocation (393014) - passive, other spec
+Moonfire (326646) - passive, other spec
+Solar Eclipse (1233346) - other spec
+Starfall (191034) - other spec
+Owlkin Frenzy (231042) - passive, other spec
+Stellar Protection (1297521) - passive, other spec
+
+== Feral (spec 103) (other spec 103) ==
+Berserk (106951) - other spec
+Chomp (1244258) - other spec
+Feral Frenzy (274837) - other spec
+Frantic Frenzy (1243807) - other spec
+Incarnation: Avatar of Ashamane (102543) - other spec
+Primal Wrath (285381) - other spec
+Skull Bash (106839) - other spec
+Tiger's Fury (5217) - other spec
+Feline Adept (300349) - passive, other spec
+Feral Instinct (16949) - passive, other spec
+Mastery: Razor Claws (77493) - passive, other spec
+Predatory Swiftness (16974) - passive, other spec
+
+== Restoration (spec 105) (other spec 105) ==
+Efflorescence (145205) - other spec
+Incarnation: Tree of Life (33891) - other spec
+Ironbark (102342) - other spec
+Lifebloom (33763) - other spec
+Nature's Cure (88423) - other spec
+Nature's Swiftness (132158) - other spec
+Revitalize (212040) - other spec
+Swiftmend (18562) - other spec
+Tranquility (740) - other spec
+Flourish (197721) - passive, other spec
+Grove Guardians (1226140) - passive, other spec
+Mastery: Harmony (77495) - passive, other spec
+Omen of Clarity (113043) - passive, other spec
+Reactive Resin (468146) - passive, other spec
+
+==== Talents: every one in your specialization's trees, taken or not ====
+loadout Guardian, trees 793
+
+== Class talents (53) ==
+Rake (1822) - taken 1/1
+Frenzied Regeneration (22842) - taken 1/1
+Rejuvenation (774) - not taken
+Starfire (197628) - not taken
+Grievous Wounds (474526) passive - taken 1/1
+Swipe (213764) - taken 1/1
+Ursoc's Spirit (449182) passive - taken 1/1
+Wild Growth (48438) - not taken
+Starsurge (197626) - not taken
+Rip (1079) - taken 1/1
+Verdant Heart (301768) passive - taken 1/1
+Remove Corruption (2782) - taken 1/1
+Moonkin Form (24858) - not taken
+Killer Instinct (108299) passive - taken 2/2
+Maim (22570) - not taken
+Ironfur (192081) - taken 1/1
+Improved Barkskin (327993) passive - taken 1/1
+Hibernate (2637) - not taken
+Nurturing Instinct (33873) passive - taken 2/2
+Sunfire (93402) - not taken
+Primal Fury (159286) passive - taken 1/1
+Thick Hide (16931) passive - taken 1/1
+Skull Bash (106839) - taken 1/1
+Natural Recovery (377796) passive - not taken
+Astral Influence (197524) passive - not taken
+choice: Wild Charge (102401) OR Tiger Dash (252216) replaces Dash (1850) - took Wild Charge
+Aessina's Renewal (474678) passive - taken 1/1
+choice: Soothe (2908) OR Cyclone (33786) - took Soothe
+Starlight Conduit (451211) passive - not taken
+Feline Swiftness (131768) passive - taken 1/1
+Well-Honed Instincts (377847) passive - taken 1/1
+Matted Fur (385786) passive - not taken
+Stampeding Roar (106898) - taken 1/1
+Lingering Healing (231040) passive - not taken
+Typhoon (132469) - not taken
+choice: Mass Entanglement (102359) OR Ursol's Vortex (102793) - not taken
+Oakskin (449191) passive - not taken
+Perfectly-Honed Instincts (1213597) passive - not taken
+Instincts of the Claw (449184) passive - not taken
+Lycara's Teachings (378988) passive - not taken
+Lore of the Grove (449185) passive - not taken
+choice: Gale Winds (400142) passive OR Incessant Tempest (400140) passive - not taken
+Gift of the Wild (1262034) passive - not taken
+choice: Incapacitating Roar (99) OR Mighty Bash (5211) - not taken
+Ursine Vigor (377842) passive - not taken
+Improved Stampeding Roar (288826) passive - not taken
+choice: Circle of the Wild (474530) passive OR Circle of the Heavens (474541) passive - not taken
+Lycara's Inspiration (1232897) passive - not taken
+Symbiotic Relationship (474750) - not taken
+Forestwalk (400129) passive - not taken
+Fluid Form (449193) passive - not taken
+Heart of the Wild (1261867) - not taken
+Innervate (29166) - not taken
+
+== Specialization talents (40) ==
+Maul (6807) - taken 1/1
+Survival Instincts (61336) - taken 1/1
+Gore (210706) passive - taken 1/1
+Front of the Pack (377835) passive - not taken
+Persistence (1251406) passive - not taken
+choice: Dream of Cenarius (372119) passive OR Dream Guide (1278886) passive - took Dream of Cenarius
+Infected Wounds (345208) passive - not taken
+Innate Resolve (377811) passive - not taken
+Berserk (50334) - taken 1/1
+Vulnerable Flesh (372618) passive - taken 1/1
+Survival of the Fittest (203965) passive - not taken
+Reinvigoration (372945) passive - not taken
+After the Wildfire (371905) passive - not taken
+Memory of Ysera (1250906) passive - not taken
+Scintillating Moonlight (238049) passive - not taken
+choice: Ward of the Forest (1250923) passive OR Brambles (203953) passive - not taken
+Soul of the Forest (158477) passive - not taken
+Natural Resilience (1278789) passive - not taken
+choice: Reinforced Fur (393618) passive OR Bristling Fur (155835) - not taken
+choice: Gift of an Ancient Guardian (1251876) passive OR Guardian of Elune (155578) passive - not taken
+choice: Ursoc's Endurance (393611) passive OR Gory Fur (200854) passive - not taken
+Ursol's Warding (471492) passive - not taken
+choice: Rend and Tear (204053) passive OR Untamed Savagery (372943) passive - not taken
+Raze (400254) replaces Maul (6807) - not taken
+Lunar Beam (204066) - not taken
+Ursoc's Fury (377210) passive - not taken
+Flashing Claws (393427) passive - not taken
+Blood Frenzy (203962) passive - not taken
+Moonless Night (400278) passive - not taken
+Fury of Nature (370695) passive - not taken
+choice: Twin Moonfire (372567) passive OR Red Moon (1252871) replaces Moonfire (8921) - not taken
+choice: Incarnation: Guardian of Ursoc (102558) replaces Berserk (50334) OR Convoke the Spirits (391528) - not taken
+Harnessed Rage (1253035) passive - not taken
+Elune's Favored (370586) passive - not taken
+Killing Blow (1252994) passive - not taken
+Ursoc's Guidance (393414) passive - not taken
+Waking Nightmare (1253461) passive - not taken
+Galactic Guardian (203964) passive - not taken
+Sundering Roar (1253799) - not taken
+choice: Wild Guardian (1269614) passive OR Wild Guardian (1269617) passive OR Wild Guardian (1269619) passive - not taken
+
+== Talents (1) ==
+choice: hero tree Druid of the Claw OR hero tree Elune's Chosen - took hero tree Druid of the Claw
+
+== Hero talents: Druid of the Claw (yours) (14) ==
+Ravage (441583) passive - taken 1/1
+Fount of Strength (441675) passive - taken 1/1
+Dreadful Wound (441809) passive - taken 1/1
+Bestial Strength (441841) passive - taken 1/1
+Limb from Limb (1271540) passive - not taken
+Wildshape Mastery (441678) passive - taken 1/1
+Pack's Endurance (441844) passive - taken 1/1
+choice: Ruthless Aggression (441814) passive OR Killing Strikes (441824) passive - not taken
+Exacerbating Wounds (1271839) passive - taken 1/1
+choice: Strike for the Heart (441845) passive OR Tear Down the Mighty (441846) passive - took Strike for the Heart
+choice: Empowered Shapeshifting (441689) passive OR Wildpower Surge (441691) passive - took Wildpower Surge
+Aggravate Wounds (441829) passive - taken 1/1
+Twin Claw (1271635) passive - not taken
+Claw Rampage (441835) passive - taken 1/1
+
+== Hero talents: Elune's Chosen (14) ==
+Boundless Moonlight (424058) passive - taken 1/1
+Moon Guardian (429520) passive - not taken
+Lunar Insight (429530) passive - not taken
+Glistening Fur (429533) passive - not taken
+Star Cascade (1271206) passive - not taken
+Stellar Command (429668) passive - not taken
+Atmospheric Exposure (429532) passive - not taken
+choice: Moondust (429538) passive OR Elune's Grace (443046) passive - not taken
+Penumbral Swell (1271261) passive - not taken
+Lunar Calling (429523) passive - not taken
+choice: The Light of Elune (428655) passive OR Astral Insight (429536) passive - not taken
+choice: Arcane Affinity (429540) passive OR Lunation (429539) passive - not taken
+Bask in Moonlight (1271305) passive - not taken
+The Eternal Moon (424113) passive - not taken
+
+111 spells listed, 122 talents

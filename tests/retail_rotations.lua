@@ -57,7 +57,7 @@ for fn in io.popen('ls "' .. DUMPS .. '"'):lines() do
         if inTalents then
           -- "Name (id) ... - taken 1/1", "choice: A (id) OR B (id) - took B"
           local took = l:match(" %- took (.+)$")
-          if took then known[took] = true
+          if took then known[(took:gsub(" %(%d+%)$", ""))] = true
           elseif l:find(" %- taken ") then
             local name = l:match("^(.-) %(%d+%)")
             if name then known[name] = true end
