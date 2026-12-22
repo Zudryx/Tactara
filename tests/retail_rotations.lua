@@ -92,6 +92,13 @@ for fn in io.popen('ls "' .. DUMPS .. '/combat"'):lines() do
 end
 
 local SPELL_KIND = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["lit"] = true }
+-- Out of a fight the key repeats its first step until the fight starts, so
+-- that step has to reach the target: a buff on yourself or a spell placed
+-- at your feet would never start it (Stormkeeper alone did, test 109).
+local NO_PULL = { ["Stormkeeper"] = true, ["Soul Immolation"] = true, ["Consecration"] = true,
+  ["Immolation Aura"] = true, ["Sigil of Flame"] = true, ["Sigil of Spite"] = true,
+  ["Death and Decay"] = true, ["Ebon Might"] = true, ["Prescience"] = true, ["Shadowform"] = true,
+  ["Moonkin Form"] = true, ["Bear Form"] = true, ["Cat Form"] = true }
 local AURA_KIND = { ["missing"] = true, ["nodebuff"] = true }
 
 print(("retail rotations: %d"):format(#ns.builtinOrder))
@@ -124,6 +131,14 @@ for _, name in ipairs(ns.builtinOrder) do
         end
       end
     end
+  end
+  local open = rot.sections.opener and rot.sections.opener[1]
+  local lead = open and open.lines[1]
+  if lead then
+    local sp = lead.spells and lead.spells[1]
+    check(not NO_PULL[sp] and not lead.cmd:find("@player") and not lead.cmd:find("@cursor"),
+      ("%s line %d: the opener starts with '%s', which doesn't reach your target, so the key would"
+        .. " repeat it and never start the fight"):format(name, lead.lineNo, lead.cmd))
   end
   -- played by the dumps' characters
   local have = knownBySpec[rot.spec]

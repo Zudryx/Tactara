@@ -33,12 +33,17 @@ spec: 262
 notes: Flame Shock kept up, Lava Burst, Elemental Blast to spend Maelstrom, Stormkeeper and Ascendance on cooldown, Lightning Bolt to fill. AoE button: Earthquake (its targeted version) and Chain Lightning. Keep Lightning Shield and Flametongue Weapon up.
 
 # Icy Veins' opener: Stormkeeper, Lava Burst, Ancestral Swiftness,
-# Ascendance, Lightning Bolt, Lava Burst, Elemental Blast (with Flame Shock
-# early so Lava Burst crits).
+# Ascendance, Lightning Bolt, Lava Burst, Elemental Blast. Out of a fight
+# the key repeats its first step until the fight starts, so it opens with
+# Flame Shock on your target (Stormkeeper alone is a buff on you and would
+# never start it); Flame Shock also makes Lava Burst crit.
 [opener]
-/cast Stormkeeper
 /cast Flame Shock
+    /cast Lightning Bolt
+/cast Stormkeeper
+    /cast Lava Burst
 /cast Lava Burst
+    /cast Lightning Bolt
 /cast Ancestral Swiftness
     /cast Ascendance
 /cast Ascendance

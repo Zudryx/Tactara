@@ -130,9 +130,13 @@ notes: Tank. Shield of the Righteous whenever you have 3 Holy Power, Judgment, A
 
 # Icy Veins' opener: Consecration, Avenging Wrath, Divine Toll and Hammer of
 # Light, Shield of the Righteous twice, Hammer of Wrath, Avenger's Shield.
+# Out of a fight the key repeats its first step until the fight starts, so
+# it pulls with Avenger's Shield first and puts Consecration down after.
 [opener]
+/cast Avenger's Shield
+    /cast Judgment
 /cast Consecration
-    /cast Avenger's Shield
+    /cast Judgment
 /cast Avenging Wrath
     /cast Avenger's Shield
 /cast Divine Toll

@@ -34,13 +34,15 @@ notes: The Hunt and Eye Beam on cooldown, Metamorphosis, Blade Dance and Essence
 
 # Icy Veins' opener: Immolation Aura, The Hunt, Felblade, Immolation Aura,
 # Eye Beam, then Metamorphosis (their Fel Rush and Vengeful Retreat are left
-# to you).
+# to you). Out of a fight the key repeats its first step until the fight
+# starts, so it opens with Felblade (Throw Glaive if it's not ready) to
+# reach your target first.
 [opener]
-/cast Immolation Aura
-    /cast Felblade
-/cast The Hunt
-    /cast Felblade
 /cast Felblade
+    /cast Throw Glaive
+/cast Immolation Aura
+    /cast Chaos Strike
+/cast The Hunt
     /cast Chaos Strike
 /cast Immolation Aura
     /cast Chaos Strike
@@ -132,7 +134,12 @@ notes: Tank. Fracture to build Fury and Soul Fragments, Soul Cleave and Spirit B
 /startattack [harm,nodead]
 
 # Sigils land at your feet ([@player]): you're standing in the enemies.
+# Out of a fight the key repeats its first step until the fight starts, so
+# it opens with Fracture (Throw Glaive from range) to reach your target.
 [opener]
+/cast Fracture
+    /cast Demon's Bite
+    /cast Throw Glaive
 /cast [@player] Sigil of Flame
     /cast Fracture
 /cast Immolation Aura
@@ -245,10 +252,12 @@ notes: Consume and Reap to gather Souls and Fury, Soul Immolation kept up, Voidb
 
 # Icy Veins' opener: Soul Immolation, Consume and Reap until Voidblade, The
 # Hunt and Void Metamorphosis line up, then Void Ray and Collapsing Star.
+# Out of a fight the key repeats its first step until the fight starts, so
+# it opens with Consume on your target and Soul Immolation comes second.
 [opener]
+/cast Consume
 /cast Soul Immolation
     /cast Consume
-/cast Consume
 /cast Reap
     /cast Consume
 /cast Consume
