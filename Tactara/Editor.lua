@@ -17,6 +17,7 @@ local selectedName   -- rotation currently loaded in the editor (nil = new / uns
 local dirty = false
 local deleteArmed = false
 local statusTimer = false
+local textParts = {}         -- what only the text view shows
 
 local MAX_LIST = 10
 
@@ -61,12 +62,15 @@ local function MakeButton(parent, text, width)
   return b
 end
 
+local function InBuilder() return ns.Builder.Available() and TactaraDB.editorView ~= "text" end
+
 local function NewTemplate()
+  if InBuilder() then return ns.Builder.NewText() end
   local class = ns.GetClassToken() or "ANY"
   return table.concat({
     "name: My Rotation",
     "class: " .. class,
-    "# detect: Some Talent Spell",
+    (ns.IS_RETAIL and ns.RetailSpec()) and ("spec: " .. ns.RetailSpec()) or "# detect: Some Talent Spell",
     "",
     "[keypress]",
     "/startattack [harm,nodead]",
@@ -108,6 +112,10 @@ local function UpdateStatus()
   parts[#parts + 1] = ("At your level: main %d opener + %d loop steps, AoE %d + %d%s%s.")
     :format(main.openerCount, main.loopCount, aoe.openerCount, aoe.loopCount,
       aoe.aoeFallback and " (copies [loop])" or "", main.pull and (", pull: " .. main.pull) or "")
+  local stuck = ns.IS_RETAIL and ns.StuckFirstStep(main)
+  if stuck then
+    parts[#parts + 1] = ("|cffffaa00%s may not start a fight: the key repeats step 1 until one does. Put an attack first, or as its fallback.|r"):format(stuck)
+  end
   local warns = {}
   for _, w in ipairs(rot.warnings) do warns[#warns + 1] = w end
   for _, w in ipairs(main.warnings) do warns[#warns + 1] = w end
@@ -185,13 +193,34 @@ local function RefreshList()
   end
 end
 
+-- Put a rotation's text in the window, whichever view is up.
+local function LoadText(text)
+  editBox:SetText(text)
+  editBox:SetCursorPosition(0)
+  if ns.Builder.Available() then ns.Builder.Load(text, true) end
+end
+
+-- Switch between the builder (spell icons) and the text. Same rotation:
+-- each view opens with what the other one has right now, saved or not.
+function Editor.SetView(view)
+  TactaraDB.editorView = view
+  local builder = InBuilder()
+  if builder then
+    editBox:ClearFocus()
+    ns.Builder.Load(editBox:GetText())
+  end
+  for _, part in ipairs(textParts) do part:SetShown(not builder) end
+  ns.Builder.SetShown(builder)
+  buttons.view:SetText(builder and "Text view" or "Builder")
+  buttons.selectall:SetEnabled(not builder)
+end
+
 function Editor.Select(name)
   if dirty and name ~= selectedName then
     ns.Print("Unsaved changes in the editor were discarded.")
   end
   selectedName = name
-  editBox:SetText(ns.GetRotationText(name) or "")
-  editBox:SetCursorPosition(0)
+  LoadText(ns.GetRotationText(name) or "")
   dirty = false
   RefreshList()
   UpdateHeader()
@@ -204,8 +233,8 @@ end
 
 local function DoNew()
   selectedName = nil
-  editBox:SetText(NewTemplate())
-  editBox:SetFocus()
+  LoadText(NewTemplate())
+  if not InBuilder() then editBox:SetFocus() end
   dirty = true
   RefreshList()
   UpdateHeader()
@@ -425,6 +454,27 @@ local function Build()
     GameTooltip:Show()
   end)
   buttons.talents:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  if ns.IS_RETAIL then buttons.talents:Hide() end   -- the planner is WoW Forever's for now (T.RETAIL_NOTE)
+
+  if ns.Builder.Available() then
+    buttons.view = MakeButton(frame, "Text view", 80)
+    buttons.view:SetPoint("RIGHT", buttons.settings, "LEFT", -6, 0)
+    buttons.view:SetScript("OnClick", function() Editor.SetView(InBuilder() and "text" or "builder") end)
+    buttons.view:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+      GameTooltip:AddLine("Two views of the same rotation")
+      GameTooltip:AddLine("Builder: your spells as icons. Click to add, drag to put in order, right-click to remove.", 1, 1, 1, true)
+      GameTooltip:AddLine("Text: every detail, like checks, macro conditions and the helper's priorities.", 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    buttons.view:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Builder.Build(frame, { Changed = function(text)
+      editBox:SetText(text)
+      dirty = true
+      UpdateHeader()
+      UpdateStatus()
+    end })
+  end
   help:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     for i, l in ipairs(HELP_LINES) do
@@ -476,6 +526,7 @@ local function Build()
     editBox:SetScript("OnUpdate", function(self, elapsed) ScrollingEdit_OnUpdate(self, elapsed, scrollFrame) end)
   end
   scrollFrame:SetScrollChild(editBox)
+  textParts = { box, scrollFrame }
   scrollFrame:EnableMouse(true)
   scrollFrame:SetScript("OnMouseDown", function() editBox:SetFocus() end)
 
@@ -522,9 +573,9 @@ function Editor.OnShow()
     selectedName = ns.activeName
   end
   if not dirty then
-    editBox:SetText(ns.GetRotationText(selectedName) or "")
-    editBox:SetCursorPosition(0)
+    LoadText(ns.GetRotationText(selectedName) or "")
   end
+  if ns.Builder.Available() then Editor.SetView(TactaraDB.editorView) end
   RefreshList()
   UpdateHeader()
   UpdateStatus()
@@ -546,5 +597,6 @@ function Editor.OnRebuilt()
     RefreshList()
     UpdateHeader()
     UpdateStatus()
+    if InBuilder() then ns.Builder.OnRebuilt() end
   end
 end

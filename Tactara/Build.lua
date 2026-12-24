@@ -111,6 +111,34 @@ local function SpellName(id)
 end
 
 ---------------------------------------------------------------------------
+-- Your spellbook: the learned, active spells of your class and
+-- specialization tabs (not General, passives or other specializations), in
+-- its order: { { name = , id = , icon = , spec = true on the specialization's
+-- own tab }, ... }. Empty on a game without this spellbook API.
+---------------------------------------------------------------------------
+
+function ns.ActiveSpells()
+  local list = {}
+  if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo) then return list end
+  local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+  local T = Enum and Enum.SpellBookItemType or {}
+  for li = 2, C_SpellBook.GetNumSpellBookSkillLines() or 0 do   -- 1 is General
+    local line = C_SpellBook.GetSpellBookSkillLineInfo(li) or {}
+    if not (line.offSpecID and line.offSpecID ~= 0) then
+      local first = (line.itemIndexOffset or 0) + 1
+      for i = first, first + (line.numSpellBookItems or 0) - 1 do
+        local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
+        if ok and type(info) == "table" and not info.isPassive and not info.isOffSpec and info.spellID
+            and not (T.FutureSpell and info.itemType == T.FutureSpell) and not (T.Flyout and info.itemType == T.Flyout) then
+          list[#list + 1] = { name = info.name, id = info.spellID, icon = info.iconID, spec = line.specID ~= nil }
+        end
+      end
+    end
+  end
+  return list
+end
+
+---------------------------------------------------------------------------
 -- Weapons
 ---------------------------------------------------------------------------
 

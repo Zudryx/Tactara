@@ -10,7 +10,7 @@
 
 ## Interface: 120107
 ## Title: Tactara
-## Notes: One-button rotations or a highlight on your next spell. You press every key. Early version: the rotations are still being written.
+## Notes: One-button rotations or a highlight on your next spell. You press every key. For every specialization, with a rotation builder that works from your spellbook.
 Rotations\DeathKnight.lua
 Rotations\DemonHunter.lua
 Rotations\Druid.lua

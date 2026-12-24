@@ -14,6 +14,7 @@
 Core.lua
 Style.lua
 Parser.lua
+RotationDoc.lua
 SpellIDs.lua
 Locale.lua
 Rotations\Warrior.lua
@@ -35,6 +36,7 @@ Probe.lua
 Display.lua
 HelperDisplay.lua
 Reminders.lua
+Builder.lua
 Editor.lua
 Options.lua
 Minimap.lua

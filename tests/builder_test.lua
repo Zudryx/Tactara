@@ -1,0 +1,488 @@
+-- The builder view of the /tac window, on a stand-in for the retail client
+-- that lays the window out (anchors, sizes) so clicks, drags and drops use
+-- real mouse positions. The spellbook is a real one, from /tac probe spells
+-- (tests/retail_spells).
+--   lua tests/builder_test.lua build/retail/Tactara tests/retail_spells [file to write the layout to]
+local root, dumps, layoutFile = arg[1], arg[2], arg[3]
+local fails = 0
+local function check(cond, msg) if not cond then fails = fails + 1; print("  FAIL: " .. msg) end end
+
+---------------------------------------------------------------------------
+-- A spellbook from a dump
+---------------------------------------------------------------------------
+local function readDump(path)
+  local d = { lines = {}, items = {}, names = {}, ids = {} }
+  for raw in io.open(path):read("a"):gmatch("[^\n]+") do
+    d.class, d.spec, d.specID = d.class, d.spec, d.specID
+    local class, spec, id = raw:match("Interface %d+, (%u+) level %d+, specialization (.-) (%d+) %(")
+    if class then d.class, d.spec, d.specID = class, spec, tonumber(id) end
+    if raw:find("^====") then break end
+    local tab = raw:match("^== (.-) ==$")
+    if tab then
+      d.lines[#d.lines + 1] = { name = tab:gsub(" %(.*$", ""), itemIndexOffset = #d.items, numSpellBookItems = 0,
+        specID = tonumber(tab:match("%(spec (%d+)%)")), offSpecID = tonumber(tab:match("%(other spec (%d+)%)")) }
+    elseif #d.lines > 0 then
+      local name, sid, marks = raw:match("^(.-) %((%d+)%)(.*)$")
+      if name then
+        sid = tonumber(sid)
+        local future = marks:find("not learned") ~= nil
+        d.items[#d.items + 1] = { name = name, spellID = sid, actionID = sid, iconID = 100000 + sid,
+          itemType = future and 2 or marks:find("flyout") and 4 or 1,
+          isPassive = marks:find("passive") ~= nil, isOffSpec = marks:find("other spec") ~= nil }
+        d.lines[#d.lines].numSpellBookItems = d.lines[#d.lines].numSpellBookItems + 1
+        if not marks:find("other spec") and not future then d.names[name] = d.names[name] or sid end
+        d.ids[sid] = name
+      end
+    end
+  end
+  table.insert(d.lines, 1, { name = "General", itemIndexOffset = 0, numSpellBookItems = 0 })
+  return d
+end
+local me = readDump(dumps .. "/DEMONHUNTER-Havoc.txt")
+
+---------------------------------------------------------------------------
+-- WoW stand-in with a layout
+---------------------------------------------------------------------------
+local W, H = 1366, 768
+local mouse = { x = 0, y = 0, down = false }
+local now = 1000
+local chat, timers, allFrames = {}, {}, {}
+local X = { LEFT = 0, TOPLEFT = 0, BOTTOMLEFT = 0, RIGHT = 1, TOPRIGHT = 1, BOTTOMRIGHT = 1, TOP = 0.5, BOTTOM = 0.5, CENTER = 0.5 }
+local Y = { TOP = 1, TOPLEFT = 1, TOPRIGHT = 1, BOTTOM = 0, BOTTOMLEFT = 0, BOTTOMRIGHT = 0, LEFT = 0.5, RIGHT = 0.5, CENTER = 0.5 }
+
+local M = {}
+local function new(kind, name, parent)
+  local o = setmetatable({ _kind = kind, _name = name, _parent = parent, _points = {}, _scripts = {}, _hooks = {}, _attrs = {},
+    _shown = true, _text = "", _enabled = true, _level = parent and (parent._level or 0) + 1 or 0 }, { __index = function(_, k)
+      if M[k] then return M[k] end
+      if type(k) == "string" and k:find("^%u") then return function() end end
+    end })
+  allFrames[#allFrames + 1] = o
+  return o
+end
+function M.SetPoint(s, p, a, b, c, d)
+  local rel, rp, x, y
+  if type(a) == "table" then rel, rp, x, y = a, b or p, c or 0, d or 0
+  elseif type(a) == "number" then rel, rp, x, y = s._parent, p, a, b or 0
+  else rel, rp, x, y = s._parent, b or p, c or 0, d or 0 end
+  s._points[p] = { rel = rel, rp = rp, x = x, y = y }
+end
+function M.SetAllPoints(s, rel) s._points = {}; s:SetPoint("TOPLEFT", rel or s._parent, "TOPLEFT"); s:SetPoint("BOTTOMRIGHT", rel or s._parent, "BOTTOMRIGHT") end
+function M.ClearAllPoints(s) s._points = {} end
+function M.SetSize(s, w, h) s._w, s._h = w, h end
+function M.SetWidth(s, w) s._w = w end
+function M.SetHeight(s, h) s._h = h end
+local function rect(s, depth)
+  if s == UIParent then return 0, 0, W, H end
+  depth = depth or 0
+  assert(depth < 40, "anchors go in a circle")
+  local w = s._w or (s._kind == "FontString" and 6 * #tostring(s._text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or 0
+  local h = s._h or (s._kind == "FontString" and 12) or 0
+  local ex, ey = {}, {}
+  for p, a in pairs(s._points) do
+    local l, b, r, t = rect(a.rel or UIParent, depth + 1)
+    ex[X[p]] = l + (r - l) * X[a.rp] + a.x
+    ey[Y[p]] = b + (t - b) * Y[a.rp] + a.y
+  end
+  local l, r, b, t
+  if ex[0] and ex[1] then l, r = ex[0], ex[1] elseif ex[0] then l, r = ex[0], ex[0] + w elseif ex[1] then l, r = ex[1] - w, ex[1]
+  else local c = ex[0.5] or 0; l, r = c - w / 2, c + w / 2 end
+  if ey[0] and ey[1] then b, t = ey[0], ey[1] elseif ey[1] then b, t = ey[1] - h, ey[1] elseif ey[0] then b, t = ey[0], ey[0] + h
+  else local c = ey[0.5] or 0; b, t = c - h / 2, c + h / 2 end
+  return l, b, r, t
+end
+local function visible(s) while s do if not s._shown then return false end s = s._parent end return true end
+function M.GetTop(s) local _, _, _, t = rect(s); return t end
+function M.GetHeight(s) local _, b, _, t = rect(s); return t - b end
+function M.GetWidth(s) local l, _, r = rect(s); return r - l end
+function M.GetEffectiveScale() return 1 end
+function M.GetFrameLevel(s) return s._level end
+function M.SetFrameLevel(s, n) s._level = n end
+function M.IsMouseOver(s)
+  local l, b, r, t = rect(s)
+  return mouse.x >= l and mouse.x <= r and mouse.y >= b and mouse.y <= t
+end
+function M.SetScript(s, k, f) s._scripts[k] = f end
+function M.GetScript(s, k) return s._scripts[k] end
+function M.HookScript(s, k, f) s._hooks[k] = s._hooks[k] or {}; table.insert(s._hooks[k], f) end
+function M.SetAttribute(s, k, v) s._attrs[k] = v end
+function M.GetAttribute(s, k) return s._attrs[k] end
+function M.SetText(s, t) s._text = tostring(t or ""); if s._kind == "EditBox" and s._scripts.OnTextChanged then s._scripts.OnTextChanged(s, false) end end
+function M.GetText(s) return s._text end
+function M.GetName(s) return s._name end
+function M.IsShown(s) return s._shown end
+function M.IsVisible(s) return visible(s) end
+function M.Show(s) local was = s._shown; s._shown = true; if not was and s._scripts.OnShow then s._scripts.OnShow(s) end end
+function M.Hide(s) local was = s._shown; s._shown = false; if was and s._scripts.OnHide then s._scripts.OnHide(s) end end
+function M.SetShown(s, v) if v then s:Show() else s:Hide() end end
+function M.Enable(s) s._enabled = true end
+function M.Disable(s) s._enabled = false end
+function M.SetEnabled(s, v) s._enabled = v and true or false end
+function M.IsEnabled(s) return s._enabled end
+function M.SetTexture(s, t) s._texture = t; s._color = nil end
+function M.SetColorTexture(s, r, g, b, a) s._color = { r, g, b, a or 1 }; s._texture = nil end
+function M.SetAlpha(s, a) s._alpha = a end
+function M.SetDesaturated(s, v) s._gray = v end
+function M.SetTextColor(s, r, g, b) s._tc = { r, g, b } end
+function M.SetJustifyH(s, j) s._just = j end
+function M.GetFont() return "font", 12 end
+function M.GetPoint() return "CENTER", nil, "CENTER", 0, 0 end
+function M.GetVerticalScroll() return 0 end
+function M.GetVerticalScrollRange() return 0 end
+function M.CreateTexture(s, _, layer) local t = new("Texture", nil, s); t._layer = layer; return t end
+function M.CreateFontString(s, _, layer, font) local t = new("FontString", nil, s); t._layer = layer; t._font = font; return t end
+function M.CreateAnimationGroup(s) return new("AnimationGroup", nil, s) end
+function M.CreateAnimation(s) return new("Animation", nil, s) end
+
+function CreateFrame(kind, name, parent, template)
+  local f = new(kind, name, parent)
+  f._template = template
+  if name then _G[name] = f end
+  return f
+end
+UIParent = new("Frame", "UIParent")
+Minimap = new("Frame", "Minimap", UIParent); Minimap.GetCenter = function() return 100, 100 end
+UIErrorsFrame = new("Frame", "UIErrorsFrame", UIParent)
+GameTooltip = new("GameTooltip", "GameTooltip", UIParent)
+local tip = {}
+GameTooltip.SetOwner = function() tip = {} end
+GameTooltip.AddLine = function(_, t) tip[#tip + 1] = t end
+GameTooltip.SetSpellByID = function(_, id) tip[#tip + 1] = "spell " .. id end
+ChatFontNormal = {}
+DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) chat[#chat + 1] = m end }
+C_Timer = { After = function(_, f) timers[#timers + 1] = f end, NewTicker = function() return { Cancel = function() end } end }
+local function runTimers() local n = 0; while #timers > 0 and n < 200 do n = n + 1; table.remove(timers, 1)() end end
+SlashCmdList, UISpecialFrames = {}, {}
+function GetTime() return now end
+function InCombatLockdown() return false end
+function UnitAffectingCombat() return false end
+function UnitClass() return me.class, me.class, 1 end
+function UnitName() return "Tester" end
+function UnitLevel() return 80 end
+function UnitExists() return false end
+function UnitCanAttack() return false end
+function UnitIsDead() return false end
+function GetCVarBool() return true end
+function GetBindingKey() end
+function GetCursorPosition() return mouse.x, mouse.y end
+function IsMouseButtonDown() return mouse.down end
+local shift = false
+function IsShiftKeyDown() return shift end
+function IsControlKeyDown() return false end
+function IsAltKeyDown() return false end
+function SetOverrideBindingClick() end
+function ClearOverrideBindings() end
+function SecureHandlerWrapScript() end
+function SecureCmdOptionParse() return "0" end
+function GetMacroIndexByName() return 0 end
+function tContains(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
+function GetBuildInfo() return "12.1.7", "71586", "Dec 2026", 120107 end
+function GetSpecialization() return 1 end
+function GetSpecializationInfo() return me.specID, me.spec, "", 1, "DAMAGER" end
+Enum = { SpellBookItemType = { Spell = 1, FutureSpell = 2, PetAction = 3, Flyout = 4 }, SpellBookSpellBank = { Player = 0 } }
+C_SpellBook = {
+  FindSpellBookSlotForSpell = function(name) if me.names[name] then return 1, 0 end end,
+  GetNumSpellBookSkillLines = function() return #me.lines end,
+  GetSpellBookSkillLineInfo = function(i) return me.lines[i] end,
+  GetSpellBookItemInfo = function(i) return me.items[i] or { itemType = 1 } end,
+}
+local HELPFUL = { ["Immolation Aura"] = true, Metamorphosis = true, Blur = true, Darkness = true, ["Spectral Sight"] = true }
+C_Spell = {
+  GetSpellTexture = function(s)
+    if type(s) == "number" then return 100000 + s end
+    return me.names[s] and 100000 + me.names[s] or nil
+  end,
+  GetSpellName = function(id) return me.ids[id] end,
+  GetSpellInfo = function(s) if me.names[s] then return { spellID = me.names[s], name = s } end end,
+  IsSpellHarmful = function(s) return not HELPFUL[s] end,
+}
+C_UnitAuras = {}
+local cursor
+function GetCursorInfo() if cursor then return table.unpack(cursor) end end
+function CursorHasSpell() return cursor ~= nil and cursor[1] == "spell" end
+function ClearCursor() cursor = nil end
+
+---------------------------------------------------------------------------
+-- The mouse
+---------------------------------------------------------------------------
+local function at(region, fx, fy)                          -- fx, fy: 0-1 from the left and the top
+  local l, b, r, t = rect(region)
+  mouse.x, mouse.y = l + (r - l) * (fx or 0.5), t - (t - b) * (fy or 0.5)
+end
+local function click(b, button)
+  check(visible(b), "clicking something hidden")
+  now = now + 1
+  at(b)
+  b._scripts.OnClick(b, button or "LeftButton")
+end
+local function hover(b) at(b); b._scripts.OnEnter(b); return table.concat(tip, "\n") end
+
+local ns = {}
+for line in io.open(root .. "/Tactara.toc"):read("a"):gmatch("[^\r\n]+") do
+  if not line:find("^##") and line:find("%.lua$") then
+    assert(loadfile(root .. "/" .. line:gsub("\\", "/")))("Tactara", ns)
+  end
+end
+ns.eventFrame._scripts.OnEvent(ns.eventFrame, "ADDON_LOADED", "Tactara"); runTimers()
+ns.eventFrame._scripts.OnEvent(ns.eventFrame, "PLAYER_LOGIN"); runTimers()
+local B, Doc = ns.Builder, ns.RotationDoc
+local function tick() now = now + 0.1; B.panel._scripts.OnUpdate(B.panel, 0.1) end
+-- press on `from`, move to a point on `to`, let go
+local function drag(from, to, fx, fy)
+  check(visible(from), "dragging something hidden")
+  now = now + 1
+  at(from); mouse.down = true
+  from._scripts.OnDragStart(from)
+  tick()
+  at(to, fx, fy)
+  tick()
+  mouse.down = false
+  from._scripts.OnDragStop(from)
+  if from._scripts.OnClick then from._scripts.OnClick(from, "LeftButton") end   -- the same mouse-up must not count as a click
+end
+
+local editText = function() return TactaraEditorText._text end
+local function steps(sec)                                  -- "2x Eye Beam > Blade Dance"
+  local out = {}
+  for _, st in ipairs(Doc.New(editText()):Steps(sec)) do
+    local l = {}
+    for _, line in ipairs(st.lines) do l[#l + 1] = line.cmd:gsub("^/cast ", "") end
+    out[#out + 1] = (Doc.HasWeights(sec) and st.weight .. "x " or "") .. table.concat(l, " > ")
+  end
+  return out
+end
+local function cell(name) for _, c in ipairs(B.cells) do if c._shown and c.spell and c.spell.name == name then return c end end end
+
+---------------------------------------------------------------------------
+-- Opening it
+---------------------------------------------------------------------------
+SlashCmdList.TACTARA(""); runTimers()
+check(TactaraEditor and visible(TactaraEditor), "the window opens")
+check(ns.activeName == "Demon Hunter - Havoc", "Havoc's rotation is active: " .. tostring(ns.activeName))
+check(visible(B.panel) and not visible(TactaraEditorText), "retail opens in the builder view")
+local original = ns.builtin["Demon Hunter - Havoc"]
+check(editText() == original, "opening it changes nothing")
+check(B.nameBox._text == "Demon Hunter - Havoc", "the name is shown")
+check(visible(B.rows[8]) and B.rows[1].name._text == "The Hunt", "the loop's steps are listed: " .. B.rows[1].name._text)
+check(B.rows[1].weight._text == "1x" and visible(B.rows[1].falls[2]) and not visible(B.rows[1].falls[3]), "weight and two fallbacks of step 1")
+for _, s in ipairs({ "Eye Beam", "Blade Dance", "Metamorphosis", "Throw Glaive", "Felblade" }) do check(cell(s), s .. " is in the spell list") end
+for _, s in ipairs({ "Demon Spikes", "Demon Blades", "Fracture" }) do check(not cell(s), s .. " (passive or another specialization's) isn't") end
+check(B.cells[1].spell.name == "Blade Dance", "the specialization's spells come first: " .. B.cells[1].spell.name)
+
+-- nothing sticks out of the window or lies on something else
+local function inside(a, b, what)
+  local l, bo, r, t = rect(a)
+  local L, BO, R, T = rect(b)
+  check(l >= L - 0.5 and r <= R + 0.5 and bo >= BO - 0.5 and t <= T + 0.5, what .. (" sticks out: %d,%d-%d,%d of %d,%d-%d,%d"):format(l, bo, r, t, L, BO, R, T))
+end
+local function apart(list, what)
+  for i = 1, #list do
+    for j = i + 1, #list do
+      local l, b, r, t = rect(list[i]); local L, BO, R, T = rect(list[j])
+      check(r <= L + 0.5 or R <= l + 0.5 or t <= BO + 0.5 or T <= b + 0.5, ("%s: %d and %d overlap"):format(what, i, j))
+    end
+  end
+end
+for i, row in ipairs(B.rows) do
+  inside(row, B.panel, "row " .. i)
+  apart({ row.num, row.main, row.name, row.arrow, row.falls[1], row.falls[2], row.falls[3], row.falls[4], row.more, row.minus, row.weight, row.plus, row.close }, "row " .. i)
+end
+local areas = { B.detail, B.nameBox, B.panel.undo, B.how }
+for _, r in ipairs(B.rows) do areas[#areas + 1] = r end
+for _, c in ipairs(B.cells) do inside(c, B.panel, "spell"); areas[#areas + 1] = c end
+for _, t in pairs(B.tabs) do inside(t, B.panel, "tab"); areas[#areas + 1] = t end
+apart(areas, "builder areas")
+apart({ B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new }, "window")
+
+---------------------------------------------------------------------------
+-- A rotation from scratch
+---------------------------------------------------------------------------
+click(ns.Editor.buttons.new)
+check(B.nameBox._text == "My Havoc", "New makes one for the specialization: " .. B.nameBox._text)
+local fresh = ns.Parse(editText())
+check(fresh.spec == 577 and fresh.meta.class == "DEMONHUNTER" and #fresh.sections.loop == 0, "New: spec, class and an empty loop")
+check(#fresh.sections.interrupt == 2 and #fresh.sections.defensive == 2 and #fresh.sections.keypress == 1, "New: interrupts and defensives are filled in")
+check(B.rows[1].add._shown and B.rows[1].add._text:find("first step"), "an empty list says what to do")
+click(cell("Eye Beam")); click(cell("Blade Dance")); click(cell("Metamorphosis"))
+check(table.concat(steps("loop"), ", ") == "1x Eye Beam, 1x Blade Dance, 1x [@player] Metamorphosis",
+  "clicks add steps in order, Metamorphosis at your feet like Tactara's own: " .. table.concat(steps("loop"), ", "))
+shift = true; click(cell("Chaos Strike")); shift = false
+check(steps("loop")[3] == "1x [@player] Metamorphosis > Chaos Strike", "shift-click adds a fallback: " .. steps("loop")[3])
+click(B.rows[1].plus); click(B.rows[1].plus); click(B.rows[2].plus); click(B.rows[2].minus); click(B.rows[2].minus)
+check(steps("loop")[1] == "3x Eye Beam" and steps("loop")[2] == "1x Blade Dance", "plus and minus: " .. table.concat(steps("loop"), ", "))
+
+-- drags: from the spells between two steps, onto a step, onto a fallback, past the end
+drag(cell("Felblade"), B.rows[2], 0.4, 0.1)
+check(steps("loop")[2] == "1x Felblade", "dropped above step 2: " .. table.concat(steps("loop"), ", "))
+drag(cell("Throw Glaive"), B.rows[2], 0.4, 0.5)
+check(steps("loop")[2] == "1x Felblade > Throw Glaive", "dropped on step 2: a fallback: " .. steps("loop")[2])
+drag(cell("Chaos Strike"), B.rows[2].falls[1])
+check(steps("loop")[2] == "1x Felblade > Chaos Strike > Throw Glaive", "dropped on a fallback: goes before it: " .. steps("loop")[2])
+drag(cell("The Hunt"), B.rows[5], 0.5, 0.5)
+check(#steps("loop") == 5 and steps("loop")[5] == "1x The Hunt", "dropped on the last, empty row: a new last step")
+drag(cell("The Hunt"), TactaraEditor, 0.02, 0.5)
+check(#steps("loop") == 5, "dropped outside: nothing")
+-- steps and fallbacks
+drag(B.rows[5], B.rows[1], 0.5, 0.2)
+check(steps("loop")[1] == "1x The Hunt" and steps("loop")[2] == "3x Eye Beam", "a step dragged to the top: " .. table.concat(steps("loop"), ", "))
+drag(B.rows[1].main, B.rows[3], 0.5, 0.9)
+check(steps("loop")[3] == "1x The Hunt" and steps("loop")[1] == "3x Eye Beam", "and by its icon, below step 3: " .. table.concat(steps("loop"), ", "))
+drag(B.rows[2].falls[2], B.rows[1], 0.5, 0.5)
+check(steps("loop")[1] == "3x Eye Beam > Throw Glaive" and steps("loop")[2] == "1x Felblade > Chaos Strike", "a fallback to another step: " .. table.concat(steps("loop"), ", "))
+drag(B.rows[1].falls[1], B.rows[2], 0.5, 0.05)
+check(steps("loop")[1] == "3x Eye Beam" and steps("loop")[2] == "1x Throw Glaive", "a fallback between steps: a step of its own: " .. table.concat(steps("loop"), ", "))
+drag(B.rows[2], B.cells[3])
+check(steps("loop")[2] == "1x Felblade > Chaos Strike", "a step dragged back to the spells is taken out: " .. table.concat(steps("loop"), ", "))
+-- the drag's own frame never hears the button come up: it still ends
+at(cell("Felblade")); mouse.down = true; cell("Felblade")._scripts.OnDragStart(cell("Felblade")); tick()
+at(B.rows[1], 0.5, 0.5); tick(); mouse.down = false; tick(); tick()
+check(steps("loop")[1] == "3x Eye Beam > Felblade", "a drag ends when the button is up: " .. steps("loop")[1])
+-- right-click
+click(B.rows[1].falls[1], "RightButton")
+check(steps("loop")[1] == "3x Eye Beam", "right-click takes a fallback out")
+click(B.rows[2].main, "RightButton")
+check(steps("loop")[2] == "1x Chaos Strike", "right-click on the step's own spell: its fallback takes over: " .. steps("loop")[2])
+local before = editText()
+click(B.rows[2].close)
+check(#steps("loop") == 4, "x takes the whole step out")
+click(B.panel.undo); check(editText() == before, "Undo brings it back")
+for _ = 1, 60 do B.Undo() end
+check(#steps("loop") == 0 and not B.panel.undo._enabled, "Undo goes back to the start")
+
+-- a spell from the game's own spellbook or bars
+cursor = { "spell", 12, "spell", 258920, nil }
+at(B.rows[1], 0.5, 0.5); tick()
+B.rows[1]._scripts.OnReceiveDrag(B.rows[1])
+check(steps("loop")[1] == "1x Immolation Aura" and cursor == nil, "a spell from the game's spellbook: " .. tostring(steps("loop")[1]))
+cursor = { "spell", 12, "spell", 452497, 198013 }          -- Abyssal Gaze: goes in as Eye Beam
+at(B.rows[2], 0.5, 0.5); B.rows[2]._scripts.OnClick(B.rows[2], "LeftButton")
+check(steps("loop")[2] == "1x Eye Beam", "a changed spell goes in under its base name: " .. tostring(steps("loop")[2]))
+chat = {}; cursor = { "item", 1, "link" }
+B.rows[1]._scripts.OnReceiveDrag(B.rows[1])
+check(#steps("loop") == 2 and cursor and chat[1] and chat[1]:find("Only spells"), "an item stays on the cursor, with a note")
+cursor = nil
+
+-- a first step that can't start a fight is pointed out
+ns.Editor.OnRebuilt(); runTimers()
+local function status() for _, f in ipairs(allFrames) do if f._kind == "FontString" and tostring(f._text):find("At your level", 1, true) then return f._text end end return "" end
+check(status():find("Immolation Aura may not start a fight", 1, true), "warns about a first step that can't start a fight: " .. status())
+click(B.tabs.opener); click(cell("Felblade")); runTimers()
+check(not status():find("may not start", 1, true), "no warning with an attack first: " .. status())
+
+---------------------------------------------------------------------------
+-- The other lists, both views, saving
+---------------------------------------------------------------------------
+click(B.tabs.aoe)
+check(B.panel.copy._shown, "an empty AoE list offers the Loop's steps")
+click(B.panel.copy)
+check(#steps("aoe") == 2 and not B.panel.copy._shown, "and copies them")
+click(B.rows[1].main); click(B.detail.aim)
+check(steps("aoe")[1] == "1x [@cursor] Immolation Aura", "where a spell lands: at the mouse: " .. steps("aoe")[1])
+click(B.detail.aim); check(steps("aoe")[1] == "1x [@player] Immolation Aura", "at your feet")
+click(B.detail.aim); check(steps("aoe")[1] == "1x Immolation Aura", "and back to normal")
+click(B.tabs.defensive)
+click(B.rows[1].main); click(B.detail.more); click(B.detail.more); click(B.detail.less)
+check(editText():find("/cast Blur @health 55\n", 1, true), "a defensive's health check")
+click(cell("Chaos Nova"))
+check(editText():find("/cast Blur @health 55\n/cast Chaos Nova @health 50\n", 1, true), "a new defensive gets one too")
+check(not visible(B.rows[1].minus) and not visible(B.detail.aim), "no weights or landing spots for defensives")
+
+click(ns.Editor.buttons.view)
+check(visible(TactaraEditorText) and not visible(B.panel) and TactaraDB.editorView == "text", "Text view")
+local typed = editText():gsub("%[loop%]", "# my own note\n[loop]\n2x /cast Chaos Strike @if Felblade")
+TactaraEditorText._text = typed
+TactaraEditorText._scripts.OnTextChanged(TactaraEditorText, true); runTimers()
+click(ns.Editor.buttons.view)
+check(visible(B.panel) and editText() == typed, "back to the builder with what was typed")
+click(B.tabs.loop)
+check(B.rows[1].name._text == "Chaos Strike" and B.rows[1].weight._text == "2x", "the typed step is there")
+click(B.rows[1].plus)
+check(editText() == (typed:gsub("2x /cast Chaos Strike", "3x /cast Chaos Strike")), "a change in the builder only touches that line")
+B.nameBox._text = "Zapper"; B.nameBox._scripts.OnTextChanged(B.nameBox, true)
+click(ns.Editor.buttons.save); runTimers()
+check(TactaraDB.rotations["Zapper"] and TactaraDB.rotations["Zapper"]:find("# my own note", 1, true), "saved under its new name")
+click(ns.Editor.buttons.use); runTimers()
+check(ns.activeName == "Zapper" and #ns.compiled.main.steps > 0, "and in use: " .. tostring(ns.activeName))
+check(TactaraDB.rotations["Demon Hunter - Havoc"] == nil and ns.GetRotationText("Demon Hunter - Havoc") == original, "Tactara's own rotation is untouched")
+
+-- your Havoc rotation waits while you play another specialization
+me.specID, me.spec = 581, "Vengeance"
+ns.Rebuild("test")
+check(ns.activeName == "Demon Hunter - Vengeance", "another specialization: its own rotation: " .. tostring(ns.activeName))
+me.specID, me.spec = 577, "Havoc"
+ns.Rebuild("test")
+check(ns.activeName == "Zapper", "back in Havoc: your choice again: " .. tostring(ns.activeName))
+
+-- a talent learned with the window open shows up in the spells
+for _, it in ipairs(me.items) do if it.name == "Fel Rush" then it.itemType = 2 end end
+ns.Rebuild("test"); ns.Editor.OnRebuilt(); check(not cell("Fel Rush"), "a spell you lost leaves the list")
+for _, it in ipairs(me.items) do if it.name == "Fel Rush" then it.itemType = 1 end end
+ns.Rebuild("test"); ns.Editor.OnRebuilt(); check(cell("Fel Rush"), "and comes back")
+
+-- scrolling a long list: wheel, and holding a drag over the edge
+ns.Editor.Select("Demon Hunter - Havoc")
+for _ = 1, 6 do click(cell("Felblade")) end
+check(B.rows[8].step > 8, "a new last step scrolls into view")
+local list = B.rows[1]._parent
+list._scripts.OnMouseWheel(list, 20); check(B.rows[1].step == 1, "wheel up to the top")
+at(cell("Eye Beam")); mouse.down = true; cell("Eye Beam")._scripts.OnDragStart(cell("Eye Beam"))
+at(B.rows[8], 0.5, 0.95); for _ = 1, 20 do tick() end
+check(B.rows[1].step > 3, "holding a drag at the bottom scrolls down: " .. B.rows[1].step)
+B.panel:Hide(); mouse.down = false; B.panel:Show()
+check(not ns.activeName:find("Eye"), "hiding the window drops the drag")
+check(hover(B.rows[1].main):find("Right%-click"), "a step says what you can do with it")
+check(hover(B.cells[1]):find("Shift%-click"), "and so does a spell")
+
+if layoutFile then
+  ns.Editor.Select("Demon Hunter - Havoc"); click(B.rows[4].falls[1]); runTimers()
+  local out = io.open(layoutFile, "w")
+  for _, f in ipairs(allFrames) do
+    if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
+      local top, inWindow = f, false
+      while top do if top == TactaraEditor then inWindow = true end top = top._parent end
+      if inWindow then
+        local l, b, r, t = rect(f)
+        local c = f._color or f._tc or {}
+        local tex = type(f._texture) == "number" and me.ids[f._texture - 100000] or f._texture or ""
+        out:write(table.concat({ f._kind, f._layer or "", f._level, ("%.1f\t%.1f\t%.1f\t%.1f"):format(l, H - t, r, H - b),
+          c[1] and table.concat(c, ",") or "", tostring(tex), f._gray and "gray" or "", f._just or "", f._font or "", f._template or "",
+          (tostring(f._text):gsub("[\t\n]", " ")) }, "\t") .. "\n")
+      end
+    end
+  end
+  out:close()
+end
+
+---------------------------------------------------------------------------
+-- Every specialization: its rotation opens, every list shows, and nothing changes
+---------------------------------------------------------------------------
+local count = 0
+local p = io.popen('ls "' .. dumps .. '"')
+for file in p:read("a"):gmatch("[^\n]+") do
+  if file:find("%.txt$") then
+    me = readDump(dumps .. "/" .. file)
+    if me.specID then
+      local okR, errR = pcall(ns.Rebuild, "test")
+      check(okR, file .. ": " .. tostring(errR))
+      local name = ns.activeName
+      if name and ns.builtin[name] then
+        count = count + 1
+        ns.Editor.Select(name)
+        for _, t in ipairs({ "opener", "loop", "aoe", "interrupt", "defensive" }) do
+          local ok, err = pcall(click, B.tabs[t])
+          check(ok, file .. " " .. t .. ": " .. tostring(err))
+          local n = #Doc.New(ns.builtin[name]):Steps(t)
+          check(visible(B.rows[1]) and (n == 0 or B.rows[1].name._text ~= ""), file .. " " .. t .. " is listed")
+        end
+        check(editText() == ns.builtin[name], file .. ": looking at it changes nothing")
+        check(#B.cells > 0 and B.cells[1].spell, file .. ": has spells")
+        check(#Doc.New(ns.Builder.NewText()):Steps("keypress") > 0, file .. ": New works")
+      end
+    end
+  end
+end
+check(count == 39,   -- all 40 but Havoc, which plays the test's own "Zapper"
+  "specializations looked at: " .. count)
+
+if fails == 0 then print(("BUILDER TEST PASSED (%d specializations)"):format(count)) os.exit(0) end
+print(fails .. " FAILURE(S)"); os.exit(1)

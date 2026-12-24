@@ -71,6 +71,8 @@ local SECTION_ALIASES = {
   ["defensive"] = "defensive", ["defensives"] = "defensive",
 }
 
+ns.SECTION_ALIASES = SECTION_ALIASES
+
 local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
   ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
   ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["lit"] = true, ["refresh"] = true }
@@ -82,6 +84,7 @@ local SPELL_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["mi
 ns.LIVE_ANN = LIVE_ANN
 
 local MAX_WEIGHT = 20
+ns.MAX_WEIGHT = MAX_WEIGHT
 ns.MACRO_SOFT_LIMIT = 255
 
 -- Split "/cast X @unless Y" into "/cast X" and "@unless Y".
@@ -98,6 +101,8 @@ local function SplitAnnotations(line)
     from = e
   end
 end
+
+ns.SplitAnnotations = SplitAnnotations
 
 local function ParseAnnotationTail(tail, warnings, lineNo)
   local conds = {}

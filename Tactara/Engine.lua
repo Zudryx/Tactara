@@ -187,6 +187,15 @@ local function ApplyToButton(b, comp)
   return true
 end
 
+-- Retail: a rotation you chose for one specialization ("spec:") waits while
+-- you play another one, and is your choice again when you're back.
+local function ForOtherSpec(name)
+  if not ns.IS_RETAIL then return false end
+  local rot = ns.Parse(ns.GetRotationText(name))
+  local specID = ns.RetailSpec()
+  return rot ~= nil and rot.spec ~= nil and specID ~= nil and rot.spec ~= specID
+end
+
 -- Which rotation should be active? Manual choice wins. Otherwise auto-pick,
 -- in this order:
 --   0. retail: your specialization (rotation "spec:", its ID)
@@ -198,7 +207,7 @@ end
 function ns.ResolveActive()
   local class = ns.GetClassToken()
   local chosen = TactaraCharDB and TactaraCharDB.active
-  if chosen and chosen ~= "auto" and ns.GetRotationText(chosen) then
+  if chosen and chosen ~= "auto" and ns.GetRotationText(chosen) and not ForOtherSpec(chosen) then
     return chosen, false, "your choice"
   end
   local list = ns.ListRotations(class)

@@ -970,28 +970,6 @@ local function Fields(t, keys)
   return table.concat(out, " ")
 end
 
--- the learned, active spells of your class and specialization tabs
-local function CombatSpells()
-  local list = {}
-  if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo) then return list end
-  local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
-  local T = Enum and Enum.SpellBookItemType or {}
-  for li = 2, C_SpellBook.GetNumSpellBookSkillLines() or 0 do   -- 1 is General
-    local line = C_SpellBook.GetSpellBookSkillLineInfo(li) or {}
-    if not (line.offSpecID and line.offSpecID ~= 0) then
-      local first = (line.itemIndexOffset or 0) + 1
-      for i = first, first + (line.numSpellBookItems or 0) - 1 do
-        local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
-        if ok and type(info) == "table" and not info.isPassive and not info.isOffSpec and info.spellID
-            and not (T.FutureSpell and info.itemType == T.FutureSpell) and not (T.Flyout and info.itemType == T.Flyout) then
-          list[#list + 1] = { name = info.name, id = info.spellID }
-        end
-      end
-    end
-  end
-  return list
-end
-
 local function RunCombatProbe()
   local L = {}
   local function add(text) L[#L + 1] = text end
@@ -1038,7 +1016,7 @@ local function RunCombatProbe()
 
   add("")
   add("== Spells: cooldown | charges | usable, no power | lit up | count ==")
-  local spells = CombatSpells()
+  local spells = ns.ActiveSpells()
   local overlay = (C_SpellActivationOverlay and C_SpellActivationOverlay.IsSpellOverlayed) or IsSpellOverlayed
   for _, sp in ipairs(spells) do
     try(sp.name, function()
