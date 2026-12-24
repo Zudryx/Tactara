@@ -307,6 +307,32 @@ for _, b in ipairs(hs) do names[#names + 1] = b:GetName() end
 table.sort(names)
 check(table.concat(names, ",") == "ActionButton1,BT4Button1", "Blizzard + Bartender buttons: " .. table.concat(names, ","))
 
+-- a spell that changes while a form lasts (from a /tac probe hotkeys watch on
+-- a Havoc Demon Hunter: in Metamorphosis the Eye Beam button reports Abyssal
+-- Gaze, base Eye Beam, while the helper asks for Eye Beam). The button is
+-- found under its spell's name, its base spell's name and what it turns into.
+NAMES[198013] = "Eye Beam"; NAMES[452497] = "Abyssal Gaze"
+NAMES[162794] = "Chaos Strike"; NAMES[201427] = "Annihilation"
+FindBaseSpellByID = function(id) if id == 452497 then return 198013 end return id end
+C_Spell.GetOverrideSpell = function(id) if id == 162794 then return 201427 end return id end
+actionSlots[10] = { "spell", 452497 }   -- reports the changed spell
+actionSlots[11] = { "spell", 162794 }   -- reports the base spell
+ns.RebuildButtonMap()
+local function only(spell, btn)
+  local b = ns.ButtonsForSpell(spell)
+  return #b == 1 and b[1] == btn
+end
+check(only("Eye Beam", _G.ActionButton10), "base name finds the button that reports the changed spell")
+check(only("Abyssal Gaze", _G.ActionButton10), "the changed spell's own name still finds it")
+check(only("Annihilation", _G.ActionButton11), "what a spell turns into finds the button that reports the base")
+check(only("Chaos Strike", _G.ActionButton11), "the base name still finds it")
+hs = ns.ButtonsForSpell("Heroic Strike")
+check(#hs == 2, "a spell with no change isn't listed twice (" .. #hs .. " buttons)")
+actionSlots[10], actionSlots[11] = nil, nil
+FindBaseSpellByID, C_Spell.GetOverrideSpell = nil, nil
+ns.RebuildButtonMap()
+check(#ns.ButtonsForSpell("Eye Beam") == 0, "clean up: slot 10 empty again")
+
 -- 11) a cast that isn't in the next steps doesn't move anything
 local idxBefore = H.idx
 evf._scripts.OnEvent(evf, "UNIT_SPELLCAST_SUCCEEDED", "player", "guid", IDS["Hamstring"])
@@ -373,6 +399,12 @@ do
     tick(); tick()                       -- missing twice in a row: one moment
     fake[1].key = "1"; tick(); tick()    -- there: one moment, once
     fake[1].key = ""; tick()             -- missing again: another moment
+    -- many icons with their keys (the real watch on a Demon Hunter stopped
+    -- after 5 seconds here): at most 4 "there" moments, and the watch goes on
+    fake[1].key = "1"
+    for i = 1, 6 do fake[#fake + 1] = { where = "icon " .. i, spell = "Zz test " .. i, key = "K" } end
+    tick()
+    fake[2].key = ""; tick()             -- still watching: written down
   end
   local okW, eW = pcall(SlashCmdList.TACTARA, "probe hotkeys watch")
   check(okW, "hotkey watch stops on a second command: " .. tostring(eW))
@@ -384,9 +416,10 @@ do
   saved = saved or ""
   local _, missingShots = saved:gsub("key missing %-%-", "")
   local _, thereShots = saved:gsub("key there %-%-", "")
-  check(missingShots == 2 and thereShots == 1,
-    ("hotkey watch: 2 missing moments and 1 with the key (got %d, %d): %s"):format(missingShots, thereShots, saved:sub(1, 300)))
-  check(saved:find("checks with the key missing, by spell: " .. big .. " 3", 1, true)
+  check(missingShots == 3 and thereShots == 4,
+    ("hotkey watch: 3 missing moments and 4 with the key (got %d, %d): %s"):format(missingShots, thereShots, saved:sub(1, 300)))
+  check(saved:find("(3 with a key missing)", 1, true), "hotkey watch header counts the missing moments")
+  check(saved:find("checks with the key missing, by spell: " .. big .. " 3, Zz test 1 1", 1, true)
     and saved:find("bar events in the 3 seconds before:", 1, true)
     and saved:find("after building the map again:", 1, true), "hotkey watch: counts, events and the map check")
   for i = 1, 12 do _G["ActionButton" .. i].HotKey = nil; _G["ActionButton" .. i].commandName = nil end

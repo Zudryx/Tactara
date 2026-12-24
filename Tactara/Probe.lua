@@ -1422,7 +1422,8 @@ end
 local KEY_WATCH_EVENTS = { "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR",
   "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_SHAPESHIFT_FORM", "ACTIONBAR_UPDATE_STATE", "SPELL_UPDATE_ICON",
   "SPELLS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
-local KEY_WATCH_MAX = 8
+local KEY_WATCH_MAX = 8        -- moments with a key missing
+local KEY_WATCH_MAX_THERE = 4  -- moments with the key there, to compare
 local keyWatch, keyWatchFrame
 
 local function FinishKeyWatch()
@@ -1436,8 +1437,9 @@ local function FinishKeyWatch()
   local L = {}
   local function add(text) L[#L + 1] = text end
   add(("Tactara %s hotkey watch. Read only: nothing was cast or changed."):format(ns.VersionText()))
-  add(("%s, %s%s, watched %d seconds, %d moment(s) written down"):format(ns.GAME, tostring(class),
-    specID and (" " .. tostring(specName)) or "", math.floor(GetTime() - w.started + 0.5), #w.shots))
+  add(("%s, %s%s, watched %d seconds, %d moment(s) written down (%d with a key missing)"):format(ns.GAME,
+    tostring(class), specID and (" " .. tostring(specName)) or "", math.floor(GetTime() - w.started + 0.5),
+    #w.shots, w.missingShots))
   local spells = {}
   for spell, n in pairs(w.missing) do spells[#spells + 1] = ("%s %d"):format(spell, n) end
   table.sort(spells)
@@ -1469,11 +1471,19 @@ local function KeyWatchTick()
     local state = missing and "missing" or "there"
     local seenKey = s.spell .. "|" .. state
     -- a missing key is written down each time it goes missing again (up to
-    -- the limit); a key that's there only once per spell, to compare
-    local fresh = missing and w.lastState[s.spell] ~= "missing" or (not missing and not w.seen[seenKey])
+    -- its limit); a key that's there only once per spell (up to its own
+    -- limit), to compare. Either limit only stops the writing: the watch
+    -- keeps counting the missing checks until its time is up.
+    local fresh
+    if missing then
+      fresh = w.lastState[s.spell] ~= "missing" and w.missingShots < KEY_WATCH_MAX
+    else
+      fresh = not w.seen[seenKey] and w.thereShots < KEY_WATCH_MAX_THERE
+    end
     w.lastState[s.spell] = state
-    if fresh and #w.shots < KEY_WATCH_MAX then
+    if fresh then
       w.seen[seenKey] = true
+      if missing then w.missingShots = w.missingShots + 1 else w.thereShots = w.thereShots + 1 end
       local shot = {}
       local function add(text) shot[#shot + 1] = text end
       add(("-- %.1fs, %s, key %s --"):format(now - w.started, inCombat and "in combat" or "out of combat", state))
@@ -1489,12 +1499,12 @@ local function KeyWatchTick()
       w.shots[#w.shots + 1] = shot
     end
   end
-  if #w.shots >= KEY_WATCH_MAX then FinishKeyWatch() end
 end
 
 local function StartKeyWatch(secs)
   if keyWatch and keyWatch.on then FinishKeyWatch() return end
-  keyWatch = { on = true, shots = {}, seen = {}, lastState = {}, missing = {}, events = {}, started = GetTime() }
+  keyWatch = { on = true, shots = {}, seen = {}, lastState = {}, missing = {}, events = {}, started = GetTime(),
+    missingShots = 0, thereShots = 0 }
   if not keyWatchFrame then
     keyWatchFrame = CreateFrame("Frame")
     keyWatchFrame:SetScript("OnEvent", function(_, event, a1)

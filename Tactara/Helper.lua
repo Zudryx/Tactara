@@ -744,18 +744,51 @@ local function ButtonSlot(btn)
   return nil
 end
 
-local function SlotSpellName(slot)
-  local ok, name = pcall(function()
+local function SlotSpellID(slot)
+  local ok, id = pcall(function()
     local kind, id = GetActionInfo(slot)
     if kind == "macro" and GetMacroSpell then
       id = GetMacroSpell(id)
       kind = id and "spell" or nil
     end
-    if kind == "spell" and id then return SpellName(id) end
+    if kind == "spell" and id then return id end
     return nil
   end)
-  if ok and type(name) == "string" then return name end
+  if ok and type(id) == "number" then return id end
   return nil
+end
+
+local function SlotSpellName(slot)
+  local id = SlotSpellID(slot)
+  local name = id and SpellName(id)
+  if type(name) == "string" then return name end
+  return nil
+end
+
+-- A spell can change into another while a form or proc lasts (Eye Beam turns
+-- into Abyssal Gaze in Metamorphosis), and the button then reports the new
+-- name while the helper may ask for the old one, or the other way round. So
+-- a button is listed under its spell's name, its base spell's name and the
+-- name of what it turns into right now.
+local function SlotNames(id)
+  local names, seen = {}, {}
+  local function put(sid)
+    local n = type(sid) == "number" and sid > 0 and SpellName(sid)
+    if type(n) == "string" and n ~= "" and not seen[n] then
+      seen[n] = true
+      names[#names + 1] = n
+    end
+  end
+  put(id)
+  if FindBaseSpellByID then
+    local ok, base = pcall(FindBaseSpellByID, id)
+    if ok then put(base) end
+  end
+  if C_Spell and C_Spell.GetOverrideSpell then
+    local ok, over = pcall(C_Spell.GetOverrideSpell, id)
+    if ok then put(over) end
+  end
+  return names
 end
 
 local function RebuildMap()
@@ -763,10 +796,12 @@ local function RebuildMap()
   for k in pairs(spellButtons) do spellButtons[k] = nil end
   for _, btn in ipairs(buttonList) do
     local slot = ButtonSlot(btn)
-    local name = slot and SlotSpellName(slot)
-    if name then
-      spellButtons[name] = spellButtons[name] or {}
-      table.insert(spellButtons[name], btn)
+    local id = slot and SlotSpellID(slot)
+    if id then
+      for _, name in ipairs(SlotNames(id)) do
+        spellButtons[name] = spellButtons[name] or {}
+        table.insert(spellButtons[name], btn)
+      end
     end
   end
   mapDirty = false
