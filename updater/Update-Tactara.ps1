@@ -202,15 +202,20 @@ try {
     $copied = Copy-OldSettings $addons
     if ($copied -gt 0) { Write-Host "  Carried your settings over to Tactara ($copied file(s))." -ForegroundColor Green }
   }
-  if ($Testing) {
-    # newest release of any kind: test builds are pre-releases
-    $all = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=20" -Headers $Headers
-    $release = $all | Where-Object { -not $_.draft } | Select-Object -First 1
-    if (-not $release) { throw 'No Tactara releases found.' }
-  } else {
-    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers $Headers
+  # Each game has its own releases and test builds (pre-releases) there, so
+  # take the newest one that has this game's zip.
+  $all = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=100" -Headers $Headers
+  $release = $all | Where-Object {
+    $hasZip = @($_.assets | Where-Object { $_.name -like $AssetPattern }).Count -gt 0
+    $hasZip -and (-not $_.draft) -and ($Testing -or (-not $_.prerelease))
+  } | Select-Object -First 1
+  if (-not $release) {
+    if ($Retail -and -not $Testing) {
+      throw 'There is no release for the main game yet. Use "Update Tactara Retail (testing).bat" for now.'
+    }
+    throw "No Tactara release found for $GameName."
   }
-  $latest = $release.tag_name.TrimStart('v')
+  $latest = $release.tag_name -replace '^(retail-)?v', ''
   $shown = if ($installed) { $installed } else { 'not installed' }
   $label = if ($Testing) { 'Newest (test builds included)' } else { 'Latest' }
   Write-Host "  Installed: $shown    ${label}: $latest"
@@ -224,12 +229,7 @@ try {
   }
 
   $asset = $release.assets | Where-Object { $_.name -like $AssetPattern } | Select-Object -First 1   # the addon, not TactaraUpdater.zip
-  if (-not $asset) {
-    if ($Retail -and -not $Testing) {
-      throw "Release $latest has no download for the main game yet. Use ""Update Tactara Retail (testing).bat"" for now."
-    }
-    throw "Release $latest has no Tactara zip attached for $GameName."
-  }
+  if (-not $asset) { throw "Release $latest has no Tactara zip attached for $GameName." }
 
   $tmp = Join-Path $env:TEMP ('tactara-update-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $tmp | Out-Null

@@ -75,6 +75,23 @@ if m_retail and m_forever:
 check("'Tactara-*.zip'" in ps1, "older updater copies' pattern 'Tactara-*.zip' still names the Forever zip")
 check(not like(names["retail"], "Tactara-*.zip"), "an older updater can't pick the retail zip")
 
+# each game's test builds and releases are separate: the updater takes the
+# newest one with its own zip, and the workflow never packs the other game's
+pick = ps1[ps1.index("$release = $all | Where-Object {"):ps1.index("$latest = ")]
+check("$_.name -like $AssetPattern" in pick and "$Testing -or (-not $_.prerelease)" in pick and "-not $_.draft" in pick,
+      "it takes the newest build that has this game's zip (test builds only with -Testing)")
+check("releases/latest" not in ps1, "it doesn't take GitHub's 'latest', which may be the other game's")
+test_step = release[release.index("- name: Test build"):release.index("- name: Publish release")]
+main_step = release[release.index("- name: Publish release"):release.index("- name: CurseForge")]
+check('TAG="retail-v$VERSION-test.$N"' in test_step and '"Tactara-$VERSION.zip' not in test_step,
+      "test builds from testing are retail only")
+check("TactaraRetail" not in main_step, "releases from main are WoW Forever only")
+m = re.search(r"grep -E -- '([^']+)'", test_step)
+sweep = re.compile(m.group(1)) if m else None
+check(sweep and sweep.search("retail-v0.22.0-test.112") and sweep.search("v0.22.0-test.112")
+      and not sweep.search("v0.21.1-test.113") and not sweep.search("v0.21.0") and not sweep.search("retail-v0.22.0"),
+      "a retail test build only replaces retail test builds")
+
 # the game check before installing
 check("Test-TocForThisGame" in ps1 and re.search(r"if \(-not \(Test-TocForThisGame", ps1) is not None,
       "it checks the download's Interface before installing")

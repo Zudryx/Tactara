@@ -1,21 +1,25 @@
 name: Release
 
-# Push to "testing": run the tests and publish a GitHub pre-release
-# vX.Y.Z-test.N (a test build). It is NOT sent to CurseForge, and the normal
-# updater ignores it ("Update Tactara (testing).bat" installs it). Only the
-# newest test build is kept.
+# WoW Forever and the main game (retail) go out separately:
+#   testing-forever  WoW Forever's test builds, vX.Y.Z-test.N (that branch has
+#                    its own copy of this file)
+#   main             WoW Forever's releases, vX.Y.Z, also on CurseForge
+#   testing          retail's test builds, retail-vX.Y.Z-test.N (no retail
+#                    releases yet)
 #
-# Push to "main" (merging testing once the owner has tested it): run the
-# tests, and if the version in Tactara.toc hasn't been released yet, publish
+# Push to "testing": run the tests and publish a GitHub pre-release with the
+# retail download. It is NOT sent to CurseForge; "Update Tactara Retail
+# (testing).bat" installs it. Only the newest retail test build is kept.
+#
+# Push to "main" (merging testing-forever once the owner has tested it): run
+# the tests, and if the version in Tactara.toc hasn't been released yet, publish
 # GitHub release vX.Y.Z, upload the same zip to CurseForge (when the
 # CF_API_KEY secret is set) and remove that version's test builds.
 # The release notes are the CHANGELOG sections of every version since the
 # last release, so a version that only ever had a test build isn't skipped.
-# Every release carries two downloads built by .github/scripts/package.py:
-# Tactara Forever (Tactara-X.zip, WoW Forever) and Tactara
-# (TactaraRetail-X.zip, the main game). CurseForge gets the Forever one.
-# The Windows updater installs the latest release: "Update Tactara.bat" the
-# Forever zip, "Update Tactara Retail.bat" the retail one.
+# .github/scripts/package.py builds both downloads every time (the tests need
+# them): Tactara Forever (Tactara-X.zip) and Tactara (TactaraRetail-X.zip).
+# The Windows updater installs the newest release that has its game's zip.
 # Run it by hand to check the CurseForge token (nothing is uploaded) or to
 # send the current version to CurseForge again after a failed upload.
 
@@ -114,29 +118,25 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
           N: ${{ github.run_number }}
         run: |
-          if gh release view "v$VERSION" >/dev/null 2>&1; then
+          if gh release view "retail-v$VERSION" >/dev/null 2>&1; then
             # docs-only pushes after a release: nothing new to test
-            echo "::notice::v$VERSION is already released, so no test build. Bump the version to make the next one."
-            for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -- "^v$VERSION-test\." || true); do
-              gh release delete "$t" --cleanup-tag -y
-            done
+            echo "::notice::retail-v$VERSION is already released, so no test build. Bump the version to make the next one."
             exit 0
           fi
-          TAG="v$VERSION-test.$N"
-          ASSETS=("Tactara-$VERSION.zip#Tactara Forever $VERSION (WoW Forever)"
-                  "TactaraRetail-$VERSION.zip#Tactara $VERSION (World of Warcraft)"
-                  "TactaraUpdater.zip#Updater for both (Windows)")
-          { echo "**Test build $N of Tactara $VERSION.** Not on CurseForge yet, and the normal updater won't install it."
-            echo "WoW Forever: download Tactara Forever below (Tactara-$VERSION.zip), or run \"Update Tactara (testing).bat\" from TactaraUpdater.zip."
-            echo 'World of Warcraft: download Tactara below (TactaraRetail-'"$VERSION"'.zip) and unzip it into `World of Warcraft\_retail_\Interface\AddOns`, or run "Update Tactara Retail (testing).bat" from TactaraUpdater.zip.'
+          TAG="retail-v$VERSION-test.$N"
+          ASSETS=("TactaraRetail-$VERSION.zip#Tactara $VERSION (World of Warcraft)"
+                  "TactaraUpdater.zip#Updater for both games (Windows)")
+          { echo "**Test build $N of Tactara $VERSION for World of Warcraft (retail).** WoW Forever's test builds and releases are separate."
+            echo 'Download Tactara below (TactaraRetail-'"$VERSION"'.zip) and unzip it into `World of Warcraft\_retail_\Interface\AddOns`, or run "Update Tactara Retail (testing).bat" from TactaraUpdater.zip.'
             echo
             cat notes.md; } > test-notes.md
-          # keep only the newest test build
-          for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -- '-test\.' || true); do
+          # keep only the newest retail test build (WoW Forever's are v0.21.1-test.N
+          # and not ours to touch; v0.22.0-test.N were retail's before the split)
+          for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -E -- '^(retail-v.*|v0\.22\.0)-test\.' || true); do
             gh release delete "$t" --cleanup-tag -y
           done
           gh release create "$TAG" "${ASSETS[@]}" --prerelease --target "$GITHUB_SHA" \
-            --title "Tactara $VERSION (test $N)" --notes-file test-notes.md
+            --title "Tactara $VERSION for retail (test $N)" --notes-file test-notes.md
 
       - name: Publish release if this version is new
         id: publish
@@ -150,8 +150,7 @@ jobs:
             exit 0
           fi
           gh release create "v$VERSION" "Tactara-$VERSION.zip#Tactara Forever $VERSION (WoW Forever)" \
-            "TactaraRetail-$VERSION.zip#Tactara $VERSION (World of Warcraft)" \
-            "TactaraUpdater.zip#Updater for both (Windows)" --title "Tactara $VERSION" --notes-file notes.md
+            "TactaraUpdater.zip#Updater (Windows)" --title "Tactara $VERSION" --notes-file notes.md
           echo "created=true" >> "$GITHUB_OUTPUT"
           # this version's test builds have done their job
           for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -- "^v$VERSION-test\." || true); do
