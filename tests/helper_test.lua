@@ -355,6 +355,40 @@ do
     and shownText:find('key text "', 1, true) and shownText:find("binding ACTIONBUTTON", 1, true),
     "hotkey probe lists the big icon's buttons, key text and binding: " .. shownText:sub(1, 400))
   check(TactaraDB.hotkeyDumps and next(TactaraDB.hotkeyDumps), "hotkey probe is saved")
+  check(shownText:find("after building the map again: 1 button(s) matched (before: 1)", 1, true)
+    and shownText:find("button map built ", 1, true), "hotkey probe compares the map with a fresh one: " .. shownText:sub(1, 400))
+
+  -- /tac probe hotkeys watch: writes down when a key goes missing, then the
+  -- first time it's there for that spell, and stops on a second command
+  local tick
+  local realTicker, realShown = C_Timer.NewTicker, ns.HelperShownSpells
+  C_Timer.NewTicker = function(_, f) tick = f; return { Cancel = function() end } end
+  local fake = { { where = "big icon", spell = big, key = "" } }
+  ns.HelperShownSpells = function() return fake end
+  ns.ShowCopyText = function(title, text) shownTitle, shownText = title, text end
+  shownTitle, shownText = nil, nil
+  SlashCmdList.TACTARA("probe hotkeys watch")
+  check(type(tick) == "function", "hotkey watch starts a ticker")
+  if tick then
+    tick(); tick()                       -- missing twice in a row: one moment
+    fake[1].key = "1"; tick(); tick()    -- there: one moment, once
+    fake[1].key = ""; tick()             -- missing again: another moment
+  end
+  local okW, eW = pcall(SlashCmdList.TACTARA, "probe hotkeys watch")
+  check(okW, "hotkey watch stops on a second command: " .. tostring(eW))
+  ns.ShowCopyText, C_Timer.NewTicker, ns.HelperShownSpells = realShow, realTicker, realShown
+  check(InCombatLockdown() and shownTitle == nil, "hotkey watch doesn't pop its window up mid-fight")
+  local saved
+  for k, v in pairs(TactaraDB.hotkeyDumps) do if k:find("| watch", 1, true) then saved = v.text end end
+  check(saved, "hotkey watch is saved")
+  saved = saved or ""
+  local _, missingShots = saved:gsub("key missing %-%-", "")
+  local _, thereShots = saved:gsub("key there %-%-", "")
+  check(missingShots == 2 and thereShots == 1,
+    ("hotkey watch: 2 missing moments and 1 with the key (got %d, %d): %s"):format(missingShots, thereShots, saved:sub(1, 300)))
+  check(saved:find("checks with the key missing, by spell: " .. big .. " 3", 1, true)
+    and saved:find("bar events in the 3 seconds before:", 1, true)
+    and saved:find("after building the map again:", 1, true), "hotkey watch: counts, events and the map check")
   for i = 1, 12 do _G["ActionButton" .. i].HotKey = nil; _G["ActionButton" .. i].commandName = nil end
 end
 

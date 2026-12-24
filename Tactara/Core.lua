@@ -578,6 +578,7 @@ local HELP = {
   "|cffffd100/tac probe combat 10|r  in 10 seconds, list what Tactara can see of your power, spells, buffs and debuffs mid-fight",
   "|cffffd100/tac probe auras|r  for 90 seconds, note every buff and debuff of yours Tactara manages to read (fight, then stop)",
   "|cffffd100/tac probe hotkeys|r  why a helper icon shows its key or not (run it while one is missing; /tac probe hotkeys 10 waits)",
+  "|cffffd100/tac probe hotkeys watch|r  watches the helper for 2 minutes and writes down each time a key goes missing",
   "|cffffd100/tac debug|r  print every press, cast and game error to chat",
   "|cffffd100/tac keydown auto / off|r  troubleshooting: fire on key down (default) or key up",
   "Key bindings: Esc > Options > Keybindings > AddOns > Tactara",

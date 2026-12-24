@@ -715,6 +715,7 @@ local BLIZZARD_BARS = {
 local buttonList = {}
 local spellButtons = {}     -- [spell name] = { button, ... }
 local mapDirty = true
+local mapBuiltAt, mapDirtiedBy = nil, "start"   -- for /tac probe hotkeys
 
 local function CollectButtons()
   local list = {}
@@ -769,6 +770,7 @@ local function RebuildMap()
     end
   end
   mapDirty = false
+  mapBuiltAt = GetTime and GetTime() or nil
 end
 
 function ns.ButtonsForSpell(name)
@@ -780,6 +782,17 @@ end
 function ns.AllActionButtons()
   if mapDirty then RebuildMap() end
   return buttonList, ButtonSlot
+end
+
+-- For /tac probe hotkeys: when the spell-to-button map was built and what
+-- marked it out of date last; RebuildButtonMap builds it again right away.
+function ns.ButtonMapState()
+  return mapBuiltAt, mapDirtiedBy, mapDirty
+end
+
+function ns.RebuildButtonMap()
+  mapDirtiedBy = "hotkey probe"
+  RebuildMap()
 end
 
 ---------------------------------------------------------------------------
@@ -999,6 +1012,7 @@ f:SetScript("OnEvent", function(self, event, ...)
   if event == "ACTIONBAR_SLOT_CHANGED" or event == "ACTIONBAR_PAGE_CHANGED" or event == "UPDATE_BONUS_ACTIONBAR"
     or event == "UPDATE_SHAPESHIFT_FORM" or event == "PLAYER_ENTERING_WORLD" or event == "ACTIONBAR_HIDEGRID" then
     mapDirty = true    -- stance changes swap the warrior's main bar page
+    mapDirtiedBy = event
   end
   if ns.loggedIn then ns.HelperRefresh() end
 end)
@@ -1012,6 +1026,7 @@ f:SetScript("OnUpdate", function(self, elapsed)
   if not ns.loggedIn then return end
   if sinceMap > 2 then          -- bar addons can page without events we see
     mapDirty = true
+    mapDirtiedBy = "every 2 seconds"
     sinceMap = 0
   end
   if InCombat() or HasHostileTarget() or next(lit) then

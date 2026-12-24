@@ -1323,21 +1323,31 @@ local function ButtonKeys(btn)
   return ("key text %s, binding %s = %s"):format(text, Str(cmd), bound)
 end
 
-local function RunKeyProbe()
-  local L = {}
-  local function add(text) L[#L + 1] = text end
-  local inCombat = (InCombatLockdown and InCombatLockdown()) or false
-  add(("Tactara %s hotkey probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
-  add(("%s, %s"):format(inCombat and "IN COMBAT" or "out of combat", ns.GAME))
-  local shown = ns.HelperShownSpells and ns.HelperShownSpells() or {}
-  if #shown == 0 then add("the helper isn't showing any icons right now") end
+-- One helper icon: the buttons matched by name, the same after building
+-- the spell-to-button map again, and buttons holding the spell under
+-- another name (an override like Annihilation for Chaos Strike).
+local function KeyIconSection(add, s)
   local buttons, slotOf = ns.AllActionButtons()
-  add(("%d action buttons found"):format(#buttons))
-  for _, s in ipairs(shown) do
-    add("")
+  do
     local okK, key = pcall(ns.HelperHotkey, s.spell)
     add(("== %s: %s, key on the icon %s (looked up now: %s) =="):format(s.where, Str(s.spell),
       s.key and ('"' .. Str(s.key) .. '"') or "none", okK and ('"' .. Str(key) .. '"') or "error"))
+    if ns.ButtonMapState and GetTime then
+      local builtAt, by, dirty = ns.ButtonMapState()
+      add(("button map built %s ago, last marked out of date by %s%s"):format(
+        builtAt and ("%.1fs"):format(GetTime() - builtAt) or "never", Str(by), dirty and " (out of date now)" or ""))
+    end
+    local cached = {}
+    for _, b in ipairs((ns.ButtonsForSpell(s.spell))) do cached[#cached + 1] = b end
+    if ns.RebuildButtonMap then
+      pcall(ns.RebuildButtonMap)
+      local fresh = ns.ButtonsForSpell(s.spell)
+      local okF, keyF = pcall(ns.HelperHotkey, s.spell)
+      add(("after building the map again: %d button(s) matched (before: %d), key %s"):format(#fresh, #cached,
+        okF and ('"' .. Str(keyF) .. '"') or "error"))
+    end
+  end
+  do
     local matched = ns.ButtonsForSpell(s.spell)
     if #matched == 0 then add("no button matched by name") end
     for _, btn in ipairs(matched) do
@@ -1380,6 +1390,22 @@ local function RunKeyProbe()
       end
     end
   end
+end
+
+local function RunKeyProbe()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  local inCombat = (InCombatLockdown and InCombatLockdown()) or false
+  add(("Tactara %s hotkey probe. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("%s, %s"):format(inCombat and "IN COMBAT" or "out of combat", ns.GAME))
+  local shown = ns.HelperShownSpells and ns.HelperShownSpells() or {}
+  if #shown == 0 then add("the helper isn't showing any icons right now") end
+  local buttons = ns.AllActionButtons()
+  add(("%d action buttons found"):format(#buttons))
+  for _, s in ipairs(shown) do
+    add("")
+    KeyIconSection(add, s)
+  end
   local text = table.concat(L, "\n")
   TactaraDB.hotkeyDumps = TactaraDB.hotkeyDumps or {}
   TactaraDB.hotkeyDumps[ns.Profiles.CharKey()] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
@@ -1387,7 +1413,120 @@ local function RunKeyProbe()
   ns.Print("hotkey probe: saved. Send your SavedVariables file or copy the window.")
 end
 
+---------------------------------------------------------------------------
+-- /tac probe hotkeys watch: watches the helper for a while and writes down
+-- each time an icon's key goes missing (and the first time it's there for
+-- that spell), with the bar events of the seconds before. Read only.
+---------------------------------------------------------------------------
+
+local KEY_WATCH_EVENTS = { "ACTIONBAR_SLOT_CHANGED", "ACTIONBAR_PAGE_CHANGED", "UPDATE_BONUS_ACTIONBAR",
+  "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_SHAPESHIFT_FORM", "ACTIONBAR_UPDATE_STATE", "SPELL_UPDATE_ICON",
+  "SPELLS_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
+local KEY_WATCH_MAX = 8
+local keyWatch, keyWatchFrame
+
+local function FinishKeyWatch()
+  local w = keyWatch
+  if not (w and w.on) then return end
+  w.on = false
+  if w.ticker then w.ticker:Cancel() end
+  if keyWatchFrame then keyWatchFrame:UnregisterAllEvents() end
+  local _, class = UnitClass("player")
+  local specID, specName = ns.RetailSpec()
+  local L = {}
+  local function add(text) L[#L + 1] = text end
+  add(("Tactara %s hotkey watch. Read only: nothing was cast or changed."):format(ns.VersionText()))
+  add(("%s, %s%s, watched %d seconds, %d moment(s) written down"):format(ns.GAME, tostring(class),
+    specID and (" " .. tostring(specName)) or "", math.floor(GetTime() - w.started + 0.5), #w.shots))
+  local spells = {}
+  for spell, n in pairs(w.missing) do spells[#spells + 1] = ("%s %d"):format(spell, n) end
+  table.sort(spells)
+  add("checks with the key missing, by spell: " .. (#spells > 0 and table.concat(spells, ", ") or "none"))
+  for _, shot in ipairs(w.shots) do
+    add("")
+    for _, l in ipairs(shot) do add(l) end
+  end
+  local text = table.concat(L, "\n")
+  TactaraDB.hotkeyDumps = TactaraDB.hotkeyDumps or {}
+  TactaraDB.hotkeyDumps[ns.Profiles.CharKey() .. " | watch"] = { at = date and date("%Y-%m-%d %H:%M") or "?", text = text }
+  ns.Print(("hotkey watch done: %d moment(s) saved. Send your SavedVariables file or copy the window."):format(#w.shots))
+  local function show() ns.ShowCopyText("Tactara hotkey watch", text) end
+  if InCombatLockdown and InCombatLockdown() then
+    w.showAfterCombat = show   -- don't pop a window up mid-fight
+  else
+    show()
+  end
+end
+
+local function KeyWatchTick()
+  local w = keyWatch
+  if not (w and w.on) then return end
+  local now = GetTime()
+  local inCombat = (InCombatLockdown and InCombatLockdown()) or false
+  for _, s in ipairs(ns.HelperShownSpells and ns.HelperShownSpells() or {}) do
+    local missing = not s.key or s.key == ""
+    if missing then w.missing[s.spell] = (w.missing[s.spell] or 0) + 1 end
+    local state = missing and "missing" or "there"
+    local seenKey = s.spell .. "|" .. state
+    -- a missing key is written down each time it goes missing again (up to
+    -- the limit); a key that's there only once per spell, to compare
+    local fresh = missing and w.lastState[s.spell] ~= "missing" or (not missing and not w.seen[seenKey])
+    w.lastState[s.spell] = state
+    if fresh and #w.shots < KEY_WATCH_MAX then
+      w.seen[seenKey] = true
+      local shot = {}
+      local function add(text) shot[#shot + 1] = text end
+      add(("-- %.1fs, %s, key %s --"):format(now - w.started, inCombat and "in combat" or "out of combat", state))
+      local recent = {}
+      for i = #w.events, 1, -1 do
+        local e = w.events[i]
+        if now - e.t > 3 then break end
+        table.insert(recent, 1, ("%s%s %.1fs ago"):format(e.name, e.arg and (" " .. e.arg) or "", now - e.t))
+      end
+      add("bar events in the 3 seconds before: " .. (#recent > 0 and table.concat(recent, ", ") or "none"))
+      local ok, err = pcall(KeyIconSection, add, s)
+      if not ok then add("error: " .. tostring(err):gsub("^.-:%d+: ", ""):sub(1, 120)) end
+      w.shots[#w.shots + 1] = shot
+    end
+  end
+  if #w.shots >= KEY_WATCH_MAX then FinishKeyWatch() end
+end
+
+local function StartKeyWatch(secs)
+  if keyWatch and keyWatch.on then FinishKeyWatch() return end
+  keyWatch = { on = true, shots = {}, seen = {}, lastState = {}, missing = {}, events = {}, started = GetTime() }
+  if not keyWatchFrame then
+    keyWatchFrame = CreateFrame("Frame")
+    keyWatchFrame:SetScript("OnEvent", function(_, event, a1)
+      local w = keyWatch
+      if event == "PLAYER_REGEN_ENABLED" and w and w.showAfterCombat then
+        local show = w.showAfterCombat
+        w.showAfterCombat = nil
+        show()
+      end
+      if not (w and w.on) then return end
+      local arg = (event == "ACTIONBAR_SLOT_CHANGED" and type(a1) == "number" and not IsHidden(a1)) and ("slot " .. a1) or nil
+      w.events[#w.events + 1] = { name = event, arg = arg, t = GetTime() }
+      if #w.events > 200 then table.remove(w.events, 1) end
+    end)
+  end
+  for _, e in ipairs(KEY_WATCH_EVENTS) do pcall(keyWatchFrame.RegisterEvent, keyWatchFrame, e) end
+  if C_Timer and C_Timer.NewTicker then
+    keyWatch.ticker = C_Timer.NewTicker(0.2, KeyWatchTick)
+  end
+  local token = keyWatch
+  if C_Timer and C_Timer.After then
+    C_Timer.After(secs, function() if keyWatch == token then FinishKeyWatch() end end)
+  end
+  ns.Print(("hotkey watch: watching the helper's keys for %d seconds. Fight as usual (Metamorphosis, procs);"
+    .. " it writes down each time a key goes missing. Type /tac probe hotkeys watch again to stop early."):format(secs))
+end
+
 function ns.ProbeKeys(arg)
+  if arg and arg:find("watch") then
+    StartKeyWatch(math.min(math.max(tonumber(arg:match("(%d+)")) or 120, 10), 600))
+    return
+  end
   local delay = tonumber(arg and arg:match("(%d+)"))
   if delay and delay > 0 and C_Timer and C_Timer.After then
     delay = math.min(delay, 60)
