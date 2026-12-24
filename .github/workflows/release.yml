@@ -1,11 +1,15 @@
 name: Release
 
-# Push to "testing": run the tests and publish a GitHub pre-release
+# This is WoW Forever's side. Retail (the main game) is made on the "testing"
+# branch, which has its own copy of this file: its test builds are
+# retail-vX.Y.Z-test.N, and nothing there goes to main or CurseForge.
+#
+# Push to "testing-forever": run the tests and publish a GitHub pre-release
 # vX.Y.Z-test.N (a test build). It is NOT sent to CurseForge, and the normal
 # updater ignores it ("Update Tactara (testing).bat" installs it). Only the
-# newest test build is kept.
+# newest WoW Forever test build is kept.
 #
-# Push to "main" (merging testing once the owner has tested it): run the
+# Push to "main" (merging testing-forever once the owner has tested it): run the
 # tests, and if the version in Tactara.toc hasn't been released yet, publish
 # GitHub release vX.Y.Z, upload the same zip to CurseForge (when the
 # CF_API_KEY secret is set) and remove that version's test builds.
@@ -17,7 +21,7 @@ name: Release
 
 on:
   push:
-    branches: [main, testing]
+    branches: [main, testing-forever]
   workflow_dispatch:
     inputs:
       curseforge:
@@ -61,7 +65,7 @@ jobs:
           N: ${{ github.run_number }}
         run: |
           # test builds show their number in game: "0.20.0 (test 85)"
-          if [ "$GITHUB_REF_NAME" = "testing" ]; then
+          if [ "$GITHUB_REF_NAME" = "testing-forever" ]; then
             sed -i "s/^ns\.TEST_BUILD = nil/ns.TEST_BUILD = $N/" Tactara/Core.lua
             grep -q "^ns\.TEST_BUILD = $N" Tactara/Core.lua
           fi
@@ -85,8 +89,8 @@ jobs:
           [ -s notes.md ] || echo "Tactara $VERSION" > notes.md
           echo "Release notes: $SECTIONS section(s), back to the last release (${PREV:-none})"
 
-      - name: Test build (testing branch)
-        if: github.ref_name == 'testing'
+      - name: Test build (testing-forever branch)
+        if: github.ref_name == 'testing-forever'
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
@@ -101,16 +105,16 @@ jobs:
             exit 0
           fi
           TAG="v$VERSION-test.$N"
-          { echo "**Test build $N of Tactara $VERSION.** Not on CurseForge yet, and the normal updater won't install it."
+          { echo "**Test build $N of Tactara $VERSION for WoW Forever.** Not on CurseForge yet, and the normal updater won't install it."
             echo "To try it: download the Tactara zip below, or run \"Update Tactara (testing).bat\" from TactaraUpdater.zip."
             echo
             cat notes.md; } > test-notes.md
-          # keep only the newest test build
-          for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -- '-test\.' || true); do
+          # keep only the newest WoW Forever test build (retail-v... ones are retail's)
+          for t in $(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '.[] | select(.prerelease) | .tag_name' | grep -E -- '^v[0-9.]+-test\.' || true); do
             gh release delete "$t" --cleanup-tag -y
           done
           gh release create "$TAG" "Tactara-$VERSION.zip" TactaraUpdater.zip --prerelease --target "$GITHUB_SHA" \
-            --title "Tactara $VERSION (test $N)" --notes-file test-notes.md
+            --title "Tactara Forever $VERSION (test $N)" --notes-file test-notes.md
 
       - name: Publish release if this version is new
         id: publish
