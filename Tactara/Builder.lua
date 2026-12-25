@@ -35,8 +35,12 @@ local TABS = {
 local TAB = {}
 for _, t in ipairs(TABS) do TAB[t.key] = t end
 
+-- sizes: the plain window's; the book's (Book.lua) are set in B.Build
 local ROWS, ROW_H, LIST_W, LIST_TOP = 8, 35, 366, 58
-local COLS, PAL_ROWS, CELL = 5, 7, 37
+local COLS, PAL_ROWS, CELL, CELL_H = 5, 7, 37, 37
+local COL = { icon = 28, name = 58, nameW = 98, arrow = 157, fall = 170, fallSize = 20, fallStep = 24, more = 264,
+  minus = 284, weight = 301, plus = 326 }
+local book = false               -- the open-book look
 local MAX_FALLBACKS = 4          -- icons on a row; more are counted ("+2")
 local UNDO_KEPT = 50
 
@@ -422,6 +426,11 @@ local function Flat(parent, w, h, text, font)
   b.text = b:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
   b.text:SetPoint("CENTER", 0, 0)
   b.text:SetText(text or "")
+  if book then
+    b.bg:SetColorTexture(0.25, 0.12, 0.02, 0.16)
+    hl:SetColorTexture(1, 0.96, 0.80, 0.35)
+    ns.Book.Write(b.text)
+  end
   return b
 end
 
@@ -431,7 +440,7 @@ local function IconButton(parent, size)
   b.icon = b:CreateTexture(nil, "ARTWORK")
   b.icon:SetAllPoints()
   b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  b.edges = S.Edges(b, b.icon)
+  if book then ns.Book.FrameIcon(b) else b.edges = S.Edges(b, b.icon) end
   local hl = b:CreateTexture(nil, "HIGHLIGHT")
   hl:SetAllPoints()
   hl:SetColorTexture(1, 1, 1, 0.22)
@@ -489,7 +498,8 @@ local function DrawRow(row, n, step, count)
   row.plus:SetShown(weighted)
   row.weight:SetShown(weighted)
   row.sel:SetShown(not isAdd and selStep == n)
-  row.bg:SetColorTexture(1, 1, 1, isAdd and 0.02 or (n % 2 == 0 and 0.05 or 0.08))
+  if book then row.bg:SetColorTexture(0.25, 0.12, 0.02, isAdd and 0 or (n % 2 == 0 and 0.03 or 0.08))
+  else row.bg:SetColorTexture(1, 1, 1, isAdd and 0.02 or (n % 2 == 0 and 0.05 or 0.08)) end
   for k = 1, MAX_FALLBACKS do row.falls[k]:SetShown(not isAdd and step.lines[k + 1] ~= nil) end
   if isAdd then
     row.add:SetText(count == 0 and "Click a spell on the right, or drag it here, to add the first step."
@@ -503,12 +513,14 @@ local function DrawRow(row, n, step, count)
     b.icon:SetDesaturated(not have)
     b.icon:SetAlpha(have and 1 or 0.55)
     local on = selStep == n and (selLine or 1) == k
-    b.edges:Set(on and 2 or 1, on and BRAND or S.DARK)
+    if book then b.lit:SetShown(on) else b.edges:Set(on and 2 or 1, on and BRAND or S.DARK) end
   end
   icon(row.main, step.lines[1], 1)
   local _, have = LineSpell(step.lines[1])
   row.name:SetText(LineLabel(step.lines[1]))
-  if have or not step.lines[1].spells then row.name:SetTextColor(1, 1, 1) else row.name:SetTextColor(0.55, 0.55, 0.55) end
+  local clear = have or not step.lines[1].spells
+  if book then ns.Book.Write(row.name); row.name:SetAlpha(clear and 1 or 0.6)
+  elseif clear then row.name:SetTextColor(1, 1, 1) else row.name:SetTextColor(0.55, 0.55, 0.55) end
   for k = 1, MAX_FALLBACKS do
     if step.lines[k + 1] then icon(row.falls[k], step.lines[k + 1], k + 1) end
   end
@@ -528,7 +540,7 @@ local function DrawDetail()
   detail.more:SetShown(hp and true or false)
   detail.health:SetShown(hp and true or false)
   if not line then
-    detail.text:SetText("|cffaaaaaa" .. TAB[section].hint .. "|r")
+    detail.text:SetText(ns.Book.Ink("|cffaaaaaa" .. TAB[section].hint .. "|r"))
     return
   end
   local spell, have = LineSpell(line)
@@ -537,7 +549,7 @@ local function DrawDetail()
   elseif (selLine or 1) > 1 then what = ("fallback %d of step %d"):format(selLine - 1, selStep)
   elseif #step.lines > 1 then what = ("step %d, with %d fallback%s"):format(selStep, #step.lines - 1, #step.lines > 2 and "s" or "")
   else what = "step " .. selStep end
-  detail.text:SetText(LineLabel(line) .. "  |cffaaaaaa" .. what .. "|r")
+  detail.text:SetText(ns.Book.Ink(LineLabel(line) .. "  |cffaaaaaa" .. what .. "|r"))
   if hp then detail.health:SetText("below " .. hp .. "%") end
   local aim = Doc.Aim(line)
   detail.aim.text:SetText(AIM_TEXT[aim])
@@ -550,9 +562,14 @@ Refresh = function()
   for _, t in ipairs(TABS) do
     local b = tabButtons[t.key]
     local n = #doc:Steps(t.key)
-    b.text:SetText(t.label .. (n > 0 and (" |cffaaaaaa" .. n .. "|r") or ""))
     local on = t.key == section
-    b.bg:SetColorTexture(on and BRAND[1] or 1, on and BRAND[2] or 1, on and BRAND[3] or 1, on and 0.32 or 0.08)
+    if book then
+      ns.Book.TabText(b, t.label .. (n > 0 and (" " .. n) or ""))
+      ns.Book.SelectTab(b, on)
+    else
+      b.text:SetText(t.label .. (n > 0 and (" |cffaaaaaa" .. n .. "|r") or ""))
+      b.bg:SetColorTexture(on and BRAND[1] or 1, on and BRAND[2] or 1, on and BRAND[3] or 1, on and 0.32 or 0.08)
+    end
   end
   for i, row in ipairs(rows) do
     local n = offset + i
@@ -575,17 +592,29 @@ Refresh = function()
     for _, line in ipairs(step.lines) do for _, s in ipairs(line.spells or {}) do used[Localized(s)] = true end end
   end
   local perPage = COLS * PAL_ROWS
-  palOffset = math.max(0, math.min(palOffset, math.max(0, math.ceil((#spells - perPage) / COLS) * COLS)))
+  local lastOffset = book and math.floor(math.max(0, #spells - 1) / perPage) * perPage
+    or math.max(0, math.ceil((#spells - perPage) / COLS) * COLS)
+  palOffset = math.max(0, math.min(palOffset, lastOffset))
   for i, cell in ipairs(cells) do
     local s = spells[palOffset + i]
     cell.spell = s
     cell:SetShown(s ~= nil)
     if s then
       cell.icon:SetTexture(s.icon or ns.SpellIcon(s.name))
-      cell.edges:Set(used[s.name] and 2 or 1, used[s.name] and BRAND or S.DARK)
+      if book then
+        cell.name:SetText(s.name)
+        cell.note:SetText(used[s.name] and "in this list" or "")
+      else cell.edges:Set(used[s.name] and 2 or 1, used[s.name] and BRAND or S.DARK) end
     end
   end
-  palette.title:SetText(#spells > perPage and ("Your spells (%d, scroll for more)"):format(#spells)
+  if book then
+    local page, pageCount = palOffset / perPage + 1, lastOffset / perPage + 1
+    palette.pages:SetText(("Page %d/%d"):format(page, pageCount))
+    for _, part in ipairs({ palette.pages, palette.prev, palette.next }) do part:SetShown(pageCount > 1) end
+    palette.prev:SetEnabled(page > 1)
+    palette.next:SetEnabled(page < pageCount)
+  end
+  palette.title:SetText(#spells > perPage and not book and ("Your spells (%d, scroll for more)"):format(#spells)
     or #spells > 0 and "Your spells" or "Your spells: none found")
   if #undo > 0 then panel.undo:Enable() else panel.undo:Disable() end
   DrawDetail()
@@ -615,25 +644,32 @@ local function BuildRow(i)
     return fs
   end
   row.num = Text("GameFontDisableSmall", 2, 18, "CENTER")
-  row.name = Text("GameFontHighlightSmall", 58, 98)
-  row.arrow = Text("GameFontDisableSmall", 157, 10, "CENTER")
+  row.name = Text("GameFontHighlightSmall", COL.name, COL.nameW)
+  row.arrow = Text("GameFontDisableSmall", COL.arrow, 10, "CENTER")
   row.arrow:SetText(">")
-  row.more = Text("GameFontDisableSmall", 264, 18)
-  row.weight = Text("GameFontHighlightSmall", 301, 24, "CENTER")
+  row.more = Text("GameFontDisableSmall", COL.more, 18)
+  row.weight = Text("GameFontHighlightSmall", COL.weight, 24, "CENTER")
   row.add = Text("GameFontDisableSmall", 10, LIST_W - 20)
 
-  row.main = IconButton(row, 28)
+  if book then
+    for _, fs in ipairs({ row.num, row.arrow, row.more, row.add }) do ns.Book.Write(fs) end
+    ns.Book.Write(row.name, 14)
+    ns.Book.Write(row.weight, 13)
+    row.sel:SetColorTexture(1, 0.96, 0.80, 0.45)
+  end
+
+  row.main = IconButton(row, COL.icon)
   row.main:SetPoint("LEFT", row, "LEFT", 24, 0)
   row.falls = {}
   for k = 1, MAX_FALLBACKS do
-    row.falls[k] = IconButton(row, 20)
-    row.falls[k]:SetPoint("LEFT", row, "LEFT", 170 + (k - 1) * 24, 0)
+    row.falls[k] = IconButton(row, COL.fallSize)
+    row.falls[k]:SetPoint("LEFT", row, "LEFT", COL.fall + (k - 1) * COL.fallStep, 0)
   end
   row.minus = Flat(row, 16, 18, "-")
-  row.minus:SetPoint("LEFT", row, "LEFT", 284, 0)
+  row.minus:SetPoint("LEFT", row, "LEFT", COL.minus, 0)
   row.plus = Flat(row, 16, 18, "+")
-  row.plus:SetPoint("LEFT", row, "LEFT", 326, 0)
-  row.close = Flat(row, 16, 18, "|cffff7777x|r")
+  row.plus:SetPoint("LEFT", row, "LEFT", COL.plus, 0)
+  row.close = Flat(row, 16, 18, ns.Book.Ink("|cffff7777x|r"))
   row.close:SetPoint("RIGHT", row, "RIGHT", -3, 0)
 
   row.minus:SetScript("OnClick", function() B.Weight(row.step, -1) end)
@@ -686,7 +722,19 @@ end
 
 local function BuildCell(i)
   local cell = IconButton(palette, 32)
-  cell:SetPoint("TOPLEFT", palette, "TOPLEFT", ((i - 1) % COLS) * CELL + 2, -math.floor((i - 1) / COLS) * CELL - 2)
+  cell:SetPoint("TOPLEFT", palette, "TOPLEFT", ((i - 1) % COLS) * CELL + 2, -math.floor((i - 1) / COLS) * CELL_H - 2)
+  if book then                                             -- the name beside it, like the spellbook
+    cell:SetHitRectInsets(0, 38 - CELL, 0, 0)
+    cell.name = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    cell.name:SetPoint("TOPLEFT", cell, "TOPRIGHT", 6, -3)
+    cell.name:SetWidth(CELL - 44)
+    cell.name:SetJustifyH("LEFT")
+    cell.name:SetMaxLines(2)
+    ns.Book.Write(cell.name, 12)
+    cell.note = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    cell.note:SetPoint("TOPLEFT", cell.name, "BOTTOMLEFT", 0, -1)
+    ns.Book.Write(cell.note, 10)
+  end
   cell:SetScript("OnClick", function(self, mouse)
     if WasDrag() or TakeCursor() or not self.spell or mouse == "RightButton" then return end
     if IsShiftKeyDown and IsShiftKeyDown() then B.AddFallback(self.spell.name) else B.AddSpell(self.spell.name) end
@@ -712,9 +760,20 @@ end
 -- about every change.
 function B.Build(parent, editor)
   host = editor
-  panel = CreateFrame("Frame", "TactaraBuilder", parent)
-  panel:SetPoint("TOPLEFT", parent, "TOPLEFT", 200, -54)
-  panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -12, 72)
+  book = ns.Book.On()
+  if book then
+    ROW_H, LIST_W, LIST_TOP = 39, ns.Book.LEFT_W, 60
+    COLS, PAL_ROWS, CELL, CELL_H = 3, 7, 149, 40
+    COL = { icon = 32, name = 66, nameW = 146, arrow = 213, fall = 226, fallSize = 22, fallStep = 26, more = 332,
+      minus = 351, weight = 367, plus = 391 }
+  end
+  panel = CreateFrame("Frame", "TactaraBuilder", book and parent.pages or parent)
+  if book then
+    panel:SetAllPoints(parent.pages)
+  else
+    panel:SetPoint("TOPLEFT", parent, "TOPLEFT", 200, -54)
+    panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -12, 72)
+  end
   B.panel = panel
 
   local label = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -723,7 +782,11 @@ function B.Build(parent, editor)
   local ok, box = pcall(CreateFrame, "EditBox", "TactaraBuilderName", panel, "InputBoxTemplate")
   nameBox = ok and box or CreateFrame("EditBox", "TactaraBuilderName", panel)
   nameBox:SetSize(220, 20)
-  nameBox:SetPoint("LEFT", label, "RIGHT", 12, 0)
+  if book then                                             -- in the strip above the pages, where the spellbook has its search box
+    nameBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -46, -29)
+    label:ClearAllPoints()
+    label:SetPoint("RIGHT", nameBox, "LEFT", -10, 0)
+  else nameBox:SetPoint("LEFT", label, "RIGHT", 12, 0) end
   nameBox:SetAutoFocus(false)
   nameBox:SetFontObject(ChatFontNormal)
   nameBox:SetMaxLetters(60)
@@ -745,14 +808,24 @@ function B.Build(parent, editor)
   panel.undo = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
   panel.undo:SetSize(70, 20)
   panel.undo:SetText("Undo")
-  panel.undo:SetPoint("LEFT", nameBox, "RIGHT", 10, 0)
+  if book then
+    panel.undo:SetSize(84, 24)
+    panel.undo:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.Book.RIGHT + 4 * 91, -472)
+  else panel.undo:SetPoint("LEFT", nameBox, "RIGHT", 10, 0) end
   panel.undo:SetScript("OnClick", B.Undo)
 
   local prev
   for _, t in ipairs(TABS) do
-    local b = Flat(panel, 71, 22, t.label)
-    if prev then b:SetPoint("LEFT", prev, "RIGHT", 3, 0) else b:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -LIST_TOP + 26) end
-    b:SetScript("OnClick", function() B.ShowSection(t.key) end)
+    local b
+    if book then
+      b = ns.Book.Tab(panel, t.label, true, function() B.ShowSection(t.key) end)
+      if prev then b:SetPoint("BOTTOMLEFT", prev, "BOTTOMRIGHT", 3, 0)
+      else b:SetPoint("BOTTOMLEFT", panel, "TOPLEFT", 70, 1) end
+    else
+      b = Flat(panel, 71, 22, t.label)
+      if prev then b:SetPoint("LEFT", prev, "RIGHT", 3, 0) else b:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -LIST_TOP + 26) end
+      b:SetScript("OnClick", function() B.ShowSection(t.key) end)
+    end
     b:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOP")
       GameTooltip:AddLine(t.label)
@@ -765,7 +838,7 @@ function B.Build(parent, editor)
   end
 
   list = CreateFrame("Frame", nil, panel)
-  list:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, -LIST_TOP)
+  list:SetPoint("TOPLEFT", panel, "TOPLEFT", book and ns.Book.LEFT or 0, -LIST_TOP)
   list:SetSize(LIST_W, ROWS * ROW_H)
   list:EnableMouse(true)
   list:EnableMouseWheel(true)
@@ -777,7 +850,7 @@ function B.Build(parent, editor)
   end)
   for i = 1, ROWS do rows[i] = BuildRow(i) end
   panel.bar = panel:CreateTexture(nil, "ARTWORK")
-  panel.bar:SetColorTexture(BRAND[1], BRAND[2], BRAND[3], 0.6)
+  if book then panel.bar:SetColorTexture(0.25, 0.12, 0.02, 0.45) else panel.bar:SetColorTexture(BRAND[1], BRAND[2], BRAND[3], 0.6) end
 
   panel.copy = Flat(panel, 170, 22, "Start from the Loop's steps")
   panel.copy:SetPoint("TOPLEFT", list, "TOPLEFT", 10, -ROW_H - 8)
@@ -785,11 +858,15 @@ function B.Build(parent, editor)
   panel.copy:SetScript("OnClick", function() Change(function() doc:CopySteps("loop", "aoe") end) end)
 
   palette = CreateFrame("Frame", nil, panel)
-  palette:SetPoint("TOPLEFT", panel, "TOPLEFT", LIST_W + 14, -LIST_TOP)
-  palette:SetSize(COLS * CELL, PAL_ROWS * CELL + 2)
+  palette:SetPoint("TOPLEFT", panel, "TOPLEFT", book and ns.Book.RIGHT or (LIST_W + 14), book and -110 or -LIST_TOP)
+  palette:SetSize(COLS * CELL, PAL_ROWS * CELL_H + 2)
   palette:EnableMouse(true)
   palette:EnableMouseWheel(true)
-  palette:SetScript("OnMouseWheel", function(_, delta) palOffset = palOffset - delta * COLS; Refresh() end)
+  local function Turn(by)                                  -- a row at a time; in the book, a page
+    palOffset = palOffset + by * (book and COLS * PAL_ROWS or COLS)
+    Refresh()
+  end
+  palette:SetScript("OnMouseWheel", function(_, delta) Turn(-delta) end)
   palette:SetScript("OnReceiveDrag", TakeCursor)
   palette.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   palette.title:SetPoint("BOTTOMLEFT", palette, "TOPLEFT", 2, 8)
@@ -800,10 +877,43 @@ function B.Build(parent, editor)
   how:SetJustifyH("LEFT")
   how:SetText("Click a spell to add it. Drag to put in order, right-click to remove.")
   B.how = how
+  if book then
+    local x = ns.Book.RIGHT
+    palette.title:ClearAllPoints()
+    palette.title:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -73)
+    ns.Book.Write(palette.title, 17)
+    ns.Book.Divider(panel, x, -96, ns.Book.RIGHT_W)
+    ns.Book.Divider(panel, ns.Book.LEFT, -48, LIST_W)
+    how:ClearAllPoints()
+    how:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -436)
+    how:SetSize(ns.Book.RIGHT_W, 14)
+    ns.Book.Write(how)
+    palette.pages = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    ns.Book.Write(palette.pages, 12)
+    local function Arrow(which, by)
+      local b = CreateFrame("Button", nil, panel)
+      b:SetSize(24, 24)
+      b:SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. which .. "Page-Up")
+      b:SetPushedTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. which .. "Page-Down")
+      b:SetDisabledTexture("Interface\\Buttons\\UI-SpellbookIcon-" .. which .. "Page-Disabled")
+      b:SetScript("OnClick", function() Turn(by) end)
+      return b
+    end
+    palette.next, palette.prev = Arrow("Next", 1), Arrow("Prev", -1)
+    palette.next:SetPoint("TOPLEFT", panel, "TOPLEFT", x + ns.Book.RIGHT_W - 28, -398)
+    palette.prev:SetPoint("RIGHT", palette.next, "LEFT", -4, 0)
+    palette.pages:SetPoint("RIGHT", palette.prev, "LEFT", -6, 0)
+    B.pageNext, B.pagePrev = palette.next, palette.prev
+  end
 
   detail = CreateFrame("Frame", nil, panel)
-  detail:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 0, 0)
-  detail:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
+  if book then
+    detail:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.Book.LEFT, -LIST_TOP - ROWS * ROW_H - 6)
+    detail:SetWidth(LIST_W)
+  else
+    detail:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 0, 0)
+    detail:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", 0, 0)
+  end
   detail:SetHeight(28)
   detail.aim = Flat(detail, 130, 20, "")
   detail.aim:SetPoint("RIGHT", detail, "RIGHT", -4, 0)
@@ -824,6 +934,7 @@ function B.Build(parent, editor)
   detail.health = detail:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   detail.health:SetPoint("RIGHT", detail.more, "LEFT", -4, 0)
   detail.health:SetWidth(70)
+  if book then ns.Book.Write(detail.health) end
   detail.less = Flat(detail, 18, 20, "-")
   detail.less:SetPoint("RIGHT", detail.health, "LEFT", -4, 0)
   local function Health(by)
@@ -839,6 +950,7 @@ function B.Build(parent, editor)
   detail.text:SetPoint("LEFT", detail, "LEFT", 6, 0)
   detail.text:SetPoint("RIGHT", detail, "RIGHT", -140, 0)
   detail.text:SetJustifyH("LEFT")
+  if book then ns.Book.Write(detail.text) end
   B.detail = detail
 
   marker = CreateFrame("Frame", nil, panel)

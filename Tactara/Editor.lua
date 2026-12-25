@@ -91,12 +91,14 @@ end
 -- Status line (live check of the text being edited)
 ---------------------------------------------------------------------------
 
+local function Say(fs, text) fs:SetText(ns.Book.Ink(text)) end   -- colors that read on paper, too
+
 local function UpdateStatus()
   if not frame or not frame:IsShown() then return end
   local text = editBox:GetText()
   local rot = ns.Parse(text)
   if not rot then
-    status:SetText("|cffff5555Nothing to read.|r")
+    Say(status, "|cffff5555Nothing to read.|r")
     return
   end
   local env = ns.MakeEnv()
@@ -123,7 +125,7 @@ local function UpdateStatus()
     parts[#parts + 1] = "|cffffaa00" .. warns[1] .. (#warns > 1 and (" (+" .. (#warns - 1) .. " more)") or "") .. "|r"
   end
   if dirty then parts[#parts + 1] = "|cffffd100Unsaved changes.|r" end
-  status:SetText(table.concat(parts, "  "))
+  Say(status, table.concat(parts, "  "))
 end
 
 local function QueueStatus()
@@ -151,7 +153,7 @@ local function UpdateHeader()
     if selectedName == ns.activeName then tag = tag .. "  |cff00ff00ACTIVE|r" end
     label = selectedName .. tag
   end
-  header:SetText(label)
+  Say(header, label)
 
   deleteArmed = false
   if selectedName and ns.IsBuiltin(selectedName) then
@@ -173,7 +175,7 @@ end
 local function RefreshList()
   local class = ns.GetClassToken()
   local list = ns.ListRotations(class)
-  listTitle:SetText("Rotations (" .. (class or "?") .. ")")
+  listTitle:SetText(ns.Book.On() and "Your rotations" or ("Rotations (" .. (class or "?") .. ")"))
   for i = 1, MAX_LIST do
     local item = listItems[i]
     local r = list[i]
@@ -182,7 +184,7 @@ local function RefreshList()
       if r.edited then label = label .. " *" end
       if not r.builtin then label = label .. " |cff88ccff(yours)|r" end
       if r.name == ns.activeName then label = "|cff00ff00>|r " .. label end
-      item.text:SetText(label)
+      Say(item.text, label)
       item.name = r.name
       if r.name == selectedName then item.sel:Show() else item.sel:Hide() end
       item:Show()
@@ -209,7 +211,8 @@ function Editor.SetView(view)
     editBox:ClearFocus()
     ns.Builder.Load(editBox:GetText())
   end
-  for _, part in ipairs(textParts) do part:SetShown(not builder) end
+  if ns.Book.On() then ns.Book.ShowView(builder and "builder" or "text")
+  else for _, part in ipairs(textParts) do part:SetShown(not builder) end end
   ns.Builder.SetShown(builder)
   buttons.view:SetText(builder and "Text view" or "Builder")
   buttons.selectall:SetEnabled(not builder)
@@ -232,6 +235,7 @@ end
 ---------------------------------------------------------------------------
 
 local function DoNew()
+  if ns.Book.On() then Editor.SetView("builder") end       -- the book starts a new one with your spells
   selectedName = nil
   LoadText(NewTemplate())
   if not InBuilder() then editBox:SetFocus() end
@@ -241,10 +245,22 @@ local function DoNew()
   UpdateStatus()
 end
 
+-- An empty page to paste a shared rotation into (the book's own button; the
+-- plain window does it with New and Select All).
+local function DoImport()
+  selectedName = nil
+  LoadText("")
+  editBox:SetFocus()
+  dirty = true
+  RefreshList()
+  UpdateHeader()
+  Say(status, "Paste a rotation someone shared on the right page (Ctrl+V), then click Save.")
+end
+
 local function DoSave()
   local ok, res = ns.SaveRotation(editBox:GetText())
   if not ok then
-    status:SetText("|cffff5555" .. tostring(res) .. "|r")
+    Say(status, "|cffff5555" .. tostring(res) .. "|r")
     return
   end
   selectedName = res
@@ -315,7 +331,9 @@ end
 
 local function Build()
   local templated
-  frame, templated = SafeFrame("Frame", "TactaraEditor", UIParent, "BasicFrameTemplateWithInset")
+  local book = ns.Book.On() and ns.Book.CreateWindow("TactaraEditor") or nil
+  if book then frame, templated = book, true
+  else frame, templated = SafeFrame("Frame", "TactaraEditor", UIParent, "BasicFrameTemplateWithInset") end
   if not templated then
     frame:Hide()
     frame = nil
@@ -331,7 +349,7 @@ local function Build()
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
   end
-  frame:SetSize(780, 500)
+  if not book then frame:SetSize(780, 500) end
   frame:SetPoint("CENTER")
   frame:SetFrameStrata("DIALOG")
   frame:SetToplevel(true)
@@ -346,7 +364,7 @@ local function Build()
 
   local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   title:SetPoint("TOP", frame, "TOP", 0, -6)
-  ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - one-button rotations")
+  if not book then ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - one-button rotations") end
 
   -- left: rotation list
   listTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -563,6 +581,11 @@ local function Build()
   end)
   buttons.preview:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+  if book then
+    ns.Book.ArrangeEditor({ frame = frame, header = header, status = status, listTitle = listTitle, listItems = listItems,
+      buttons = buttons, help = help, box = box, scrollFrame = scrollFrame, editBox = editBox, import = DoImport,
+      view = Editor.SetView, settings = function() frame:Hide(); ns.Options.Open() end })
+  end
   Editor.buttons = buttons
   Editor.listItems = listItems
   frame:Hide()

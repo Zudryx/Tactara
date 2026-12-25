@@ -2,8 +2,10 @@
 -- that lays the window out (anchors, sizes) so clicks, drags and drops use
 -- real mouse positions. The spellbook is a real one, from /tac probe spells
 -- (tests/retail_spells).
---   lua tests/builder_test.lua build/retail/Tactara tests/retail_spells [file to write the layout to]
-local root, dumps, layoutFile = arg[1], arg[2], arg[3]
+--   lua tests/builder_test.lua build/retail/Tactara tests/retail_spells plain|book [file to write the layout to]
+-- "book" plays it with the game's spellbook art present, so the window is the
+-- open book (Book.lua).
+local root, dumps, BOOK, layoutFile = arg[1], arg[2], arg[3] == "book", arg[4]
 local fails = 0
 local function check(cond, msg) if not cond then fails = fails + 1; print("  FAIL: " .. msg) end end
 
@@ -122,6 +124,10 @@ function M.IsEnabled(s) return s._enabled end
 function M.SetTexture(s, t) s._texture = t; s._color = nil end
 function M.SetColorTexture(s, r, g, b, a) s._color = { r, g, b, a or 1 }; s._texture = nil end
 function M.SetAlpha(s, a) s._alpha = a end
+function M.SetAtlas(s, a) s._texture = a; s._color = nil end
+function M.SetParent(s, p) s._parent = p end
+function M.SetMaxLines(s, n) s._lines = n end
+function M.CreateMaskTexture(s) return new("MaskTexture", nil, s) end
 function M.SetDesaturated(s, v) s._gray = v end
 function M.SetTextColor(s, r, g, b) s._tc = { r, g, b } end
 function M.SetJustifyH(s, j) s._just = j end
@@ -138,8 +144,16 @@ function CreateFrame(kind, name, parent, template)
   local f = new(kind, name, parent)
   f._template = template
   if name then _G[name] = f end
+  if template == "PortraitFrameTemplate" then rawset(f, "TopTileStreaks", new("Texture", nil, f)) end
+  if template and template:find("TabButtonTemplate") then
+    for _, k in ipairs({ "Text", "Left", "LeftActive" }) do rawset(f, k, new(k == "Text" and "FontString" or "Texture", nil, f)) end
+    rawset(f, "SetText", function(s, txt) s._text = txt; s.Text._text = txt end)
+  end
   return f
 end
+function PanelTemplates_TabResize(tab, padding) tab:SetWidth(6 * #tab._text + 20 + (padding or 0)) end
+function PanelTemplates_SelectTab(tab) tab._selected = true end
+function PanelTemplates_DeselectTab(tab) tab._selected = false end
 UIParent = new("Frame", "UIParent")
 Minimap = new("Frame", "Minimap", UIParent); Minimap.GetCenter = function() return 100, 100 end
 UIErrorsFrame = new("Frame", "UIErrorsFrame", UIParent)
@@ -197,6 +211,13 @@ C_Spell = {
   IsSpellHarmful = function(s) return not HELPFUL[s] end,
 }
 C_UnitAuras = {}
+if BOOK then
+  -- the art's real proportions: a page is square, the ribbon a little over half of one high
+  local ATLAS = { ["spellbook-background-evergreen-left"] = { 806, 805 }, ["spellbook-background-evergreen-right"] = { 806, 805 },
+    ["spellbook-background-evergreen-header"] = { 1612, 54 }, ["spellbook-background-evergreen-ribbon"] = { 160, 480 } }
+  C_Texture = { GetAtlasInfo = function(n) local a = ATLAS[n]; return a and { width = a[1], height = a[2] } or nil end }
+  SPELLBOOK_FONT_COLOR = { GetRGB = function() return 0.25, 0.12, 0.02 end }
+end
 local cursor
 function GetCursorInfo() if cursor then return table.unpack(cursor) end end
 function CursorHasSpell() return cursor ~= nil and cursor[1] == "spell" end
@@ -258,6 +279,10 @@ local function cell(name) for _, c in ipairs(B.cells) do if c._shown and c.spell
 ---------------------------------------------------------------------------
 SlashCmdList.TACTARA(""); runTimers()
 check(TactaraEditor and visible(TactaraEditor), "the window opens")
+check(ns.Book.On() == BOOK, "the open book when the art is there, the plain window when not")
+local function view(v)                                     -- switch views the way each look does it
+  if BOOK then click(ns.Book.views[v]) else click(ns.Editor.buttons.view) end
+end
 check(ns.activeName == "Demon Hunter - Havoc", "Havoc's rotation is active: " .. tostring(ns.activeName))
 check(visible(B.panel) and not visible(TactaraEditorText), "retail opens in the builder view")
 local original = ns.builtin["Demon Hunter - Havoc"]
@@ -274,7 +299,7 @@ check(B.cells[1].spell.name == "Blade Dance", "the specialization's spells come 
 local function inside(a, b, what)
   local l, bo, r, t = rect(a)
   local L, BO, R, T = rect(b)
-  check(l >= L - 0.5 and r <= R + 0.5 and bo >= BO - 0.5 and t <= T + 0.5, what .. (" sticks out: %d,%d-%d,%d of %d,%d-%d,%d"):format(l, bo, r, t, L, BO, R, T))
+  check(l >= L - 0.5 and r <= R + 0.5 and bo >= BO - 0.5 and t <= T + 0.5, what .. (" sticks out: %.0f,%.0f-%.0f,%.0f of %.0f,%.0f-%.0f,%.0f"):format(l, bo, r, t, L, BO, R, T))
 end
 local function apart(list, what)
   for i = 1, #list do
@@ -289,16 +314,38 @@ for i, row in ipairs(B.rows) do
   apart({ row.num, row.main, row.name, row.arrow, row.falls[1], row.falls[2], row.falls[3], row.falls[4], row.more, row.minus, row.weight, row.plus, row.close }, "row " .. i)
 end
 local areas = { B.detail, B.nameBox, B.panel.undo, B.how }
+if BOOK then
+  for _, n in ipairs({ "save", "use", "delete", "preview", "selectall" }) do if n ~= "selectall" then areas[#areas + 1] = ns.Editor.buttons[n] end end
+  areas[#areas + 1] = B.pageNext; areas[#areas + 1] = B.pagePrev
+end
 for _, r in ipairs(B.rows) do areas[#areas + 1] = r end
 for _, c in ipairs(B.cells) do inside(c, B.panel, "spell"); areas[#areas + 1] = c end
-for _, t in pairs(B.tabs) do inside(t, B.panel, "tab"); areas[#areas + 1] = t end
+for _, t in pairs(B.tabs) do inside(t, BOOK and TactaraEditor or B.panel, "tab"); areas[#areas + 1] = t end
 apart(areas, "builder areas")
-apart({ B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new }, "window")
+if BOOK then
+  -- nothing you read or click on the left page is under the ribbon
+  local pageL = rect(TactaraEditor.pages)
+  for i, row in ipairs(B.rows) do local _, _, r = rect(row); check(r - pageL <= 498, "row " .. i .. " stays clear of the ribbon: " .. r - pageL) end
+  for i, c in ipairs(B.cells) do local _, _, r = rect(c.name); check(r - pageL <= 1034, "spell name " .. i .. " stays on the page: " .. r - pageL) end
+  -- the Rotations view: its own things, and none of the builder's
+  view("text")
+  check(visible(TactaraEditorText) and not visible(B.panel) and visible(ns.Editor.listItems[1]), "the Rotations tab")
+  local E = ns.Editor.buttons
+  local both = { E.new, E.import, E.auto, E.keyMain, E.keyAoE, E.keyInt, E.highlight, E.save, E.use, E.delete, E.preview, E.selectall, TactaraEditorScroll }
+  for _, it in ipairs(ns.Editor.listItems) do both[#both + 1] = it end
+  for i, r in ipairs(both) do inside(r, TactaraEditor.pages, "rotations view " .. i) end
+  apart(both, "rotations view")
+  view("builder")
+  check(visible(B.panel) and not visible(ns.Editor.listItems[1]) and not visible(E.new), "and back to the Builder tab")
+end
+apart(BOOK and { B.panel } or { B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new }, "window")
 
 ---------------------------------------------------------------------------
 -- A rotation from scratch
 ---------------------------------------------------------------------------
+if BOOK then view("text") end
 click(ns.Editor.buttons.new)
+check(visible(B.panel), "New opens in the builder")
 check(B.nameBox._text == "My Havoc", "New makes one for the specialization: " .. B.nameBox._text)
 local fresh = ns.Parse(editText())
 check(fresh.spec == 577 and fresh.meta.class == "DEMONHUNTER" and #fresh.sections.loop == 0, "New: spec, class and an empty loop")
@@ -347,6 +394,10 @@ local before = editText()
 click(B.rows[2].close)
 check(#steps("loop") == 4, "x takes the whole step out")
 click(B.panel.undo); check(editText() == before, "Undo brings it back")
+if BOOK then
+  check(ns.Book.Ink("|cffaaaaaaA|r |cff123456B|r") == "|cff6b4a2cA|r |cff123456B|r", "light colors become inks on paper")
+  check(not TactaraEditor.TopTileStreaks._shown, "the plain window's stripes are off")
+end
 for _ = 1, 60 do B.Undo() end
 check(#steps("loop") == 0 and not B.panel.undo._enabled, "Undo goes back to the start")
 
@@ -391,12 +442,12 @@ click(cell("Chaos Nova"))
 check(editText():find("/cast Blur @health 55\n/cast Chaos Nova @health 50\n", 1, true), "a new defensive gets one too")
 check(not visible(B.rows[1].minus) and not visible(B.detail.aim), "no weights or landing spots for defensives")
 
-click(ns.Editor.buttons.view)
+view("text")
 check(visible(TactaraEditorText) and not visible(B.panel) and TactaraDB.editorView == "text", "Text view")
 local typed = editText():gsub("%[loop%]", "# my own note\n[loop]\n2x /cast Chaos Strike @if Felblade")
 TactaraEditorText._text = typed
 TactaraEditorText._scripts.OnTextChanged(TactaraEditorText, true); runTimers()
-click(ns.Editor.buttons.view)
+view("builder")
 check(visible(B.panel) and editText() == typed, "back to the builder with what was typed")
 click(B.tabs.loop)
 check(B.rows[1].name._text == "Chaos Strike" and B.rows[1].weight._text == "2x", "the typed step is there")
@@ -436,6 +487,27 @@ B.panel:Hide(); mouse.down = false; B.panel:Show()
 check(not ns.activeName:find("Eye"), "hiding the window drops the drag")
 check(hover(B.rows[1].main):find("Right%-click"), "a step says what you can do with it")
 check(hover(B.cells[1]):find("Shift%-click"), "and so does a spell")
+-- more spells than fit: the book turns pages, the plain window scrolls
+do
+  local had = #me.items
+  me.lines[#me.lines + 1] = { name = "Test", itemIndexOffset = had, numSpellBookItems = 40, specID = 577 }
+  for i = 1, 40 do me.items[had + i] = { name = "Test spell " .. i, spellID = 900000 + i, iconID = 1, itemType = 1 } end
+  ns.Editor.OnRebuilt()
+  local first = B.cells[1].spell.name
+  if BOOK then
+    check(visible(B.pageNext) and not B.pagePrev._enabled, "page arrows show")
+    click(B.pageNext); check(B.cells[1].spell.name ~= first and B.pagePrev._enabled, "next page")
+    click(B.pageNext); check(not B.pageNext._enabled, "the last page")
+    click(B.pagePrev); click(B.pagePrev); check(B.cells[1].spell.name == first, "and back to the first")
+  else
+    local pal = B.cells[1]._parent
+    pal._scripts.OnMouseWheel(pal, -1); check(B.cells[1].spell.name ~= first, "the wheel scrolls the spells")
+    pal._scripts.OnMouseWheel(pal, 5); check(B.cells[1].spell.name == first, "and back")
+  end
+  me.lines[#me.lines] = nil
+  for i = 1, 40 do me.items[had + i] = nil end
+  ns.Editor.OnRebuilt()
+end
 
 ---------------------------------------------------------------------------
 -- Havoc's helper mid-fight: the best skill that's ready and affordable, not
@@ -468,7 +540,8 @@ do
 end
 
 if layoutFile then
-  ns.Editor.Select("Demon Hunter - Vengeance"); click(B.rows[4].falls[1]); runTimers()
+  ns.Editor.Select("Demon Hunter - Havoc"); click(B.tabs.loop); click(B.rows[3].main); runTimers()
+  if os.getenv("VIEW") == "text" then view("text") end
   local out = io.open(layoutFile, "w")
   for _, f in ipairs(allFrames) do
     if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
@@ -485,6 +558,7 @@ if layoutFile then
     end
   end
   out:close()
+  if os.getenv("VIEW") == "text" then view("builder") end
 end
 
 ---------------------------------------------------------------------------
@@ -517,5 +591,5 @@ for file in p:read("a"):gmatch("[^\n]+") do
 end
 check(count == 40, "specializations looked at: " .. count)
 
-if fails == 0 then print(("BUILDER TEST PASSED (%d specializations)"):format(count)) os.exit(0) end
+if fails == 0 then print(("BUILDER TEST PASSED (%s look, %d specializations)"):format(BOOK and "book" or "plain", count)) os.exit(0) end
 print(fails .. " FAILURE(S)"); os.exit(1)

@@ -680,6 +680,14 @@ local function HandleSlash(msg)
       ns.HelperRefresh()
     end
     ns.Print("Buffs running low: " .. SAY[TactaraCharDB.buffLow or "normal"] .. ". /tac buffs low early|normal|late|off")
+  elseif cmd == "window" and ns.Book.Available() then
+    local v = rest:lower()
+    if v == "book" or v == "plain" then
+      TactaraDB.windowLook = v
+      ns.Print(("The /tac window will be %s after |cffffd100/reload|r."):format(v == "book" and "an open book" or "the plain one"))
+    else
+      ns.Print("/tac window book or /tac window plain (now: " .. (ns.Book.On() and "book" or "plain") .. ")")
+    end
   elseif cmd == "look" or cmd == "style" then
     local v = rest:lower()
     if v == "" then v = ns.Style.Minimal() and "standard" or "minimal" end

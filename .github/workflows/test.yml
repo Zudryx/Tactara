@@ -34,7 +34,7 @@ jobs:
       - name: Smoke test, retail client (the retail download, and WoW Forever's in retail)
         run: lua5.4 tests/smoke_test.lua build/retail/Tactara retail && lua5.4 tests/smoke_test.lua Tactara retail
       - name: Rotation builder (its edits, and the window)
-        run: lua5.4 tests/builder_doc_test.lua Tactara && lua5.4 tests/builder_test.lua build/retail/Tactara tests/retail_spells
+        run: lua5.4 tests/builder_doc_test.lua Tactara && lua5.4 tests/builder_test.lua build/retail/Tactara tests/retail_spells plain && lua5.4 tests/builder_test.lua build/retail/Tactara tests/retail_spells book
       - name: CurseForge game versions (no upload)
         run: python3 tests/curseforge_upload_test.py
       - name: Helper, interrupts, defensives, build detection

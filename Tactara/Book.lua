@@ -1,0 +1,312 @@
+-- Copyright (C) 2026 Zudryx. Part of Tactara, licensed under the GNU GPL v3 only.
+-- SPDX-License-Identifier: GPL-3.0-only
+
+-- Tactara: the /tac window as an open book.
+-- It uses the pages, ribbon, dividers and icon frames of the game's own
+-- spellbook, by name, so it always looks like the book your game has; no
+-- picture of it is in this addon. Sizes follow Blizzard's spellbook window
+-- (Blizzard_PlayerSpells, 1612 wide), made smaller to K of that.
+--
+-- Editor.lua and Builder.lua make the same buttons, lists and text box in
+-- either look; this file has the art, the colors for writing on paper, and
+-- where things go. "/tac window plain" brings back the plain window (also used
+-- when the game doesn't have the art).
+--
+-- Retail first: WoW Forever has its own pages (listed below), to be turned on
+-- once the book has been tried there.
+
+local ADDON, ns = ...
+
+local Bk = {}
+ns.Book = Bk
+
+local K = 0.66
+Bk.W, Bk.H = 1068, 583            -- the window
+Bk.PAGE_TOP = 57                  -- where the pages start, below the title bar and the strip
+Bk.PAGES_W, Bk.PAGES_H = 1062, 523
+Bk.LEFT, Bk.RIGHT = 56, 581       -- where writing starts on each page (from the pages' left edge)
+Bk.LEFT_W, Bk.RIGHT_W = 428, 448  -- how wide it can be: the ribbon hangs right of the left page's
+
+local ART = {
+  retail = { left = "spellbook-background-evergreen-left", right = "spellbook-background-evergreen-right",
+    strip = "spellbook-background-evergreen-header", ribbon = "spellbook-background-evergreen-ribbon" },
+  forever = { left = "spellbook-Page-Left-C60", right = "spellbook-Page-Right-C60" },
+}
+
+local function AtlasInfo(name)
+  if not (name and C_Texture and C_Texture.GetAtlasInfo) then return nil end
+  local ok, info = pcall(C_Texture.GetAtlasInfo, name)
+  return ok and type(info) == "table" and info or nil
+end
+
+function Bk.Available()
+  local art = ART[ns.GAME]
+  return ns.IS_RETAIL == true and art ~= nil and AtlasInfo(art.left) ~= nil and AtlasInfo(art.right) ~= nil
+end
+
+-- Decided once, when the window is made; changing the setting needs a /reload.
+local on
+function Bk.On()
+  if on == nil then on = Bk.Available() and not (TactaraDB and TactaraDB.windowLook == "plain") end
+  return on
+end
+
+---------------------------------------------------------------------------
+-- Writing on paper
+---------------------------------------------------------------------------
+
+function Bk.Color()
+  local c = SPELLBOOK_FONT_COLOR
+  if type(c) == "table" and c.GetRGB then
+    local ok, r, g, b = pcall(c.GetRGB, c)
+    if ok and type(r) == "number" then return r, g, b end
+  end
+  return 0.25, 0.12, 0.02
+end
+
+-- dark brown, no shadow, and a size if given
+function Bk.Write(fs, size)
+  if not fs then return end
+  fs:SetTextColor(Bk.Color())
+  pcall(fs.SetShadowColor, fs, 0, 0, 0, 0)
+  if size then
+    pcall(function()
+      local font, _, flags = fs:GetFont()
+      if font then fs:SetFont(font, size, flags or "") end
+    end)
+  end
+end
+
+-- Colors made for dark windows, as inks that read on paper.
+local INKS = { aaaaaa = "6b4a2c", ["00ff00"] = "1f6a14", ["88ccff"] = "1f4e7d", ffaa00 = "8f4200", ff5555 = "a01616",
+  ffd100 = "7a4600", ff7777 = "a01616" }
+function Bk.Ink(text)
+  if not Bk.On() or type(text) ~= "string" then return text end
+  return (text:gsub("|cff(%x%x%x%x%x%x)", function(hex)
+    local ink = INKS[hex:lower()]
+    return ink and ("|cff" .. ink) or nil
+  end))
+end
+
+---------------------------------------------------------------------------
+-- Pieces
+---------------------------------------------------------------------------
+
+local function SetAtlas(tex, name, useSize)
+  local ok = pcall(tex.SetAtlas, tex, name, useSize or false)
+  return ok
+end
+
+-- the line under a heading
+function Bk.Divider(parent, x, y, w)
+  local t = parent:CreateTexture(nil, "ARTWORK")
+  t:SetPoint("TOPLEFT", parent, "TOPLEFT", x - 21, y)
+  t:SetSize(w + 21, 8)
+  SetAtlas(t, "spellbook-divider")
+  return t
+end
+
+-- The spellbook's gold frame around an icon button, rounded corners included.
+function Bk.FrameIcon(b)
+  local size = b:GetWidth()
+  b.icon:ClearAllPoints()
+  b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
+  b.icon:SetSize(size * 0.9, size * 0.9)
+  pcall(function()
+    local mask = b:CreateMaskTexture()
+    mask:SetAllPoints(b.icon)
+    mask:SetAtlas("spellbook-item-spellicon-mask")
+    b.icon:AddMaskTexture(mask)
+  end)
+  b.shade = b:CreateTexture(nil, "BACKGROUND")
+  b.shade:SetPoint("TOPLEFT", b, "TOPLEFT", -size * 0.3, size * 0.075)
+  b.shade:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", size * 0.05, -size * 0.2)
+  SetAtlas(b.shade, "spellbook-item-iconframe-shadow")
+  b.gold = b:CreateTexture(nil, "OVERLAY")
+  b.gold:SetAllPoints()
+  SetAtlas(b.gold, "spellbook-item-iconframe")
+  b.lit = b:CreateTexture(nil, "OVERLAY", nil, 2)
+  b.lit:SetAllPoints()
+  SetAtlas(b.lit, "spellbook-item-iconframe-hover")
+  pcall(b.lit.SetBlendMode, b.lit, "ADD")
+  b.lit:Hide()
+end
+
+-- A tab like the spellbook's: on top of the pages, or hanging below the window.
+function Bk.Tab(parent, text, top, onClick)
+  local ok, tab = pcall(CreateFrame, "Button", nil, parent, top and "PanelTopTabButtonTemplate" or "PanelTabButtonTemplate")
+  if not ok or not tab then
+    tab = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  end
+  tab:SetSize(84, top and 30 or 32)
+  tab:SetText(text)
+  tab:SetScript("OnClick", onClick)
+  if PanelTemplates_TabResize and tab.Text and tab.Left then pcall(PanelTemplates_TabResize, tab, 0) end
+  return tab
+end
+
+function Bk.TabText(tab, text)
+  tab:SetText(text)
+  if PanelTemplates_TabResize and tab.Text and tab.Left then pcall(PanelTemplates_TabResize, tab, 0) end
+end
+
+function Bk.SelectTab(tab, selected)
+  if tab.LeftActive and PanelTemplates_SelectTab and PanelTemplates_DeselectTab then
+    pcall(selected and PanelTemplates_SelectTab or PanelTemplates_DeselectTab, tab)
+  elseif selected then tab:Disable() else tab:Enable() end
+end
+
+---------------------------------------------------------------------------
+-- The window
+---------------------------------------------------------------------------
+
+function Bk.CreateWindow(name)
+  local ok, frame = pcall(CreateFrame, "Frame", name, UIParent, "PortraitFrameTemplate")
+  if not ok or not frame then return nil end
+  frame:SetSize(Bk.W, Bk.H)
+  pcall(function() frame:SetTitle("Tactara " .. ns.VersionText()) end)
+  pcall(function() frame:SetPortraitToAsset(ns.Style.ICON) end)
+  if frame.TopTileStreaks then frame.TopTileStreaks:Hide() end
+
+  local art = ART[ns.GAME]
+  local function Tex(atlas, sub)
+    local t = frame:CreateTexture(nil, "BACKGROUND", nil, sub)
+    SetAtlas(t, atlas)
+    return t
+  end
+  if art.strip and AtlasInfo(art.strip) then
+    local strip = Tex(art.strip, 1)
+    strip:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -21)
+    strip:SetSize(Bk.PAGES_W, 38)
+  end
+  local left = Tex(art.left, 2)
+  left:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -Bk.PAGE_TOP)
+  left:SetSize(Bk.PAGES_W / 2, Bk.PAGES_H)
+  local right = Tex(art.right, 2)
+  right:SetPoint("TOPLEFT", left, "TOPRIGHT", 0, 0)
+  right:SetSize(Bk.PAGES_W / 2, Bk.PAGES_H)
+  local info = art.ribbon and AtlasInfo(art.ribbon)
+  if info and info.width and info.height then
+    local ribbon = Tex(art.ribbon, 3)
+    ribbon:SetPoint("TOPRIGHT", left, "TOPRIGHT", 62 * K, 0)
+    ribbon:SetSize(info.width * K, info.height * K)
+  end
+  -- everything on the pages is placed from here
+  local pages = CreateFrame("Frame", nil, frame)
+  pages:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -Bk.PAGE_TOP)
+  pages:SetSize(Bk.PAGES_W, Bk.PAGES_H)
+  frame.pages = pages
+  return frame
+end
+
+-- Puts what Editor.Build made where it goes in the book. p: frame, header,
+-- status, listTitle, listItems, buttons, help, box, scrollFrame, editBox,
+-- import (what the Import button does), view (function(view)), settings
+function Bk.ArrangeEditor(p)
+  local frame, pages, b = p.frame, p.frame.pages, p.buttons
+  local L, R, LW, RW = Bk.LEFT, Bk.RIGHT, Bk.LEFT_W, Bk.RIGHT_W
+  local function Place(region, x, y, w, h)
+    region:ClearAllPoints()
+    region:SetPoint("TOPLEFT", pages, "TOPLEFT", x, y)
+    if w then region:SetWidth(w) end
+    if h then region:SetHeight(h) end
+  end
+
+  -- the Rotations view's left page: your rotations and keys
+  local shelf = CreateFrame("Frame", nil, pages)
+  shelf:SetAllPoints(pages)
+  Bk.shelf = shelf
+  p.listTitle:SetParent(shelf)
+  Place(p.listTitle, L, -24, 300)
+  p.listTitle:SetJustifyH("LEFT")
+  Bk.Write(p.listTitle, 18)
+  Bk.Divider(shelf, L, -48, LW)
+  for i, item in ipairs(p.listItems) do
+    item:SetParent(shelf)
+    item:SetSize(LW, 22)
+    Place(item, L, -60 - (i - 1) * 22)
+    Bk.Write(item.text, 13)
+    item.sel:SetColorTexture(1, 0.96, 0.80, 0.45)
+    item.hl:SetColorTexture(1, 0.96, 0.80, 0.25)
+  end
+  b.import = CreateFrame("Button", nil, shelf, "UIPanelButtonTemplate")
+  b.import:SetSize(138, 24)
+  b.import:SetText("Import")
+  b.import:SetScript("OnClick", p.import)
+  b.new:SetText("New")
+  for i, name in ipairs({ "new", "import", "auto" }) do
+    b[name]:SetParent(shelf)
+    b[name]:SetSize(138, 24)
+    Place(b[name], L + (i - 1) * 145, -292)
+  end
+  local keys = shelf:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  Place(keys, L, -330, 200)
+  keys:SetJustifyH("LEFT")
+  keys:SetText("Keys")
+  Bk.Write(keys, 18)
+  Bk.Divider(shelf, L, -352, LW)
+  for i, name in ipairs({ "keyMain", "keyAoE", "keyInt", "highlight" }) do
+    b[name]:SetParent(shelf)
+    b[name]:SetSize(210, 24)
+    Place(b[name], L + ((i - 1) % 2) * 218, -364 - math.floor((i - 1) / 2) * 28)
+  end
+
+  -- its right page: the text
+  local text = CreateFrame("Frame", nil, pages)
+  text:SetAllPoints(pages)
+  Bk.textPage = text
+  Bk.textDivider = Bk.Divider(text, R, -96, RW)
+  p.box:Hide()
+  p.scrollFrame:SetParent(text)
+  p.scrollFrame:ClearAllPoints()
+  p.scrollFrame:SetPoint("TOPLEFT", pages, "TOPLEFT", R, -108)
+  p.scrollFrame:SetSize(RW - 26, 348)
+  p.editBox:SetWidth(RW - 30)
+  p.editBox:SetHeight(340)
+  p.editBox:SetTextColor(Bk.Color())
+  pcall(p.editBox.SetShadowColor, p.editBox, 0, 0, 0, 0)
+
+  -- both views: the rotation's name, the status line and the main buttons
+  p.header:SetWordWrap(false)
+  Bk.Write(p.header, 17)
+  Bk.header = p.header
+  p.status:ClearAllPoints()
+  p.status:SetPoint("TOPLEFT", pages, "TOPLEFT", L, -426)
+  p.status:SetWidth(LW)
+  Bk.Write(p.status)
+  for i, name in ipairs({ "save", "use", "delete", "preview", "selectall" }) do
+    b[name]:SetSize(84, 24)
+    Place(b[name], R + (i - 1) * 91, -472)
+  end
+
+  -- the strip above the pages
+  p.help:ClearAllPoints()
+  p.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -28)
+  b.settings:Hide()
+  b.talents:Hide()
+  if b.view then b.view:Hide() end
+
+  -- the views, as tabs below the window
+  Bk.views = {}
+  local prev
+  for _, def in ipairs({ { "builder", "Builder" }, { "text", "Rotations" }, { "settings", "Settings" } }) do
+    local tab = Bk.Tab(frame, def[2], false, function()
+      if def[1] == "settings" then p.settings() else p.view(def[1]) end
+    end)
+    if prev then tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", 3, 0)
+    else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 22, 2) end
+    Bk.views[def[1]] = tab
+    prev = tab
+  end
+end
+
+-- The builder's page or the rotations' (Editor.SetView).
+function Bk.ShowView(view)
+  local builder = view == "builder"
+  Bk.shelf:SetShown(not builder)
+  Bk.textPage:SetShown(not builder)
+  Bk.header:ClearAllPoints()
+  Bk.header:SetPoint("TOPLEFT", Bk.shelf, "TOPLEFT", builder and Bk.LEFT or Bk.RIGHT, builder and -24 or -73)
+  Bk.header:SetWidth(builder and 370 or Bk.RIGHT_W)
+  for name, tab in pairs(Bk.views) do Bk.SelectTab(tab, name == view) end
+end

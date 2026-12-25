@@ -36,6 +36,7 @@ Probe.lua
 Display.lua
 HelperDisplay.lua
 Reminders.lua
+Book.lua
 Builder.lua
 Editor.lua
 Options.lua
