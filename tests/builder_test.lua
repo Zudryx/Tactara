@@ -37,6 +37,17 @@ local function readDump(path)
       end
     end
   end
+  -- the talents listed after it: what the game calls taken (also the first
+  -- one of a hero tree that wasn't chosen), and which are passive
+  d.taken, d.passive = {}, {}
+  for raw in (io.open(path):read("a"):match("==== Talents.*") or ""):gmatch("[^\n]+") do
+    for name, id, rest in raw:gmatch("([^()]-) %((%d+)%)([^(]*)") do
+      id = tonumber(id); name = name:gsub("^choice: ", ""):gsub("^.* OR ", "")
+      if rest:find("^ passive") then d.passive[id] = true end
+      if raw:find("- taken", 1, true) or raw:find("- took " .. name, 1, true) then d.taken[id] = true end
+      d.ids[id] = d.ids[id] or name
+    end
+  end
   table.insert(d.lines, 1, { name = "General", itemIndexOffset = 0, numSpellBookItems = 0 })
   return d
 end
@@ -641,6 +652,48 @@ if layoutFile then
 end
 
 ---------------------------------------------------------------------------
+-- A talent that turns a spell into a passive: Radiant Glory and Avenging Wrath
+---------------------------------------------------------------------------
+IsPlayerSpell = function(id) return me.taken[id] == true or (me.ids[id] ~= nil and me.names[me.ids[id]] == id) end
+C_Spell.IsSpellPassive = function(id) return me.passive[id] == true end
+do
+  local was, findSlot = me, C_SpellBook.FindSpellBookSlotForSpell
+  me = readDump(dumps .. "/PALADIN-Retribution.txt")
+  local at
+  for i, it in ipairs(me.items) do if it.name == "Radiant Glory" then at = i end end
+  check(at and me.items[at].isPassive and me.taken[31884] and IsPlayerSpell(31884), "the recorded Paladin has Radiant Glory, and the game says Avenging Wrath is known")
+  me.items[at].actionID = 31884                            -- it sits in Avenging Wrath's place
+  me.passive[me.items[at].spellID] = true
+  local function look(how)
+    ns.Rebuild("test")
+    check(ns.activeName == "Paladin - Retribution", how .. ": Retribution's rotation: " .. tostring(ns.activeName))
+    check(not ns.IsKnown("Avenging Wrath"), how .. ": Avenging Wrath can't be pressed")
+    check(ns.IsKnown("Radiant Glory") and ns.IsKnown("Wake of Ashes") and ns.IsKnown("Final Verdict") and ns.IsKnown("Hammer of Justice"), how .. ": everything else is there")
+    for _, which in ipairs({ "main", "aoe" }) do
+      for i, step in ipairs(ns.compiled[which].steps) do
+        check(not (step.text or step.macro or ""):find("Avenging Wrath", 1, true), how .. ": step " .. i .. " of " .. which .. " casts it")
+      end
+    end
+  end
+  look("the game finds nothing under its name")
+  C_Spell.GetOverrideSpell = function(id) return id == 31884 and me.items[at].spellID or id end
+  look("the game says what replaced it")
+  C_SpellBook.FindSpellBookSlotForSpell = function(name) if name == "Avenging Wrath" then return at, 0 end return findSlot(name) end
+  look("the game finds the passive under its name")
+  -- without that talent it's a spell like any other
+  me.items[at] = { name = "Avenging Wrath", spellID = 31884, actionID = 31884, itemType = 1, isPassive = false, isOffSpec = false }
+  me.names["Avenging Wrath"] = 31884
+  ns.Rebuild("test"); check(ns.IsKnown("Avenging Wrath"), "without Radiant Glory it's back")
+  -- a spell that's changed for the moment is still yours
+  C_SpellBook.FindSpellBookSlotForSpell = function(name) if name ~= "Wake of Ashes" then return findSlot(name) end end
+  for _, it in ipairs(me.items) do if it.name == "Wake of Ashes" then it.name, it.spellID = "Hammer of Light", 427453 end end
+  ns.Rebuild("test"); check(ns.IsKnown("Wake of Ashes"), "Wake of Ashes while it's Hammer of Light")
+  C_SpellBook.FindSpellBookSlotForSpell, C_Spell.GetOverrideSpell = findSlot, nil
+  me = was
+  ns.Rebuild("test")
+end
+
+---------------------------------------------------------------------------
 -- Every specialization: its rotation opens, every list shows, and nothing changes
 ---------------------------------------------------------------------------
 local count = 0
@@ -654,6 +707,21 @@ for file in p:read("a"):gmatch("[^\n]+") do
       local name = ns.activeName
       if name and ns.builtin[name] then
         count = count + 1
+        -- what counts as known is what the spellbook lets you press
+        local can = {}
+        for _, it in ipairs(me.items) do if it.itemType == 1 and not it.isOffSpec and not it.isPassive then can[it.name] = true end end
+        local passives = {}
+        for id in pairs(me.passive) do if me.ids[id] then passives[me.ids[id]] = true end end
+        for _, t in ipairs({ "opener", "loop", "aoe", "interrupt", "defensive" }) do
+          for _, st in ipairs(Doc.New(ns.builtin[name]):Steps(t)) do
+            for _, line in ipairs(st.lines) do
+              for _, s in ipairs(line.spells or {}) do
+                check(not ns.IsKnown(s) or can[s] or passives[s], file .. ": " .. s .. " counts as known, but the spellbook doesn't have it")
+                check(ns.IsKnown(s) or not can[s], file .. ": " .. s .. " is in the spellbook, but doesn't count as known")
+              end
+            end
+          end
+        end
         ns.Editor.Select(name)
         for _, t in ipairs({ "opener", "loop", "aoe", "interrupt", "defensive" }) do
           local ok, err = pcall(click, B.tabs[t])

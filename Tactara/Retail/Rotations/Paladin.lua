@@ -18,7 +18,9 @@
 -- Light for Templar, and Judgment into Hammer of Wrath when the talent
 -- allows: the key presses the same button, the game picks the spell.
 -- Crusading Strikes builds Holy Power from your auto attacks.
--- Talents you haven't taken are skipped automatically (Execution Sentence).
+-- Talents you haven't taken are skipped automatically (Execution Sentence),
+-- and so is Avenging Wrath with the Radiant Glory talent: Wake of Ashes
+-- brings it then, and there's no spell left to press.
 -- You can edit this in game with /tac. Your edits are saved separately, and
 -- "Revert" brings back the version in this file.
 

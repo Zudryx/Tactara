@@ -913,6 +913,10 @@ function ns.ProbeSpells()
         if okI and type(info) == "table" then
           local marks = {}
           if info.isPassive then marks[#marks + 1] = "passive" end
+          if info.spellID and info.actionID and info.spellID ~= info.actionID and T.Spell and info.itemType == T.Spell then
+            local okN, base = pcall(function() return C_Spell.GetSpellName(info.actionID) end)
+            marks[#marks + 1] = ("replaces %s (%s)"):format(Str(okN and base or "?"), Str(info.actionID))
+          end
           if info.isOffSpec then marks[#marks + 1] = "other spec" end
           if T.FutureSpell and info.itemType == T.FutureSpell then marks[#marks + 1] = "not learned yet" end
           if T.Flyout and info.itemType == T.Flyout then marks[#marks + 1] = "flyout" end

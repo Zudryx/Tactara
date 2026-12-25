@@ -165,9 +165,11 @@ end
 ---------------------------------------------------------------------------
 
 local knownCache = {}
+local bookCache                  -- the spells in your spellbook you can press, by name and ID
 
 function ns.ClearKnownCache()
   for k in pairs(knownCache) do knownCache[k] = nil end
+  bookCache = nil
 end
 
 local function CleanName(name)
@@ -188,6 +190,48 @@ local function SpellIDFromName(name)
   return nil
 end
 
+-- Retail: the game can say you know a spell you can't press. The Radiant
+-- Glory talent makes Avenging Wrath part of Wake of Ashes: it still counts as
+-- a talent you took, but its place in the spellbook holds a passive now. The
+-- first talent of a hero tree you didn't choose shows as taken, too. A spell
+-- you can press is in your spellbook, under its own name or the one it turned
+-- into. slot, bank: where the game found it, if it did.
+local function CantPress(clean, slot, bank)
+  if not (C_SpellBook and C_SpellBook.GetSpellBookItemInfo) then return false end
+  if slot then
+    local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, slot, bank)
+    return ok and type(info) == "table" and info.isPassive == true and info.name ~= clean
+  end
+  if not (C_Spell and C_Spell.IsSpellPassive and ns.EachBookSpell and ns.Locale) then return false end
+  if not bookCache then
+    bookCache = { count = 0 }
+    ns.EachBookSpell(function(info)
+      bookCache.count = bookCache.count + 1
+      if not info.isPassive then
+        for _, key in ipairs({ info.name, info.spellID, info.actionID }) do bookCache[key] = true end
+      end
+    end)
+  end
+  if bookCache.count == 0 then return false end            -- the spellbook isn't loaded yet
+  if bookCache[clean] then return false end
+  local function Ask(fn, ...)
+    local ok, r = pcall(fn, ...)
+    return ok and r or nil
+  end
+  local english = ns.Locale.English(clean)
+  local ids, more = { ns.Locale.IdFor(english) }, (ns.SPELL_IDS_MORE or {})[ns.GetClassToken() or ""]
+  for _, id in ipairs(more and more[english] or {}) do ids[#ids + 1] = id end
+  if #ids == 0 then return false end
+  for _, id in ipairs(ids) do
+    if bookCache[id] then return false end
+    if Ask(C_Spell.IsSpellPassive, id) then return false end   -- a passive talent, asked for by name (@if, prefer:)
+    local now = C_Spell.GetOverrideSpell and Ask(C_Spell.GetOverrideSpell, id)
+    if now and now ~= id and not Ask(C_Spell.IsSpellPassive, now) then return false end
+    if IsSpellKnown and Ask(IsSpellKnown, id, true) then return false end      -- your pet's
+  end
+  return true
+end
+
 function ns.IsKnown(name)
   if type(name) ~= "string" or name == "" then return false end
   local cached = knownCache[name]
@@ -195,12 +239,14 @@ function ns.IsKnown(name)
 
   local clean = CleanName(name)
   local known = false
+  local foundAt, foundBank
 
   -- Modern spellbook API
   if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell then
     local ok, slot, bank = pcall(C_SpellBook.FindSpellBookSlotForSpell, clean, false, true, false, false)
     if ok and slot then
       known = true
+      foundAt, foundBank = slot, bank
       if C_SpellBook.GetSpellBookItemInfo and Enum and Enum.SpellBookItemType then
         local ok2, info = pcall(C_SpellBook.GetSpellBookItemInfo, slot, bank)
         if ok2 and type(info) == "table" and info.itemType == Enum.SpellBookItemType.FutureSpell then
@@ -246,6 +292,7 @@ function ns.IsKnown(name)
       if ok and r then known = true break end
     end
   end
+  if known and ns.IS_RETAIL and CantPress(clean, foundAt, foundBank) then known = false end
 
   knownCache[name] = known
   return known

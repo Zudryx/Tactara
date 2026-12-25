@@ -479,7 +479,7 @@ local function LineTip(owner, n, k)
   if not line then return end
   local spell, have = LineSpell(line)
   local lines = {}
-  if spell and not have then lines[#lines + 1] = "You don't have this spell right now, so it's skipped." end
+  if spell and not have then lines[#lines + 1] = "You can't cast this right now (you don't have it, or a talent made it a passive), so it's skipped." end
   if line.cmd:find("[", 1, true) or (line.tail or "") ~= "" then
     lines[#lines + 1] = "Written as: " .. line.cmd .. ((line.tail or "") ~= "" and (" " .. line.tail) or "")
   end
@@ -556,7 +556,7 @@ local function DrawDetail()
   end
   local spell, have = LineSpell(line)
   local what
-  if spell and not have then what = "you don't have it, so it's skipped"
+  if spell and not have then what = "you can't cast it, so it's skipped"
   elseif (selLine or 1) > 1 then what = ("fallback %d of step %d"):format(selLine - 1, selStep)
   elseif #step.lines > 1 then what = ("step %d, with %d fallback%s"):format(selStep, #step.lines - 1, #step.lines > 2 and "s" or "")
   else what = "step " .. selStep end
