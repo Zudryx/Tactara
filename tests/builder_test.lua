@@ -264,7 +264,8 @@ local original = ns.builtin["Demon Hunter - Havoc"]
 check(editText() == original, "opening it changes nothing")
 check(B.nameBox._text == "Demon Hunter - Havoc", "the name is shown")
 check(visible(B.rows[8]) and B.rows[1].name._text == "The Hunt", "the loop's steps are listed: " .. B.rows[1].name._text)
-check(B.rows[1].weight._text == "1x" and visible(B.rows[1].falls[2]) and not visible(B.rows[1].falls[3]), "weight and two fallbacks of step 1")
+check(B.rows[1].weight._text == "1x" and B.rows[2].weight._text == "3x", "weights of the first two steps")
+check(B.rows[7].name._text == "Felblade" and visible(B.rows[7].falls[1]) and not visible(B.rows[7].falls[2]), "one fallback on Felblade's step")
 for _, s in ipairs({ "Eye Beam", "Blade Dance", "Metamorphosis", "Throw Glaive", "Felblade" }) do check(cell(s), s .. " is in the spell list") end
 for _, s in ipairs({ "Demon Spikes", "Demon Blades", "Fracture" }) do check(not cell(s), s .. " (passive or another specialization's) isn't") end
 check(B.cells[1].spell.name == "Blade Dance", "the specialization's spells come first: " .. B.cells[1].spell.name)
@@ -366,6 +367,9 @@ cursor = nil
 ns.Editor.OnRebuilt(); runTimers()
 local function status() for _, f in ipairs(allFrames) do if f._kind == "FontString" and tostring(f._text):find("At your level", 1, true) then return f._text end end return "" end
 check(status():find("Immolation Aura may not start a fight", 1, true), "warns about a first step that can't start a fight: " .. status())
+B.AddFallback("Felblade", 1); runTimers()
+check(status():find("may not start a fight", 1, true), "an attack behind it doesn't help: it isn't tried while the first is on cooldown")
+B.Undo()
 click(B.tabs.opener); click(cell("Felblade")); runTimers()
 check(not status():find("may not start", 1, true), "no warning with an attack first: " .. status())
 
@@ -433,8 +437,38 @@ check(not ns.activeName:find("Eye"), "hiding the window drops the drag")
 check(hover(B.rows[1].main):find("Right%-click"), "a step says what you can do with it")
 check(hover(B.cells[1]):find("Shift%-click"), "and so does a spell")
 
+---------------------------------------------------------------------------
+-- Havoc's helper mid-fight: the best skill that's ready and affordable, not
+-- the key's next step
+---------------------------------------------------------------------------
+do
+  TactaraCharDB.active = "auto"
+  ns.Rebuild("test")
+  local cd, poor = {}, {}
+  C_Spell.GetSpellCooldown = function(s) return { isActive = cd[s] == true, startTime = 0, duration = 0 } end
+  C_Spell.IsSpellUsable = function(s) return not poor[s], poor[s] == true end
+  local realCombat, realExists, realAttack = InCombatLockdown, UnitExists, UnitCanAttack
+  InCombatLockdown = function() return true end
+  UnitExists = function(u) return u == "target" end
+  UnitCanAttack = function() return true end
+  now = now + 60
+  local comp = ns.compiled.main
+  check(ns.HelperUsesPriority(comp), "Havoc's helper has its own priorities")
+  local function first() now = now + 1; return (ns.PriorityCandidates(comp, 3))[1] end
+  check(first() == "The Hunt", "everything ready: The Hunt: " .. tostring(first()))
+  cd["The Hunt"] = true; check(first() == "Eye Beam", "then Eye Beam: " .. tostring(first()))
+  cd["Eye Beam"] = true; check(first() == "Essence Break", "then Essence Break: " .. tostring(first()))
+  cd["Essence Break"] = true; check(first() == "Blade Dance", "then Blade Dance: " .. tostring(first()))
+  cd["Blade Dance"] = true; check(first() == "Metamorphosis", "Metamorphosis once Eye Beam and Blade Dance are on cooldown: " .. tostring(first()))
+  cd["Metamorphosis"] = true; check(first() == "Chaos Strike", "then Chaos Strike: " .. tostring(first()))
+  poor["Chaos Strike"] = true; check(first() == "Immolation Aura", "no Fury: build it: " .. tostring(first()))
+  cd["Immolation Aura"] = true; check(first() == "Felblade", "then Felblade: " .. tostring(first()))
+  cd["Felblade"] = true; check(first() == "Throw Glaive", "and Throw Glaive when nothing else is ready: " .. tostring(first()))
+  InCombatLockdown, UnitExists, UnitCanAttack = realCombat, realExists, realAttack
+end
+
 if layoutFile then
-  ns.Editor.Select("Demon Hunter - Havoc"); click(B.rows[4].falls[1]); runTimers()
+  ns.Editor.Select("Demon Hunter - Vengeance"); click(B.rows[4].falls[1]); runTimers()
   local out = io.open(layoutFile, "w")
   for _, f in ipairs(allFrames) do
     if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
@@ -481,8 +515,7 @@ for file in p:read("a"):gmatch("[^\n]+") do
     end
   end
 end
-check(count == 39,   -- all 40 but Havoc, which plays the test's own "Zapper"
-  "specializations looked at: " .. count)
+check(count == 40, "specializations looked at: " .. count)
 
 if fails == 0 then print(("BUILDER TEST PASSED (%d specializations)"):format(count)) os.exit(0) end
 print(fails .. " FAILURE(S)"); os.exit(1)

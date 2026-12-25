@@ -8,12 +8,11 @@
 -- one-button sequences. Every spell name is the game's own, from /tac probe
 -- spells on a level 80 Demon Hunter (tests/retail_spells).
 --
--- First version: the key, the AoE button, interrupts and defensives. Tactara
--- hasn't looked at a Demon Hunter mid-fight yet (/tac probe combat), so
--- there's no helper [priority] list: the helper shows the key's next step.
--- Blade Dance and Chaos Strike need Fury, so they fall back to Felblade and
--- Immolation Aura when you're short. In Metamorphosis they turn into Death
--- Sweep and Annihilation by themselves.
+-- Havoc's key follows a recorded fight (/tac probe key, December 24 2026) and
+-- its helper has its own [priority] list: cooldowns and Fury can be read
+-- mid-fight. Vengeance and Devourer are first versions: their helper shows the
+-- key's next step. In Metamorphosis, Blade Dance and Chaos Strike turn into
+-- Death Sweep and Annihilation by themselves.
 -- Metamorphosis is cast at your feet ([@player]) so you land where you
 -- stand. Fel Rush and Vengeful Retreat move you, so the key leaves them to
 -- you. Talents you haven't taken are skipped automatically.
@@ -27,89 +26,71 @@ name: Demon Hunter - Havoc
 class: DEMONHUNTER
 game: retail
 spec: 577
-notes: The Hunt and Eye Beam on cooldown, Metamorphosis, Blade Dance and Essence Break, Chaos Strike to spend Fury, Felblade and Immolation Aura to build it. AoE button: more Eye Beam and Blade Dance. Fel Rush and Vengeful Retreat are yours to press.
+notes: The Hunt and Eye Beam on cooldown, Metamorphosis, Blade Dance and Essence Break, Chaos Strike to spend Fury, Felblade and Immolation Aura to build it. AoE button: more Blade Dance and Immolation Aura. Fel Rush and Vengeful Retreat are yours to press.
 
 [keypress]
 /startattack [harm,nodead]
 
-# Icy Veins' opener: Immolation Aura, The Hunt, Felblade, Immolation Aura,
-# Eye Beam, then Metamorphosis (their Fel Rush and Vengeful Retreat are left
-# to you). Out of a fight the key repeats its first step until the fight
-# starts, so it opens with Felblade (Throw Glaive if it's not ready) to
-# reach your target first.
+# Each press tries one skill, and a skill on cooldown (or without the Fury
+# for it) ends that press: nothing behind it is tried. Recorded with /tac
+# probe key on a Havoc Demon Hunter, December 24 2026. So every skill has
+# steps of its own here, and an indented line is only for when you haven't
+# learned the one above it. The numbers come from playing press orders
+# against that recording: more Felblade and Eye Beam than they look like they
+# need, because only presses near the end of the global cooldown count.
+#
+# Out of a fight the key repeats its first step until the fight starts, so
+# it opens with Felblade to reach your target. Metamorphosis comes after Eye
+# Beam and Blade Dance because it makes both ready again (Icy Veins). Each is
+# there twice in case the first press comes too early.
 [opener]
 /cast Felblade
     /cast Throw Glaive
-/cast Immolation Aura
-    /cast Chaos Strike
+/cast Eye Beam
+/cast Blade Dance
+/cast [@player] Metamorphosis
 /cast The Hunt
-    /cast Chaos Strike
-/cast Immolation Aura
-    /cast Chaos Strike
 /cast Eye Beam
 /cast [@player] Metamorphosis
-    /cast Blade Dance
-/cast Blade Dance
-    /cast Chaos Strike
 
-# Indented lines are fallbacks: when the first spell can't be cast (not
-# enough Fury, cooldown), the next line is tried.
 [loop]
 1x /cast The Hunt
-    /cast Eye Beam
-    /cast Chaos Strike
-1x /cast [@player] Metamorphosis
-    /cast Blade Dance
-    /cast Chaos Strike
-2x /cast Eye Beam
-    /cast Blade Dance
-    /cast Chaos Strike
-1x /cast Essence Break
-    /cast Blade Dance
-    /cast Chaos Strike
-1x /cast Immolation Aura
-    /cast Felblade
-    /cast Chaos Strike
-3x /cast Blade Dance
-    /cast Chaos Strike
-    /cast Felblade
-    /cast Throw Glaive
-4x /cast Chaos Strike
-    /cast Felblade
-    /cast Immolation Aura
-    /cast Throw Glaive
-2x /cast Felblade
-    /cast Immolation Aura
-    /cast Chaos Strike
-    /cast Throw Glaive
-
-# AoE button: Eye Beam, Blade Dance and Immolation Aura come first.
-[aoe]
-1x /cast [@player] Metamorphosis
-    /cast Blade Dance
-    /cast Chaos Strike
-1x /cast The Hunt
-    /cast Eye Beam
-    /cast Blade Dance
 3x /cast Eye Beam
-    /cast Blade Dance
-    /cast Chaos Strike
-2x /cast Immolation Aura
-    /cast Blade Dance
-    /cast Felblade
+1x /cast [@player] Metamorphosis
 1x /cast Essence Break
-    /cast Blade Dance
-    /cast Chaos Strike
-4x /cast Blade Dance
-    /cast Chaos Strike
-    /cast Felblade
+2x /cast Blade Dance
+4x /cast Chaos Strike
+3x /cast Felblade
     /cast Throw Glaive
+2x /cast Immolation Aura
+
+# AoE button: more Blade Dance and Immolation Aura.
+[aoe]
+1x /cast The Hunt
+3x /cast Eye Beam
+1x /cast [@player] Metamorphosis
+1x /cast Essence Break
+5x /cast Blade Dance
 3x /cast Chaos Strike
-    /cast Felblade
+3x /cast Felblade
     /cast Throw Glaive
-2x /cast Throw Glaive
-    /cast Felblade
-    /cast Chaos Strike
+3x /cast Immolation Aura
+1x /cast Throw Glaive
+
+# The helper sees cooldowns and Fury, so it follows Icy Veins' priorities:
+# the first one that's ready. Metamorphosis is below Eye Beam and Blade Dance
+# so that it comes up once both are on cooldown.
+[priority]
+/cast The Hunt
+/cast Eye Beam
+/cast Essence Break
+/cast Blade Dance
+/cast Metamorphosis
+/cast Immolation Aura @enemies 3
+/cast Chaos Strike
+/cast Immolation Aura
+/cast Felblade
+/cast Throw Glaive
 
 # Interrupts (red): suggested when your target casts something you can
 # interrupt. The Tactara Interrupt key (/tac bind interrupt) tries these in order.

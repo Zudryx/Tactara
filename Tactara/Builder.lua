@@ -24,7 +24,7 @@ local TABS = {
   { key = "opener", label = "Opener",
     hint = "Opener: cast once, in this order, at the start of each fight. Start with an attack that reaches your target." },
   { key = "loop", label = "Loop",
-    hint = "Loop: repeated for the rest of the fight. 3x comes up three times as often as 1x." },
+    hint = "Loop: each press tries one step. If its spell isn't ready, the next press goes on. 3x comes up more often than 1x." },
   { key = "aoe", label = "AoE",
     hint = "AoE: what the AoE key repeats. Without steps here, it plays the Loop." },
   { key = "interrupt", label = "Interrupts",
@@ -141,16 +141,14 @@ local function ReadSpells()
 end
 
 -- A key that starts with a spell on yourself waits there: out of a fight it
--- repeats step 1 until the fight starts. Returns that spell, only when the
--- game says none of the step's spells can be cast at an enemy.
+-- repeats step 1 until the fight starts, and a fallback isn't tried while the
+-- spell is on cooldown. Returns that spell, only when the game says it can't
+-- be cast at an enemy.
 function ns.StuckFirstStep(comp)
   local step = comp and comp.steps and comp.steps[1]
   local harmful = C_Spell and C_Spell.IsSpellHarmful
   if not (step and harmful) or comp.pull or not step.spells or #step.spells == 0 then return nil end
-  local ok, stuck = pcall(function()
-    for _, spell in ipairs(step.spells) do if harmful(spell) ~= false then return false end end
-    return true
-  end)
+  local ok, stuck = pcall(function() return harmful(step.spells[1]) == false end)
   return ok and stuck and step.spells[1] or nil
 end
 
@@ -467,7 +465,8 @@ local function LineTip(owner, n, k)
     lines[#lines + 1] = "Written as: " .. line.cmd .. ((line.tail or "") ~= "" and (" " .. line.tail) or "")
   end
   if k > 1 then
-    lines[#lines + 1] = "Fallback: tried when the spell before it can't be cast."
+    lines[#lines + 1] = "Fallback: takes over while you don't have the spell before it, or when its [condition] isn't met."
+    lines[#lines + 1] = "A spell that's only on cooldown ends the press, so this one isn't tried then. Give it a step of its own for that."
     lines[#lines + 1] = "Drag it to another step, or between steps to make it a step of its own. Right-click to remove it."
   else
     lines[#lines + 1] = "Drag to move the step. Right-click to remove this spell."
@@ -701,7 +700,7 @@ local function BuildCell(i)
     if drag or not self.spell then return end
     Tip(self, self.spell.name, self.spell.id, Doc.HasFallbacks(section) and {
       "Click: add it as a step, after the selected one.",
-      "Shift-click: add it as a fallback of the selected step.",
+      "Shift-click: add it as a fallback of the selected step, for when you don't have that spell.",
       "Or drag it where you want it.",
     } or { "Click to add it, or drag it where you want it." })
   end)

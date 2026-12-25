@@ -34,8 +34,8 @@ local HELP_LINES = {
   "[interrupt] / [defensive]  helper suggestions (red / orange)",
   " ",
   "3x /cast Spell   = this step comes up 3 times per loop",
-  "Indented /cast lines = fallbacks inside the same step",
-  "  (tried when the line above can't be cast)",
+  "Indented /cast lines = fallbacks: used while you don't have the spell",
+  "  above, or its [condition] isn't met (not when it's on cooldown)",
   "@ifmissing Buff   only cast if that buff is missing",
   "@if Spell / @unless Spell   only if you do / don't know a spell",
   "@missing Buff  @nodebuff Debuff  @enemies 3  @health 35  (live checks)",
@@ -114,7 +114,7 @@ local function UpdateStatus()
       aoe.aoeFallback and " (copies [loop])" or "", main.pull and (", pull: " .. main.pull) or "")
   local stuck = ns.IS_RETAIL and ns.StuckFirstStep(main)
   if stuck then
-    parts[#parts + 1] = ("|cffffaa00%s may not start a fight: the key repeats step 1 until one does. Put an attack first, or as its fallback.|r"):format(stuck)
+    parts[#parts + 1] = ("|cffffaa00%s may not start a fight: the key repeats step 1 until one does. Put an attack first.|r"):format(stuck)
   end
   local warns = {}
   for _, w in ipairs(rot.warnings) do warns[#warns + 1] = w end

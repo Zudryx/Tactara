@@ -224,7 +224,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 
 [loop]                     # repeated for the rest of the fight
 3x /cast Mortal Strike     # "3x" = comes up 3 times per cycle, spread out
-    /cast Overpower        # indented = fallback if the line above can't be cast
+    /cast Overpower        # indented = fallback while you don't have the spell above
     /cast Slam
 1x /cast Rend
 2x /cast Heroic Strike
