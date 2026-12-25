@@ -17,6 +17,9 @@ local selectedName   -- rotation currently loaded in the editor (nil = new / uns
 local dirty = false
 local deleteArmed = false
 local statusTimer = false
+local textParts = {}         -- what only the text view shows
+local kits = {}              -- the window in the look you're not using, once made: "book" or "plain"
+local switching = false      -- the window is being shown in its other look
 
 local MAX_LIST = 10
 
@@ -33,8 +36,8 @@ local HELP_LINES = {
   "[interrupt] / [defensive]  helper suggestions (red / orange)",
   " ",
   "3x /cast Spell   = this step comes up 3 times per loop",
-  "Indented /cast lines = fallbacks inside the same step",
-  "  (tried when the line above can't be cast)",
+  "Indented /cast lines = fallbacks: used while you don't have the spell",
+  "  above, or its [condition] isn't met (not when it's on cooldown)",
   "@ifmissing Buff   only cast if that buff is missing",
   "@if Spell / @unless Spell   only if you do / don't know a spell",
   "@missing Buff  @nodebuff Debuff  @enemies 3  @health 35  (live checks)",
@@ -61,12 +64,15 @@ local function MakeButton(parent, text, width)
   return b
 end
 
+local function InBuilder() return TactaraDB.editorView ~= "text" end
+
 local function NewTemplate()
+  if InBuilder() then return ns.Builder.NewText() end
   local class = ns.GetClassToken() or "ANY"
   return table.concat({
     "name: My Rotation",
     "class: " .. class,
-    "# detect: Some Talent Spell",
+    (ns.IS_RETAIL and ns.RetailSpec()) and ("spec: " .. ns.RetailSpec()) or "# detect: Some Talent Spell",
     "",
     "[keypress]",
     "/startattack [harm,nodead]",
@@ -87,12 +93,14 @@ end
 -- Status line (live check of the text being edited)
 ---------------------------------------------------------------------------
 
+local function Say(fs, text) fs:SetText(ns.Book.Ink(text)) end   -- colors that read on paper, too
+
 local function UpdateStatus()
   if not frame or not frame:IsShown() then return end
   local text = editBox:GetText()
   local rot = ns.Parse(text)
   if not rot then
-    status:SetText("|cffff5555Nothing to read.|r")
+    Say(status, "|cffff5555Nothing to read.|r")
     return
   end
   local env = ns.MakeEnv()
@@ -108,6 +116,10 @@ local function UpdateStatus()
   parts[#parts + 1] = ("At your level: main %d opener + %d loop steps, AoE %d + %d%s%s.")
     :format(main.openerCount, main.loopCount, aoe.openerCount, aoe.loopCount,
       aoe.aoeFallback and " (copies [loop])" or "", main.pull and (", pull: " .. main.pull) or "")
+  local stuck = ns.IS_RETAIL and ns.StuckFirstStep(main)
+  if stuck then
+    parts[#parts + 1] = ("|cffffaa00%s may not start a fight: the key repeats step 1 until one does. Put an attack first.|r"):format(stuck)
+  end
   local warns = {}
   for _, w in ipairs(rot.warnings) do warns[#warns + 1] = w end
   for _, w in ipairs(main.warnings) do warns[#warns + 1] = w end
@@ -115,7 +127,7 @@ local function UpdateStatus()
     parts[#parts + 1] = "|cffffaa00" .. warns[1] .. (#warns > 1 and (" (+" .. (#warns - 1) .. " more)") or "") .. "|r"
   end
   if dirty then parts[#parts + 1] = "|cffffd100Unsaved changes.|r" end
-  status:SetText(table.concat(parts, "  "))
+  Say(status, table.concat(parts, "  "))
 end
 
 local function QueueStatus()
@@ -143,7 +155,7 @@ local function UpdateHeader()
     if selectedName == ns.activeName then tag = tag .. "  |cff00ff00ACTIVE|r" end
     label = selectedName .. tag
   end
-  header:SetText(label)
+  Say(header, label)
 
   deleteArmed = false
   if selectedName and ns.IsBuiltin(selectedName) then
@@ -165,7 +177,7 @@ end
 local function RefreshList()
   local class = ns.GetClassToken()
   local list = ns.ListRotations(class)
-  listTitle:SetText("Rotations (" .. (class or "?") .. ")")
+  listTitle:SetText(ns.Book.On() and "Your rotations" or ("Rotations (" .. (class or "?") .. ")"))
   for i = 1, MAX_LIST do
     local item = listItems[i]
     local r = list[i]
@@ -174,7 +186,7 @@ local function RefreshList()
       if r.edited then label = label .. " *" end
       if not r.builtin then label = label .. " |cff88ccff(yours)|r" end
       if r.name == ns.activeName then label = "|cff00ff00>|r " .. label end
-      item.text:SetText(label)
+      Say(item.text, label)
       item.name = r.name
       if r.name == selectedName then item.sel:Show() else item.sel:Hide() end
       item:Show()
@@ -185,13 +197,35 @@ local function RefreshList()
   end
 end
 
+-- Put a rotation's text in the window, whichever view is up.
+local function LoadText(text)
+  editBox:SetText(text)
+  editBox:SetCursorPosition(0)
+  ns.Builder.Load(text, true)
+end
+
+-- Switch between the builder (spell icons) and the text. Same rotation:
+-- each view opens with what the other one has right now, saved or not.
+function Editor.SetView(view)
+  TactaraDB.editorView = view
+  local builder = InBuilder()
+  if builder then
+    editBox:ClearFocus()
+    ns.Builder.Load(editBox:GetText())
+  end
+  if ns.Book.On() then ns.Book.ShowView(builder and "builder" or "text")
+  else for _, part in ipairs(textParts) do part:SetShown(not builder) end end
+  ns.Builder.SetShown(builder)
+  buttons.view:SetText(builder and "Text view" or "Builder")
+  buttons.selectall:SetEnabled(not builder)
+end
+
 function Editor.Select(name)
   if dirty and name ~= selectedName then
     ns.Print("Unsaved changes in the editor were discarded.")
   end
   selectedName = name
-  editBox:SetText(ns.GetRotationText(name) or "")
-  editBox:SetCursorPosition(0)
+  LoadText(ns.GetRotationText(name) or "")
   dirty = false
   RefreshList()
   UpdateHeader()
@@ -203,19 +237,32 @@ end
 ---------------------------------------------------------------------------
 
 local function DoNew()
+  if ns.Book.On() then Editor.SetView("builder") end       -- the book starts a new one with your spells
   selectedName = nil
-  editBox:SetText(NewTemplate())
-  editBox:SetFocus()
+  LoadText(NewTemplate())
+  if not InBuilder() then editBox:SetFocus() end
   dirty = true
   RefreshList()
   UpdateHeader()
   UpdateStatus()
 end
 
+-- An empty page to paste a shared rotation into (the book's own button; the
+-- plain window does it with New and Select All).
+local function DoImport()
+  selectedName = nil
+  LoadText("")
+  editBox:SetFocus()
+  dirty = true
+  RefreshList()
+  UpdateHeader()
+  Say(status, "Paste a rotation someone shared on the right page (Ctrl+V), then click Save.")
+end
+
 local function DoSave()
   local ok, res = ns.SaveRotation(editBox:GetText())
   if not ok then
-    status:SetText("|cffff5555" .. tostring(res) .. "|r")
+    Say(status, "|cffff5555" .. tostring(res) .. "|r")
     return
   end
   selectedName = res
@@ -286,7 +333,12 @@ end
 
 local function Build()
   local templated
-  frame, templated = SafeFrame("Frame", "TactaraEditor", UIParent, "BasicFrameTemplateWithInset")
+  listItems, buttons = {}, {}
+  local book = ns.Book.On() and ns.Book.CreateWindow("TactaraEditorBook") or nil
+  if not book then ns.Book.Use(false) end
+  local name = book and "TactaraEditorBook" or "TactaraEditor"
+  if book then frame, templated = book, true
+  else frame, templated = SafeFrame("Frame", "TactaraEditor", UIParent, "BasicFrameTemplateWithInset") end
   if not templated then
     frame:Hide()
     frame = nil
@@ -302,7 +354,7 @@ local function Build()
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
   end
-  frame:SetSize(780, 500)
+  if not book then frame:SetSize(780, 500) end
   frame:SetPoint("CENTER")
   frame:SetFrameStrata("DIALOG")
   frame:SetToplevel(true)
@@ -317,7 +369,7 @@ local function Build()
 
   local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   title:SetPoint("TOP", frame, "TOP", 0, -6)
-  ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - one-button rotations")
+  if not book then ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - one-button rotations") end
 
   -- left: rotation list
   listTitle = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -392,13 +444,13 @@ local function Build()
   -- right: header, text box, status, buttons
   header = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   header:SetPoint("TOPLEFT", frame, "TOPLEFT", 206, -34)
-  header:SetPoint("RIGHT", frame, "RIGHT", -40, 0)
   header:SetJustifyH("LEFT")
 
   local help = MakeButton(frame, "?", 24)
   help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -14, -30)
 
-  buttons.settings = MakeButton(frame, "Settings", 80)
+  local headW = ns.IS_RETAIL and 80 or 70                  -- WoW Forever has one more: Talents
+  buttons.settings = MakeButton(frame, "Settings", headW)
   buttons.settings:SetPoint("RIGHT", help, "LEFT", -6, 0)
   buttons.settings:SetScript("OnClick", function()
     frame:Hide()
@@ -412,7 +464,7 @@ local function Build()
   end)
   buttons.settings:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-  buttons.talents = MakeButton(frame, "Talents", 80)
+  buttons.talents = MakeButton(frame, "Talents", headW)
   buttons.talents:SetPoint("RIGHT", buttons.settings, "LEFT", -6, 0)
   buttons.talents:SetScript("OnClick", function()
     frame:Hide()
@@ -425,6 +477,27 @@ local function Build()
     GameTooltip:Show()
   end)
   buttons.talents:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  if ns.IS_RETAIL then buttons.talents:Hide() end   -- the planner is WoW Forever's for now (T.RETAIL_NOTE)
+
+  buttons.view = MakeButton(frame, "Text view", headW)
+  buttons.view:SetPoint("RIGHT", ns.IS_RETAIL and buttons.settings or buttons.talents, "LEFT", -6, 0)
+  buttons.view:SetScript("OnClick", function() Editor.SetView(InBuilder() and "text" or "builder") end)
+  buttons.view:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Two views of the same rotation")
+    GameTooltip:AddLine("Builder: your spells as icons. Click to add, drag to put in order, right-click to remove.", 1, 1, 1, true)
+    GameTooltip:AddLine("Text: every detail, like checks, macro conditions and the helper's priorities.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  buttons.view:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  header:SetPoint("RIGHT", buttons.view, "LEFT", -8, 0)
+  header:SetWordWrap(false)
+  ns.Builder.Build(frame, { Changed = function(text)
+    editBox:SetText(text)
+    dirty = true
+    UpdateHeader()
+    UpdateStatus()
+  end })
   help:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     for i, l in ipairs(HELP_LINES) do
@@ -440,9 +513,9 @@ local function Build()
   box:SetColorTexture(0, 0, 0, 0.45)
 
   local okScroll
-  okScroll, scrollFrame = pcall(CreateFrame, "ScrollFrame", "TactaraEditorScroll", frame, "UIPanelScrollFrameTemplate")
+  okScroll, scrollFrame = pcall(CreateFrame, "ScrollFrame", name .. "Scroll", frame, "UIPanelScrollFrameTemplate")
   if not okScroll or not scrollFrame then
-    scrollFrame = CreateFrame("ScrollFrame", "TactaraEditorScroll", frame)
+    scrollFrame = CreateFrame("ScrollFrame", name .. "Scroll", frame)
     scrollFrame:EnableMouseWheel(true)
     scrollFrame:SetScript("OnMouseWheel", function(self, delta)
       local cur, max = self:GetVerticalScroll(), self:GetVerticalScrollRange()
@@ -452,7 +525,7 @@ local function Build()
   scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 206, -58)
   scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -34, 76)
 
-  editBox = CreateFrame("EditBox", "TactaraEditorText", scrollFrame)
+  editBox = CreateFrame("EditBox", name .. "Text", scrollFrame)
   editBox:SetMultiLine(true)
   editBox:SetAutoFocus(false)
   editBox:SetFontObject(ChatFontNormal)
@@ -476,6 +549,7 @@ local function Build()
     editBox:SetScript("OnUpdate", function(self, elapsed) ScrollingEdit_OnUpdate(self, elapsed, scrollFrame) end)
   end
   scrollFrame:SetScrollChild(editBox)
+  textParts = { box, scrollFrame }
   scrollFrame:EnableMouse(true)
   scrollFrame:SetScript("OnMouseDown", function() editBox:SetFocus() end)
 
@@ -512,22 +586,78 @@ local function Build()
   end)
   buttons.preview:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+  if ns.Book.Available() then                              -- the other look, one click away
+    buttons.look = MakeButton(frame, book and "Plain look" or "Book look", 90)
+    buttons.look:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -14, 14)
+    buttons.look:SetScript("OnClick", function() Editor.SetLook(book and "plain" or "book") end)
+    buttons.look:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to the open book")
+      GameTooltip:AddLine(book and "The simple dark window." or "The pages of the game's own spellbook.", 1, 1, 1, true)
+      GameTooltip:AddLine("It has the same rotations and buttons, and keeps changes you haven't saved. Also in Settings: Rotation window.", 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    buttons.look:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
+  if book then
+    ns.Book.ArrangeEditor({ frame = frame, header = header, status = status, listTitle = listTitle, listItems = listItems,
+      buttons = buttons, help = help, box = box, scrollFrame = scrollFrame, editBox = editBox, import = DoImport,
+      view = Editor.SetView, settings = function() frame:Hide(); ns.Options.Open() end,
+      talents = function() frame:Hide(); ns.TalentPlanner.Show() end })
+  end
   Editor.buttons = buttons
   Editor.listItems = listItems
   frame:Hide()
 end
 
 function Editor.OnShow()
-  if not selectedName or not ns.GetRotationText(selectedName) then
+  if not dirty and not (selectedName and ns.GetRotationText(selectedName)) then   -- a new one you haven't saved has no name yet
     selectedName = ns.activeName
   end
-  if not dirty then
-    editBox:SetText(ns.GetRotationText(selectedName) or "")
-    editBox:SetCursorPosition(0)
+  if not dirty and not switching then
+    LoadText(ns.GetRotationText(selectedName) or "")
   end
+  Editor.SetView(TactaraDB.editorView)
   RefreshList()
   UpdateHeader()
   UpdateStatus()
+end
+
+-- Switch between the open book and the plain window on the spot: the same
+-- rotation, saved or not, where the window was on the screen. Each look's
+-- window is made the first time you use it, and kept.
+function Editor.SetLook(look)
+  local book = look ~= "plain"
+  TactaraDB.windowLook = book and "book" or "plain"
+  if not ns.Book.Available() or book == ns.Book.On() then return end
+  if not frame then ns.Book.Use(book) return end
+  local shown, text, cursor = frame:IsShown(), editBox:GetText(), editBox:GetCursorPosition()
+  local x, y = frame:GetCenter()
+  editBox:ClearFocus()
+  GameTooltip:Hide()
+  frame:Hide()
+  kits[ns.Book.On() and "book" or "plain"] = { frame = frame, editBox = editBox, scrollFrame = scrollFrame, header = header,
+    status = status, listTitle = listTitle, listItems = listItems, buttons = buttons, textParts = textParts }
+  ns.Book.Use(book)
+  ns.Builder.SwitchLook()
+  local k = kits[TactaraDB.windowLook]
+  if k then
+    frame, editBox, scrollFrame, header, status = k.frame, k.editBox, k.scrollFrame, k.header, k.status
+    listTitle, listItems, buttons, textParts = k.listTitle, k.listItems, k.buttons, k.textParts
+    Editor.buttons, Editor.listItems = buttons, listItems
+  else
+    Build()
+  end
+  if x and y then
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+  end
+  editBox:SetText(text)
+  if cursor then editBox:SetCursorPosition(cursor) end
+  switching = true
+  frame:SetShown(shown)
+  switching = false
 end
 
 function Editor.Toggle()
@@ -546,5 +676,6 @@ function Editor.OnRebuilt()
     RefreshList()
     UpdateHeader()
     UpdateStatus()
+    if InBuilder() then ns.Builder.OnRebuilt() end
   end
 end

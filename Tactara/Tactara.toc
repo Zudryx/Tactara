@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Tactara
 ## Notes: One-button rotations or a highlight on your next spell, for every class. You press every key. Grows with your level. Built for WoW Forever.
-## Version: 0.21.1
+## Version: 0.21.2
 ## IconTexture: Interface\AddOns\Tactara\Media\Icon
 ## AddonCompartmentFunc: Tactara_OnAddonCompartmentClick
 ## AddonCompartmentFuncOnEnter: Tactara_OnAddonCompartmentEnter
@@ -14,6 +14,7 @@
 Core.lua
 Style.lua
 Parser.lua
+RotationDoc.lua
 SpellIDs.lua
 Locale.lua
 Rotations\Warrior.lua
@@ -35,6 +36,8 @@ Probe.lua
 Display.lua
 HelperDisplay.lua
 Reminders.lua
+Book.lua
+Builder.lua
 Editor.lua
 Options.lua
 Minimap.lua

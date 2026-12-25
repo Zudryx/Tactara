@@ -5,12 +5,21 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.21.1"
+ns.VERSION = "0.21.2"
 ns.TEST_BUILD = nil   -- the release workflow puts the number here in test builds
 -- "0.20.0", or "0.20.0 (test 85)" so you can tell test builds apart
 function ns.VersionText()
   return ns.TEST_BUILD and ("%s (test %d)"):format(ns.VERSION, ns.TEST_BUILD) or ns.VERSION
 end
+-- Which game this is: WoW Forever (Interface 1.60.x, 16001), or the main game
+-- (12.x, 120107), which has a Tactara of its own.
+do
+  local ok, _, _, _, interface = pcall(GetBuildInfo)
+  ns.INTERFACE = (ok and tonumber(interface)) or 0
+  ns.IS_RETAIL = ns.INTERFACE >= 100000
+  ns.GAME = ns.IS_RETAIL and "retail" or "forever"
+end
+
 ns.builtin = {}        -- [name] = rotation text shipped with the addon
 ns.builtinOrder = {}   -- names in load order
 ns.compiled = {}       -- .main / .aoe compiled sequences
@@ -558,6 +567,7 @@ local function HandleSlash(msg)
     ns.Options.Open()
   elseif cmd == "help" or cmd == "?" then
     for _, l in ipairs(HELP) do ns.Print(l) end
+    if ns.Book.Available() then ns.Print("|cffffd100/tac window|r  the rotation window as an open book or plain (|cffffd100/tac window book|r / |cffffd100plain|r)") end
   elseif cmd == "use" then
     if rest:lower() == "auto" or rest == "" then
       TactaraCharDB.active = "auto"
@@ -641,6 +651,15 @@ local function HandleSlash(msg)
       ns.HelperRefresh()
     end
     ns.Print("Buffs running low: " .. SAY[TactaraCharDB.buffLow or "normal"] .. ". /tac buffs low early|normal|late|off")
+  elseif cmd == "window" and ns.Book.Available() then
+    local v = rest:lower()
+    if v == "" then v = ns.Book.On() and "plain" or "book" end
+    if v == "book" or v == "plain" then
+      ns.Editor.SetLook(v)
+      ns.Print("Rotation window: " .. (v == "book" and "the open book" or "the plain window") .. ".")
+    else
+      ns.Print("/tac window book or /tac window plain (just /tac window switches)")
+    end
   elseif cmd == "look" or cmd == "style" then
     local v = rest:lower()
     if v == "" then v = ns.Style.Minimal() and "standard" or "minimal" end

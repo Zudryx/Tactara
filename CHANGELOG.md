@@ -2,6 +2,14 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.21.2
+- **The `/tac` window is an open book.** It uses the pages and icon frames of the game's own spellbook. The **Builder** tab has your steps on the left page and your spells, with their names, on the right. The **Rotations** tab has your rotations and keys on the left and the rotation's text on the right, **Talents** opens the talent planner, and **Settings** the settings page.
+- **Prefer the old window?** The **Plain look** button at the top switches on the spot, and **Book look** switches back. Unsaved changes stay. It's also in Settings (Rotation window) and as `/tac window`.
+- **A rotation builder.** Your spells are icons next to the rotation's steps: click a spell to add it, drag to put things in order, right-click to take one out, and Undo when it wasn't what you wanted. Shift-click (or a drop on a step) adds a fallback for when you don't have that step's spell, `3x` says how often a step comes up, and there's a list each for the opener, the loop, the AoE key, interrupts and defensives. You can also drag spells in from the game's own spellbook.
+- **The text editor is still there**, for the same rotation: the Rotations tab in the book, **Text view** in the plain window. Switch any time; the builder only touches the lines you change.
+- **New** starts from the rotation you're using, with its attack line, interrupts and defensives already filled in.
+- The editor's help and the guide now say what a fallback really does: it's used while you don't have the spell above it, or when that spell's [condition] isn't met. A spell on cooldown ends the press.
+
 ## 0.21.1
 Rotation update for the Icy Veins WoW Forever guides of December 16 to 20.
 - **Arms Warrior:** the helper keeps Rend up first, then Spearing Strike, Overpower, Mortal Strike, Execute and Slam. Reckless Swings comes after Slam, when you're short on Rage.

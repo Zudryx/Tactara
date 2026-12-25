@@ -50,6 +50,8 @@ jobs:
           lua5.4 tests/level_coverage.lua Tactara
           lua5.4 tests/smoke_test.lua Tactara
           lua5.4 tests/helper_test.lua Tactara
+          lua5.4 tests/builder_doc_test.lua Tactara
+          for look in plain book; do lua5.4 tests/builder_test.lua Tactara forever $look || exit 1; done
           for c in WARRIOR PALADIN HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID; do lua5.4 tests/qa_sweep.lua Tactara $c 1 40 || exit 1; done
 
       - name: Read version

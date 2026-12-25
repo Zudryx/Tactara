@@ -407,7 +407,10 @@ check(not okSave and msg:find("name"), "save without name rejected")
 local B = ns.Editor.buttons
 local function press(name) local ok2, e = pcall(B[name]._scripts.OnClick, B[name]); runTimers(); check(ok2, "editor button " .. name .. ": " .. tostring(e)) end
 press("new")
-check(text._text:find("name: My Rotation"), "New loads template")
+check(text._text:find("name: My Arms") and text._text:find("[loop]", 1, true), "New starts one like the rotation in use, in the builder: " .. tostring(text._text):sub(1, 40))
+press("view"); check(TactaraDB.editorView == "text", "Text view")
+press("new")
+check(text._text:find("name: My Rotation"), "New loads the template in the text view")
 text._text = "name: Button Test\nclass: WARRIOR\n[opener]\n/cast Rend\n[loop]\n/cast Heroic Strike\n"
 text._scripts.OnTextChanged(text, true); runTimers()
 press("save")

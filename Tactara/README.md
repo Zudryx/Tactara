@@ -75,7 +75,7 @@ Every class has a rotation for each spec, built from the WoW Forever guides:
 
 Everything below can be changed on one page: **Esc > Options > AddOns > Tactara**, or type `/tac options`, or click **Settings** in the `/tac` window.
 
-- **Rotation:** automatic (follows your talents) or a fixed one, plus a button to the rotation editor.
+- **Rotation:** automatic (follows your talents) or a fixed one, plus a button to the rotation editor. **Rotation window** picks how it looks: an open book or the plain window.
 - **Keys:** set your one-button, AoE and interrupt keys, give them back, hide the red "not ready" errors.
 - **Displays:** show or hide the helper popup and the key bar, change their size (50% to 200%) and how many icons each shows (1 to 10, or all), turn the helper's cooldown sweep and colors on or off, choose how each looks between fights (normal, see-through or hidden) and how see-through, pick the **display look** (Standard: a thin frame around each icon, the best spell and your key's next press framed in Tactara's cyan, red and orange frames and captions on the interrupt and defensive slots; Minimal: just the icons), hide them while you're mounted or on a flight path, lock them, or reset them to the middle of the screen, and show or hide the minimap button. While they're unlocked, "hidden" shows see-through instead so you can still find and move them.
 - **Bar highlight:** on or off, how strong the glow is (with a preview), and whether it follows the best spell or the key's next step.
@@ -90,7 +90,7 @@ The `/tac` commands still work, and both always show the same settings.
 
 ## Talent planner
 
-`/tac talents` (or the **Tactara planner** button at the bottom of the game's talent window, the **Talents** button in `/tac`, or shift-click the minimap button; its **Rotations** button takes you back to `/tac`) opens your three talent trees, read straight from the game, with a build on them point by point from level 10 to 60.
+`/tac talents` (or the **Tactara planner** button at the bottom of the game's talent window, **Talents** in the `/tac` window, or shift-click the minimap button; its **Rotations** button takes you back to `/tac`) opens your three talent trees, read straight from the game, with a build on them point by point from level 10 to 60.
 
 - **Tactara's builds:** a leveling build for every spec of every class, from the Icy Veins leveling guides, each checked point by point against the game's trees. Druid's Feral build covers both Cat and Bear.
 - **Level 60 builds:** every spec also has a level 60 build, the main raid and dungeon build from its Icy Veins page (Druid has one for Cat and one for Bear). They're listed under **Level 60**, below the leveling builds. To switch at 60, unlearn your talents at your class trainer (it costs gold), then **Use this build** and **Learn all**. When you reach 60, Tactara asks once whether to look at the one for your spec; nothing changes unless you pick it.
@@ -153,7 +153,8 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 
 | Command | What it does |
 |---|---|
-| `/tac` | Open the editor |
+| `/tac` | Open the rotation window |
+| `/tac window` / `window book` / `window plain` | Switch the rotation window between the open book and the plain window |
 | `/tac options` | Open the settings page (also in Esc > Options > AddOns) |
 | `/tac use <name>` / `/tac use auto` | Pick a rotation, or let talents decide |
 | `/tac list` | Rotations for your class |
@@ -202,7 +203,14 @@ Tactara only tells you; it never casts, buys or learns anything for you.
 
 ## Editing and writing rotations
 
-Open `/tac`. Choose a rotation on the left, edit the text and click **Save**. When you edit a built-in rotation, your copy is stored separately, and **Revert** brings back the original. **Show Steps** prints what your text builds at your current level without saving it.
+Open `/tac`. It's an open book with four tabs below it: **Builder**, **Rotations**, **Talents** (the talent planner) and **Settings**. Prefer a simple dark window? Click **Plain look** at the top; **Book look** switches back. Both have the same rotations and buttons.
+
+There are two ways to edit a rotation, and you can switch between them any time:
+
+- **Builder:** the rotation's steps on the left, your spells on the right. Click a spell to add it, drag to put things in order, right-click to take one out. **Shift-click** a spell (or drop it on a step) to add it as a fallback. `-` and `+` set how often a step comes up. The tabs at the top are the rotation's lists: opener, loop, AoE, interrupts and defensives. **Undo** takes back your last change. You can also drag spells in from the game's own spellbook.
+- **Text** (the Rotations tab, or **Text view** in the plain window): every detail, in the format below. What the builder doesn't show, like checks and comments, stays as you wrote it.
+
+Click **Save** when you're done, and **Use This** to play it. When you edit a built-in rotation, your copy is stored separately, and **Revert** brings back the original. **New** starts one with the attack line, interrupts and defensives of the rotation you're using. **Show Steps** prints what it builds at your current level without saving it.
 
 ```
 name: Warrior - Arms
@@ -220,7 +228,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 
 [loop]                     # repeated for the rest of the fight
 3x /cast Mortal Strike     # "3x" = comes up 3 times per cycle, spread out
-    /cast Overpower        # indented = fallback if the line above can't be cast
+    /cast Overpower        # indented = fallback, for while you don't have the spell above
     /cast Slam
 1x /cast Rend
 2x /cast Heroic Strike
@@ -230,6 +238,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 2x /cast Cleave
 ```
 
+- **Fallbacks** (indented lines) are used while you don't have the spell above them, or when that spell's `[condition]` isn't met. They aren't tried when it's only on cooldown: the game ends the press there. Give a spell a step of its own if you want it pressed for sure.
 - `@ifmissing Buff`: only cast if that buff is missing or about to run out. This is checked out of combat, before each fight.
 - `[priority]` section (rotation helper): one spell per line, best first. Live checks: `@missing Buff` (not on you), `@nodebuff Debuff` (your debuff not on the target), `@enemies 3` (at least 3 enemies nearby). If WoW hides what a check needs, that line is skipped.
 - `[interrupt]`: interrupts, best first (helper + interrupt key). `[defensive]`: defensives with checks like `@health 30`.
@@ -247,8 +256,8 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 
 ## Sharing and updating
 
-- **Export:** select the rotation, click **Select All**, then press Ctrl+C. Paste it anywhere.
-- **Import:** click **New / Import**, delete the template, paste the rotation and click **Save**.
+- **Export:** open the Rotations tab (or the text view), select the rotation, click **Select All**, then press Ctrl+C. Paste it anywhere.
+- **Import:** click **Import** on the Rotations tab, paste the rotation and click **Save**. In the plain window: go to the text view, click **New / Import**, click **Select All**, paste over it and click **Save**.
 - **New built-in rotations** (for example when the guides change): replace `Rotations\Warrior.lua` with the newer file. Your own edits are kept. Click **Revert** on an edited rotation to switch to the new built-in.
 
 ## If something doesn't work

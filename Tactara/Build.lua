@@ -111,6 +111,48 @@ local function SpellName(id)
 end
 
 ---------------------------------------------------------------------------
+-- Your spellbook
+---------------------------------------------------------------------------
+
+-- Calls fn(info, line, li) for every learned spell of yours, tab by tab from
+-- tab `first` (1 is General): passives too, other specializations not.
+-- Nothing on a game without this spellbook API.
+function ns.EachBookSpell(fn, first)
+  if not (C_SpellBook and C_SpellBook.GetNumSpellBookSkillLines and C_SpellBook.GetSpellBookItemInfo) then return end
+  local bank = Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+  local T = Enum and Enum.SpellBookItemType or {}
+  for li = first or 1, C_SpellBook.GetNumSpellBookSkillLines() or 0 do
+    local line = C_SpellBook.GetSpellBookSkillLineInfo(li) or {}
+    if not (line.offSpecID and line.offSpecID ~= 0) then
+      local from = (line.itemIndexOffset or 0) + 1
+      for i = from, from + (line.numSpellBookItems or 0) - 1 do
+        local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
+        if ok and type(info) == "table" and not info.isOffSpec and info.spellID
+            and not (T.FutureSpell and info.itemType == T.FutureSpell) and not (T.Flyout and info.itemType == T.Flyout) then
+          fn(info, line, li)
+        end
+      end
+    end
+  end
+end
+
+-- The active spells of your class and specialization tabs, in the book's
+-- order: { { name = , id = , icon = , spec = true on the specialization's own
+-- tab }, ... }. WoW Forever's General tab is short and has spells rotations
+-- use (Shoot, racials), so there it's in too (general = true), without Attack:
+-- the key starts that itself.
+local ATTACK = 6603
+function ns.ActiveSpells()
+  local list = {}
+  ns.EachBookSpell(function(info, line, li)
+    if not info.isPassive and info.spellID ~= ATTACK then
+      list[#list + 1] = { name = info.name, id = info.spellID, icon = info.iconID, spec = line.specID ~= nil, general = li == 1 }
+    end
+  end, ns.IS_RETAIL and 2 or 1)
+  return list
+end
+
+---------------------------------------------------------------------------
 -- Weapons
 ---------------------------------------------------------------------------
 
@@ -185,9 +227,27 @@ function ns.NameTalentTree(classToken, nodes, index)
   return bestName
 end
 
+-- Retail: your specialization's ID, name and role (DAMAGER, TANK, HEALER),
+-- or nil. WoW Forever has no specializations.
+function ns.RetailSpec()
+  if not (ns.IS_RETAIL and GetSpecialization and GetSpecializationInfo) then return nil end
+  local ok, index = pcall(GetSpecialization)
+  if not ok or not index then return nil end
+  local ok2, specID, name, _, _, role = pcall(GetSpecializationInfo, index)
+  if not ok2 or not specID then return nil end
+  return specID, name, role
+end
+
 -- Returns { ok, trees = { {name, points, nodes = {name=rank}} }, top, talents = {name=rank}, info }
 function ns.ReadTalents(classToken)
   local result = { ok = false, trees = {}, talents = {}, info = "" }
+  if ns.IS_RETAIL then
+    -- retail's class and specialization trees aren't WoW Forever's three
+    -- trees: rotations go by specialization there (ns.RetailSpec)
+    local specID, name = ns.RetailSpec()
+    result.info = ("retail, specialization %s (%s)"):format(tostring(name), tostring(specID))
+    return result
+  end
   local ok, err = pcall(function()
     if not (C_ClassTalents and C_ClassTalents.GetActiveConfigID and C_Traits) then
       result.info = "no talent API"

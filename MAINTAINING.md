@@ -41,6 +41,9 @@ python3 tests/runlua.py tests/compile_test.lua Tactara
 python3 tests/runlua.py tests/smoke_test.lua Tactara
 python3 tests/runlua.py tests/helper_test.lua Tactara
 python3 tests/runlua.py tests/level_coverage.lua Tactara   # every rotation, levels 1-60: key, AoE key and helper never empty
+python3 tests/runlua.py tests/builder_doc_test.lua Tactara
+python3 tests/runlua.py tests/builder_test.lua Tactara forever plain
+python3 tests/runlua.py tests/builder_test.lua Tactara forever book
 python3 tests/qa_sweep.py
 ```
 
@@ -56,6 +59,14 @@ python3 tests/qa_sweep.py
 - If nothing needs changing, don't open a pull request. Just report that the rotations are current.
 
 Merging the pull request publishes the release automatically (see `.github/workflows/release.yml`).
+
+## The rotation window
+
+The `/tac` window has two views of one rotation: the text (`Editor.lua`) and the builder (`Builder.lua`). The text is the only thing stored. `RotationDoc.lua` edits it line by line with the parser's own rules, so comments, checks and sections the builder doesn't show stay as written; `tests/builder_doc_test.lua` runs thousands of random edits against a plain list and the parser.
+
+It has two looks: the plain one, and an open book (`Book.lua`) made of the game's own spellbook art, named by atlas and never copied into the addon. `Editor.lua` and `Builder.lua` make the same widgets for both; `Book.lua` places and inks them. `Editor.SetLook` switches on the spot (the button in the window, Settings, `/tac window`): each look has its own frames under its own names, made once and kept in `kits`, and what's being edited is shared. Measurements come from Blizzard_PlayerSpells in the UI source and a screenshot of the game's spellbook.
+
+`tests/builder_test.lua Tactara forever plain|book` plays the window as every class (clicks, drags, both looks, overlaps); a fourth argument writes the layout to a file. The window's files are shared with the retail line, so change them in both.
 
 ## When WoW Forever patches
 
