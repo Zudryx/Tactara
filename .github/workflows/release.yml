@@ -64,6 +64,7 @@ jobs:
           lua5.4 tests/builder_doc_test.lua Tactara
           lua5.4 tests/builder_test.lua build/retail/Tactara tests/retail_spells plain
           lua5.4 tests/builder_test.lua build/retail/Tactara tests/retail_spells book
+          for look in plain book; do lua5.4 tests/builder_test.lua build/forever/Tactara forever $look || exit 1; done
           python3 tests/curseforge_upload_test.py
           lua5.4 tests/helper_test.lua Tactara
           for c in WARRIOR PALADIN HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID; do lua5.4 tests/qa_sweep.lua Tactara $c 1 40 || exit 1; done

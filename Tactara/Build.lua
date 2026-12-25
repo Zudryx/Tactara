@@ -114,7 +114,7 @@ end
 -- Your spellbook
 ---------------------------------------------------------------------------
 
--- Calls fn(info, line) for every learned spell of yours, tab by tab from
+-- Calls fn(info, line, li) for every learned spell of yours, tab by tab from
 -- tab `first` (1 is General): passives too, other specializations not.
 -- Nothing on a game without this spellbook API.
 function ns.EachBookSpell(fn, first)
@@ -129,23 +129,26 @@ function ns.EachBookSpell(fn, first)
         local ok, info = pcall(C_SpellBook.GetSpellBookItemInfo, i, bank)
         if ok and type(info) == "table" and not info.isOffSpec and info.spellID
             and not (T.FutureSpell and info.itemType == T.FutureSpell) and not (T.Flyout and info.itemType == T.Flyout) then
-          fn(info, line)
+          fn(info, line, li)
         end
       end
     end
   end
 end
 
--- The active spells of your class and specialization tabs (not General or
--- passives), in the book's order: { { name = , id = , icon = , spec = true on
--- the specialization's own tab }, ... }
+-- The active spells of your class and specialization tabs, in the book's
+-- order: { { name = , id = , icon = , spec = true on the specialization's own
+-- tab }, ... }. WoW Forever's General tab is short and has spells rotations
+-- use (Shoot, racials), so there it's in too (general = true), without Attack:
+-- the key starts that itself.
+local ATTACK = 6603
 function ns.ActiveSpells()
   local list = {}
-  ns.EachBookSpell(function(info, line)
-    if not info.isPassive then
-      list[#list + 1] = { name = info.name, id = info.spellID, icon = info.iconID, spec = line.specID ~= nil }
+  ns.EachBookSpell(function(info, line, li)
+    if not info.isPassive and info.spellID ~= ATTACK then
+      list[#list + 1] = { name = info.name, id = info.spellID, icon = info.iconID, spec = line.specID ~= nil, general = li == 1 }
     end
-  end, 2)
+  end, ns.IS_RETAIL and 2 or 1)
   return list
 end
 

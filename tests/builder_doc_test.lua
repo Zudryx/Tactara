@@ -22,8 +22,9 @@ local function loadRotations(list, dir)
 end
 loadRotations(root .. "/Tactara.toc", root)
 local forever = #texts
-loadRotations(root .. "/Retail/Retail.toc", root .. "/Retail")
-check(forever == 28 and #texts == 68, ("rotations of both games: %d + %d"):format(forever, #texts - forever))
+local retail = io.open(root .. "/Retail/Retail.toc")         -- not on WoW Forever's own branch
+if retail then retail:close(); loadRotations(root .. "/Retail/Retail.toc", root .. "/Retail") end
+check(forever == 28 and #texts == (retail and 68 or 28), ("rotations of both games: %d + %d"):format(forever, #texts - forever))
 
 local Doc = ns.RotationDoc
 local SECTIONS = { "keypress", "opener", "loop", "aoe", "aoeopener", "priority", "interrupt", "defensive" }

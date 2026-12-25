@@ -64,7 +64,7 @@ local function MakeButton(parent, text, width)
   return b
 end
 
-local function InBuilder() return ns.Builder.Available() and TactaraDB.editorView ~= "text" end
+local function InBuilder() return TactaraDB.editorView ~= "text" end
 
 local function NewTemplate()
   if InBuilder() then return ns.Builder.NewText() end
@@ -201,7 +201,7 @@ end
 local function LoadText(text)
   editBox:SetText(text)
   editBox:SetCursorPosition(0)
-  if ns.Builder.Available() then ns.Builder.Load(text, true) end
+  ns.Builder.Load(text, true)
 end
 
 -- Switch between the builder (spell icons) and the text. Same rotation:
@@ -444,13 +444,13 @@ local function Build()
   -- right: header, text box, status, buttons
   header = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
   header:SetPoint("TOPLEFT", frame, "TOPLEFT", 206, -34)
-  header:SetPoint("RIGHT", frame, "RIGHT", -40, 0)
   header:SetJustifyH("LEFT")
 
   local help = MakeButton(frame, "?", 24)
   help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -14, -30)
 
-  buttons.settings = MakeButton(frame, "Settings", 80)
+  local headW = ns.IS_RETAIL and 80 or 70                  -- WoW Forever has one more: Talents
+  buttons.settings = MakeButton(frame, "Settings", headW)
   buttons.settings:SetPoint("RIGHT", help, "LEFT", -6, 0)
   buttons.settings:SetScript("OnClick", function()
     frame:Hide()
@@ -464,7 +464,7 @@ local function Build()
   end)
   buttons.settings:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-  buttons.talents = MakeButton(frame, "Talents", 80)
+  buttons.talents = MakeButton(frame, "Talents", headW)
   buttons.talents:SetPoint("RIGHT", buttons.settings, "LEFT", -6, 0)
   buttons.talents:SetScript("OnClick", function()
     frame:Hide()
@@ -479,25 +479,25 @@ local function Build()
   buttons.talents:SetScript("OnLeave", function() GameTooltip:Hide() end)
   if ns.IS_RETAIL then buttons.talents:Hide() end   -- the planner is WoW Forever's for now (T.RETAIL_NOTE)
 
-  if ns.Builder.Available() then
-    buttons.view = MakeButton(frame, "Text view", 80)
-    buttons.view:SetPoint("RIGHT", buttons.settings, "LEFT", -6, 0)
-    buttons.view:SetScript("OnClick", function() Editor.SetView(InBuilder() and "text" or "builder") end)
-    buttons.view:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-      GameTooltip:AddLine("Two views of the same rotation")
-      GameTooltip:AddLine("Builder: your spells as icons. Click to add, drag to put in order, right-click to remove.", 1, 1, 1, true)
-      GameTooltip:AddLine("Text: every detail, like checks, macro conditions and the helper's priorities.", 1, 1, 1, true)
-      GameTooltip:Show()
-    end)
-    buttons.view:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    ns.Builder.Build(frame, { Changed = function(text)
-      editBox:SetText(text)
-      dirty = true
-      UpdateHeader()
-      UpdateStatus()
-    end })
-  end
+  buttons.view = MakeButton(frame, "Text view", headW)
+  buttons.view:SetPoint("RIGHT", ns.IS_RETAIL and buttons.settings or buttons.talents, "LEFT", -6, 0)
+  buttons.view:SetScript("OnClick", function() Editor.SetView(InBuilder() and "text" or "builder") end)
+  buttons.view:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Two views of the same rotation")
+    GameTooltip:AddLine("Builder: your spells as icons. Click to add, drag to put in order, right-click to remove.", 1, 1, 1, true)
+    GameTooltip:AddLine("Text: every detail, like checks, macro conditions and the helper's priorities.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  buttons.view:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  header:SetPoint("RIGHT", buttons.view, "LEFT", -8, 0)
+  header:SetWordWrap(false)
+  ns.Builder.Build(frame, { Changed = function(text)
+    editBox:SetText(text)
+    dirty = true
+    UpdateHeader()
+    UpdateStatus()
+  end })
   help:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     for i, l in ipairs(HELP_LINES) do
@@ -618,7 +618,7 @@ function Editor.OnShow()
   if not dirty and not switching then
     LoadText(ns.GetRotationText(selectedName) or "")
   end
-  if ns.Builder.Available() then Editor.SetView(TactaraDB.editorView) end
+  Editor.SetView(TactaraDB.editorView)
   RefreshList()
   UpdateHeader()
   UpdateStatus()

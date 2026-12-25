@@ -3,9 +3,13 @@
 -- real mouse positions. The spellbook is a real one, from /tac probe spells
 -- (tests/retail_spells).
 --   lua tests/builder_test.lua build/retail/Tactara tests/retail_spells plain|book [file to write the layout to]
+--   lua tests/builder_test.lua build/forever/Tactara forever plain|book [file]
+-- "forever" plays it as every class of WoW Forever instead, with the spells
+-- of tests/class_data.lua (tests/builder_forever.lua has those checks).
 -- "book" plays it with the game's spellbook art present, so the window is the
 -- open book (Book.lua).
 local root, dumps, BOOK, layoutFile = arg[1], arg[2], arg[3] == "book", arg[4]
+local FOREVER = dumps == "forever"
 local fails = 0
 local function check(cond, msg) if not cond then fails = fails + 1; print("  FAIL: " .. msg) end end
 
@@ -51,7 +55,8 @@ local function readDump(path)
   table.insert(d.lines, 1, { name = "General", itemIndexOffset = 0, numSpellBookItems = 0 })
   return d
 end
-local me = readDump(dumps .. "/DEMONHUNTER-Havoc.txt")
+local forever = FOREVER and dofile("tests/builder_forever.lua") or nil
+local me = forever and forever.character("WARRIOR", "arms", 60) or readDump(dumps .. "/DEMONHUNTER-Havoc.txt")
 
 ---------------------------------------------------------------------------
 -- WoW stand-in with a layout
@@ -186,7 +191,7 @@ function InCombatLockdown() return false end
 function UnitAffectingCombat() return false end
 function UnitClass() return me.class, me.class, 1 end
 function UnitName() return "Tester" end
-function UnitLevel() return 80 end
+function UnitLevel() return me.level or 80 end
 function UnitExists() return false end
 function UnitCanAttack() return false end
 function UnitIsDead() return false end
@@ -204,7 +209,10 @@ function SecureHandlerWrapScript() end
 function SecureCmdOptionParse() return "0" end
 function GetMacroIndexByName() return 0 end
 function tContains(t, v) for _, x in ipairs(t) do if x == v then return true end end return false end
-function GetBuildInfo() return "12.1.7", "71586", "Dec 2026", 120107 end
+function GetBuildInfo()
+  if FOREVER then return "1.60.1", "71619", "Dec 2026", 16001 end
+  return "12.1.7", "71586", "Dec 2026", 120107
+end
 function GetSpecialization() return 1 end
 function GetSpecializationInfo() return me.specID, me.spec, "", 1, "DAMAGER" end
 Enum = { SpellBookItemType = { Spell = 1, FutureSpell = 2, PetAction = 3, Flyout = 4 }, SpellBookSpellBank = { Player = 0 } }
@@ -229,6 +237,7 @@ if BOOK then
   -- the art's real proportions: a page is square, the ribbon a little over half of one high
   local ATLAS = { ["spellbook-background-evergreen-left"] = { 806, 805 }, ["spellbook-background-evergreen-right"] = { 806, 805 },
     ["spellbook-background-evergreen-header"] = { 1612, 54 }, ["spellbook-background-evergreen-ribbon"] = { 160, 480 } }
+  if FOREVER then ATLAS = { ["spellbook-Page-Left-C60"] = { 574, 702 }, ["spellbook-Page-Right-C60"] = { 574, 702 } } end
   C_Texture = { GetAtlasInfo = function(n) local a = ATLAS[n]; return a and { width = a[1], height = a[2] } or nil end }
   SPELLBOOK_FONT_COLOR = { GetRGB = function() return 0.25, 0.12, 0.02 end }
 end
@@ -297,26 +306,9 @@ local function steps(sec)                                  -- "2x Eye Beam > Bla
 end
 local function cell(name) for _, c in ipairs(B.cells) do if c._shown and c.spell and c.spell.name == name then return c end end end
 
----------------------------------------------------------------------------
--- Opening it
----------------------------------------------------------------------------
-SlashCmdList.TACTARA(""); runTimers()
-check(win() and visible(win()), "the window opens")
-check(ns.Book.On() == BOOK, "the open book when the art is there, the plain window when not")
 local function view(v)                                     -- switch views the way each look does it
   if ns.Book.On() then click(ns.Book.views[v]) else click(ns.Editor.buttons.view) end
 end
-check(ns.activeName == "Demon Hunter - Havoc", "Havoc's rotation is active: " .. tostring(ns.activeName))
-check(visible(B.panel) and not visible(textBox()), "retail opens in the builder view")
-local original = ns.builtin["Demon Hunter - Havoc"]
-check(editText() == original, "opening it changes nothing")
-check(B.nameBox._text == "Demon Hunter - Havoc", "the name is shown")
-check(visible(B.rows[8]) and B.rows[1].name._text == "The Hunt", "the loop's steps are listed: " .. B.rows[1].name._text)
-check(B.rows[1].weight._text == "1x" and B.rows[2].weight._text == "3x", "weights of the first two steps")
-check(B.rows[7].name._text == "Felblade" and visible(B.rows[7].falls[1]) and not visible(B.rows[7].falls[2]), "one fallback on Felblade's step")
-for _, s in ipairs({ "Eye Beam", "Blade Dance", "Metamorphosis", "Throw Glaive", "Felblade" }) do check(cell(s), s .. " is in the spell list") end
-for _, s in ipairs({ "Demon Spikes", "Demon Blades", "Fracture" }) do check(not cell(s), s .. " (passive or another specialization's) isn't") end
-check(B.cells[1].spell.name == "Blade Dance", "the specialization's spells come first: " .. B.cells[1].spell.name)
 
 -- nothing sticks out of the window or lies on something else
 local function inside(a, b, what)
@@ -365,8 +357,56 @@ local function layout()
     view("builder")
     check(visible(B.panel) and not visible(ns.Editor.listItems[1]) and not visible(E.new), "and back to the Builder tab")
   end
-  apart(book and { B.panel } or { B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new, ns.Editor.buttons.selectall, ns.Editor.buttons.look }, "window")
+  apart(book and { B.panel } or { B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new, ns.Editor.buttons.selectall,
+    not ns.IS_RETAIL and ns.Editor.buttons.talents or ns.Editor.buttons.look, ns.Editor.buttons.look and not ns.IS_RETAIL and ns.Editor.buttons.look or nil }, "window")
 end
+
+-- the window as it is now, one line per thing on it (layoutFile)
+local function WriteLayout()
+  local out = io.open(layoutFile, "w")
+  for _, f in ipairs(allFrames) do
+    if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
+      local top, inWindow = f, false
+      while top do if top == win() then inWindow = true end top = top._parent end
+      if inWindow then
+        local l, b, r, t = rect(f)
+        local c = f._color or f._tc or {}
+        local tex = type(f._texture) == "number" and me.ids[f._texture - 100000] or f._texture or ""
+        out:write(table.concat({ f._kind, f._layer or "", f._level, ("%.1f\t%.1f\t%.1f\t%.1f"):format(l, H - t, r, H - b),
+          c[1] and table.concat(c, ",") or "", tostring(tex), f._gray and "gray" or "", f._just or "", f._font or "", f._template or "",
+          (tostring(f._text):gsub("[\t\n]", " ")) }, "\t") .. "\n")
+      end
+    end
+  end
+  out:close()
+end
+
+if FOREVER then
+  forever.run({ ns = ns, B = B, Doc = Doc, BOOK = BOOK, check = check, visible = visible, rect = rect, click = click, drag = drag, view = view,
+    layout = layout, win = win, textBox = textBox, editText = editText, steps = steps, cell = cell, runTimers = runTimers,
+    allFrames = allFrames, chat = chat, play = function(who) me = who end, writeLayout = layoutFile and function() WriteLayout() end })
+  if fails == 0 then print(("BUILDER TEST PASSED (WoW Forever, %s look, 9 classes)"):format(BOOK and "book" or "plain")) os.exit(0) end
+  print(fails .. " FAILURE(S)"); os.exit(1)
+end
+
+---------------------------------------------------------------------------
+-- Opening it
+---------------------------------------------------------------------------
+SlashCmdList.TACTARA(""); runTimers()
+check(win() and visible(win()), "the window opens")
+check(ns.Book.On() == BOOK, "the open book when the art is there, the plain window when not")
+check(ns.activeName == "Demon Hunter - Havoc", "Havoc's rotation is active: " .. tostring(ns.activeName))
+check(visible(B.panel) and not visible(textBox()), "retail opens in the builder view")
+local original = ns.builtin["Demon Hunter - Havoc"]
+check(editText() == original, "opening it changes nothing")
+check(B.nameBox._text == "Demon Hunter - Havoc", "the name is shown")
+check(visible(B.rows[8]) and B.rows[1].name._text == "The Hunt", "the loop's steps are listed: " .. B.rows[1].name._text)
+check(B.rows[1].weight._text == "1x" and B.rows[2].weight._text == "3x", "weights of the first two steps")
+check(B.rows[7].name._text == "Felblade" and visible(B.rows[7].falls[1]) and not visible(B.rows[7].falls[2]), "one fallback on Felblade's step")
+for _, s in ipairs({ "Eye Beam", "Blade Dance", "Metamorphosis", "Throw Glaive", "Felblade" }) do check(cell(s), s .. " is in the spell list") end
+for _, s in ipairs({ "Demon Spikes", "Demon Blades", "Fracture" }) do check(not cell(s), s .. " (passive or another specialization's) isn't") end
+check(B.cells[1].spell.name == "Blade Dance", "the specialization's spells come first: " .. B.cells[1].spell.name)
+
 layout()
 
 ---------------------------------------------------------------------------
@@ -632,22 +672,7 @@ end
 if layoutFile then
   ns.Editor.Select("Demon Hunter - Havoc"); click(B.tabs.loop); click(B.rows[3].main); runTimers()
   if os.getenv("VIEW") == "text" then view("text") end
-  local out = io.open(layoutFile, "w")
-  for _, f in ipairs(allFrames) do
-    if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
-      local top, inWindow = f, false
-      while top do if top == win() then inWindow = true end top = top._parent end
-      if inWindow then
-        local l, b, r, t = rect(f)
-        local c = f._color or f._tc or {}
-        local tex = type(f._texture) == "number" and me.ids[f._texture - 100000] or f._texture or ""
-        out:write(table.concat({ f._kind, f._layer or "", f._level, ("%.1f\t%.1f\t%.1f\t%.1f"):format(l, H - t, r, H - b),
-          c[1] and table.concat(c, ",") or "", tostring(tex), f._gray and "gray" or "", f._just or "", f._font or "", f._template or "",
-          (tostring(f._text):gsub("[\t\n]", " ")) }, "\t") .. "\n")
-      end
-    end
-  end
-  out:close()
+  WriteLayout()
   if os.getenv("VIEW") == "text" then view("builder") end
 end
 

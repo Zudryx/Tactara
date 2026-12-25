@@ -8,8 +8,6 @@
 -- the rotation's text (RotationDoc.lua), so you can switch views any time
 -- and what the builder doesn't show (checks, comments, the helper's
 -- priority list) stays as it is.
---
--- Retail first: WoW Forever keeps only the text view for now.
 
 local ADDON, ns = ...
 
@@ -17,8 +15,6 @@ local B = {}
 ns.Builder = B
 local Doc = ns.RotationDoc
 local S = ns.Style
-
-function B.Available() return ns.IS_RETAIL == true end
 
 local TABS = {
   { key = "opener", label = "Opener",
@@ -41,8 +37,8 @@ local ROW_H, LIST_W, LIST_TOP, COLS, CELL, CELL_H, COL
 local function SetLook(v)
   book = v
   if book then
-    ROW_H, LIST_W, LIST_TOP = 39, ns.Book.LEFT_W, 60
-    COLS, CELL, CELL_H = 3, 149, 40
+    ROW_H, LIST_W, LIST_TOP = ns.Book.ROW_H, ns.Book.LEFT_W, 60
+    COLS, CELL, CELL_H = 3, 149, ns.Book.CELL_H
     COL = { icon = 32, name = 66, nameW = 141, arrow = 208, fall = 226, fallSize = 22, fallStep = 26, more = 332,
       minus = 351, weight = 367, plus = 391 }
   else
@@ -144,11 +140,16 @@ local function ReadSpells()
   spells = {}
   local seen = {}
   local all = ns.ActiveSpells()
-  for pass = 1, 2 do                                       -- your specialization's spells first
+  for pass = 1, 3 do                                       -- your specialization's spells first, the General tab's last
     for _, s in ipairs(all) do
-      if (pass == 1) == (s.spec == true) and type(s.name) == "string" and not seen[s.name] then
-        seen[s.name] = true
-        spells[#spells + 1] = s
+      if pass == (s.general and 3 or s.spec and 1 or 2) and type(s.name) == "string" then
+        local have = seen[s.name]
+        if not have then
+          seen[s.name] = s
+          spells[#spells + 1] = s
+        elseif not ns.IS_RETAIL then                       -- a higher rank: the one the key casts
+          have.id, have.icon = s.id, s.icon
+        end
       end
     end
   end
@@ -795,7 +796,7 @@ function B.Build(parent, editor)
   nameBox = ok and box or CreateFrame("EditBox", id .. "Name", panel)
   nameBox:SetSize(220, 20)
   if book then                                             -- in the strip above the pages, where the spellbook has its search box
-    nameBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -56 - ns.Book.LOOK_W, -29)
+    nameBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -56 - ns.Book.LOOK_W, ns.Book.STRIP - 1)
     label:ClearAllPoints()
     label:SetPoint("RIGHT", nameBox, "LEFT", -10, 0)
   else nameBox:SetPoint("LEFT", label, "RIGHT", 12, 0) end
@@ -821,7 +822,7 @@ function B.Build(parent, editor)
   panel.undo:SetText("Undo")
   if book then
     panel.undo:SetSize(84, 24)
-    panel.undo:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.Book.RIGHT + 4 * 91, -472)
+    panel.undo:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.Book.RIGHT + 4 * 91, -472 - ns.Book.DROP)
   else panel.undo:SetPoint("LEFT", nameBox, "RIGHT", 10, 0) end
   panel.undo:SetScript("OnClick", B.Undo)
 
@@ -896,7 +897,7 @@ function B.Build(parent, editor)
     ns.Book.Divider(panel, x, -96, ns.Book.RIGHT_W)
     ns.Book.Divider(panel, ns.Book.LEFT, -48, LIST_W)
     how:ClearAllPoints()
-    how:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -436)
+    how:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -436 - ns.Book.DROP)
     how:SetSize(ns.Book.RIGHT_W, 14)
     ns.Book.Write(how, 12)
     palette.pages = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -911,7 +912,7 @@ function B.Build(parent, editor)
       return b
     end
     palette.next, palette.prev = Arrow("Next", 1), Arrow("Prev", -1)
-    palette.next:SetPoint("TOPLEFT", panel, "TOPLEFT", x + ns.Book.RIGHT_W - 28, -398)
+    palette.next:SetPoint("TOPLEFT", panel, "TOPLEFT", x + ns.Book.RIGHT_W - 28, -398 - ns.Book.DROP)
     palette.prev:SetPoint("RIGHT", palette.next, "LEFT", -4, 0)
     palette.pages:SetPoint("RIGHT", palette.prev, "LEFT", -6, 0)
   end
@@ -1031,18 +1032,27 @@ end
 
 function B.SetShown(show) if panel then panel:SetShown(show) end end
 
--- A new rotation to fill in, for the specialization you're playing: empty
--- opener and loop, and what Tactara's own rotation has around them (attack,
--- pet, interrupts, defensives) already there.
+-- A new rotation to fill in, for the specialization you're playing (WoW
+-- Forever: like the rotation in use): empty opener and loop, and what
+-- Tactara's own rotation has around them (attack, pet, interrupts,
+-- defensives) already there.
 function B.NewText()
   local class = ns.GetClassToken() or "ANY"
-  local specID, specName = ns.RetailSpec()
+  local specID, specName, like
+  if ns.IS_RETAIL then specID, specName = ns.RetailSpec()
+  else
+    like = ns.activeName and ns.builtin[ns.activeName] and ns.activeName or nil
+    for _, r in ipairs(ns.ListRotations(class)) do
+      if not like and ns.builtin[r.name] then like = r.name end
+    end
+    specName = like and like:match("^.- %- (.+)$")
+  end
   local base = specName and ("My " .. specName) or "My rotation"
   local name, n = base, 1
   while ns.GetRotationText(name) do n = n + 1; name = base .. " " .. n end
   local from
   for _, r in ipairs(ns.ListRotations(class)) do
-    if specID and r.spec == specID and ns.builtin[r.name] then from = Doc.New(ns.builtin[r.name]) break end
+    if ns.builtin[r.name] and (specID and r.spec == specID or like == r.name) then from = Doc.New(ns.builtin[r.name]) break end
   end
   local L = { "name: " .. name, "class: " .. class }
   if specID then L[#L + 1] = "spec: " .. specID end

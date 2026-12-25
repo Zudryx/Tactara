@@ -4,36 +4,43 @@
 -- Tactara: the /tac window as an open book.
 -- It uses the pages, ribbon, dividers and icon frames of the game's own
 -- spellbook, by name, so it always looks like the book your game has; no
--- picture of it is in this addon. Sizes follow Blizzard's spellbook window
--- (Blizzard_PlayerSpells, 1612 wide), made smaller to K of that.
+-- picture of it is in this addon. Each game has its own book, so the sizes
+-- follow each game's spellbook window (Blizzard_PlayerSpells): retail's is
+-- 1612 wide with a ribbon in the middle, WoW Forever's 1148 wide without one.
 --
 -- Editor.lua and Builder.lua make the same buttons, lists and text box in
 -- either look; this file has the art, the colors for writing on paper, and
 -- where things go. A button in the window switches between the book and the
 -- plain window (Editor.SetLook), and so do Settings and /tac window. The plain
 -- window is also what you get when the game doesn't have the art.
---
--- Retail first: WoW Forever has its own pages (listed below), to be turned on
--- once the book has been tried there.
 
 local ADDON, ns = ...
 
 local Bk = {}
 ns.Book = Bk
 
-local K = 0.66
-Bk.W, Bk.H = 1068, 583            -- the window
-Bk.PAGE_TOP = 57                  -- where the pages start, below the title bar and the strip
-Bk.PAGES_W, Bk.PAGES_H = 1062, 523
-Bk.LEFT, Bk.RIGHT = 56, 581       -- where writing starts on each page (from the pages' left edge)
-Bk.LEFT_W, Bk.RIGHT_W = 428, 448  -- how wide it can be: the ribbon hangs right of the left page's
+local K = 0.66                    -- retail's window, as a part of the game's
+Bk.W = 1068                       -- the window
+Bk.PAGES_W = 1062
+Bk.LEFT_W, Bk.RIGHT_W = 428, 448  -- how wide writing can be on each page: retail's ribbon hangs right of the left one's
 Bk.LOOK_W = 88                    -- the button for the other look, in the strip above the pages
 
-local ART = {
-  retail = { left = "spellbook-background-evergreen-left", right = "spellbook-background-evergreen-right",
-    strip = "spellbook-background-evergreen-header", ribbon = "spellbook-background-evergreen-ribbon" },
-  forever = { left = "spellbook-Page-Left-C60", right = "spellbook-Page-Right-C60" },
+-- What differs between the two books. H: the window's height. PAGE_TOP: where
+-- the pages start, below the title bar and the strip. LEFT, RIGHT: where
+-- writing starts on each page (from the pages' left edge). STRIP: the strip's
+-- buttons. ROW_H, CELL_H: the builder's rows and spells. DROP: how much lower
+-- the lines below them sit. art: the pages, and where their pictures go.
+-- Forever's pictures hold the strip too, and are drawn a little shorter than
+-- they are (600 for 649), so the window fits a small screen.
+local BOOKS = {
+  retail = { H = 583, PAGE_TOP = 57, PAGES_H = 523, LEFT = 56, RIGHT = 581, STRIP = -28, ROW_H = 39, CELL_H = 40, DROP = 0,
+    art = { top = -57, h = 523, left = "spellbook-background-evergreen-left", right = "spellbook-background-evergreen-right",
+      strip = "spellbook-background-evergreen-header", ribbon = "spellbook-background-evergreen-ribbon" } },
+  forever = { H = 624, PAGE_TOP = 64, PAGES_H = 556, LEFT = 60, RIGHT = 581, STRIP = -33, ROW_H = 41, CELL_H = 42, DROP = 20,
+    art = { top = -20, h = 600, left = "spellbook-Page-Left-C60", right = "spellbook-Page-Right-C60" } },
 }
+local ART = BOOKS[ns.GAME] and BOOKS[ns.GAME].art
+for k, v in pairs(BOOKS[ns.GAME] or {}) do if k ~= "art" then Bk[k] = v end end
 
 local function AtlasInfo(name)
   if not (name and C_Texture and C_Texture.GetAtlasInfo) then return nil end
@@ -42,8 +49,7 @@ local function AtlasInfo(name)
 end
 
 function Bk.Available()
-  local art = ART[ns.GAME]
-  return ns.IS_RETAIL == true and art ~= nil and AtlasInfo(art.left) ~= nil and AtlasInfo(art.right) ~= nil
+  return ART ~= nil and AtlasInfo(ART.left) ~= nil and AtlasInfo(ART.right) ~= nil
 end
 
 -- Which look the window has right now. Editor.SetLook changes it, together
@@ -177,7 +183,7 @@ function Bk.CreateWindow(name)
   pcall(function() frame:SetPortraitToAsset(ns.Style.ICON) end)
   if frame.TopTileStreaks then frame.TopTileStreaks:Hide() end
 
-  local art = ART[ns.GAME]
+  local art = ART
   local function Tex(atlas, sub)
     local t = frame:CreateTexture(nil, "BACKGROUND", nil, sub)
     SetAtlas(t, atlas)
@@ -189,11 +195,11 @@ function Bk.CreateWindow(name)
     strip:SetSize(Bk.PAGES_W, 38)
   end
   local left = Tex(art.left, 2)
-  left:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, -Bk.PAGE_TOP)
-  left:SetSize(Bk.PAGES_W / 2, Bk.PAGES_H)
+  left:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, art.top)
+  left:SetSize(Bk.PAGES_W / 2, art.h)
   local right = Tex(art.right, 2)
   right:SetPoint("TOPLEFT", left, "TOPRIGHT", 0, 0)
-  right:SetSize(Bk.PAGES_W / 2, Bk.PAGES_H)
+  right:SetSize(Bk.PAGES_W / 2, art.h)
   local info = art.ribbon and AtlasInfo(art.ribbon)
   if info and info.width and info.height then
     local ribbon = Tex(art.ribbon, 3)
@@ -279,9 +285,9 @@ function Bk.ArrangeEditor(p)
   p.scrollFrame:SetParent(text)
   p.scrollFrame:ClearAllPoints()
   p.scrollFrame:SetPoint("TOPLEFT", pages, "TOPLEFT", R, -108)
-  p.scrollFrame:SetSize(RW - 26, 348)
+  p.scrollFrame:SetSize(RW - 26, 348 + Bk.DROP)
   p.editBox:SetWidth(RW - 30)
-  p.editBox:SetHeight(340)
+  p.editBox:SetHeight(340 + Bk.DROP)
   p.editBox:SetTextColor(Bk.Color())
   pcall(p.editBox.SetShadowColor, p.editBox, 0, 0, 0, 0)
 
@@ -290,17 +296,17 @@ function Bk.ArrangeEditor(p)
   Bk.Write(p.header, 17)
   Bk.header = p.header
   p.status:ClearAllPoints()
-  p.status:SetPoint("TOPLEFT", pages, "TOPLEFT", L, -426)
+  p.status:SetPoint("TOPLEFT", pages, "TOPLEFT", L, -426 - Bk.DROP)
   p.status:SetWidth(LW)
   Bk.Write(p.status, 12)
   for i, name in ipairs({ "save", "use", "delete", "preview", "selectall" }) do
     b[name]:SetSize(84, 24)
-    Place(b[name], R + (i - 1) * 91, -472)
+    Place(b[name], R + (i - 1) * 91, -472 - Bk.DROP)
   end
 
   -- the strip above the pages
   p.help:ClearAllPoints()
-  p.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -28)
+  p.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, Bk.STRIP)
   b.look:SetSize(Bk.LOOK_W, 22)
   b.look:ClearAllPoints()
   b.look:SetPoint("RIGHT", p.help, "LEFT", -6, 0)
