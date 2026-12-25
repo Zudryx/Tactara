@@ -6,6 +6,9 @@
 -- Based on the WoW Forever Druid guides on Warcraft Tavern, wowtbc.gg and
 -- Mobalytics, and Blizzard's Forever class deep dive (checked November
 -- 2026). Forever changes that matter here:
+--   * Cat (Icy Veins leveling guide, December 16): Rake up first, finishers
+--     at 4 combo points: Ferocious Bite with the Predatory Discipline
+--     talent, Rip without it.
 --   * Faerie Fire works in Bear and Cat Form too, free (6-second cooldown);
 --     the old Feral version is gone (checked with /tac probe locale, Nov 2026).
 --   * Omen of Clarity is trained at 20; Tiger's Fury is gone (the Shifting
@@ -28,7 +31,7 @@ detect: Cat Form
 tree: Feral
 prefer: Shifting Power, Shredding Attacks, Savage Fury
 default: yes
-notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, Claw (Shred from behind), Rip and Ferocious Bite to spend, Faerie Fire on cooldown, Shifting Power for Energy.
+notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, then finishers at 4 combo points (Ferocious Bite with Predatory Discipline, Rip without), Claw (Shred from behind) to build, Faerie Fire on cooldown, Shifting Power for Energy.
 
 [keypress]
 /cast [noform] Cat Form
@@ -87,8 +90,10 @@ notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, Cl
 /cast Shifting Power
 /cast Faerie Fire @nodebuff Faerie Fire
 /cast Rake @nodebuff Rake
-/cast Rip @nodebuff Rip @combo 5
-/cast Ferocious Bite @combo 5
+/cast Ferocious Bite @combo 4 @if Predatory Discipline
+/cast Rip @nodebuff Rip @combo 4 @unless Predatory Discipline
+# with Rip already up, a full bar goes into Ferocious Bite rather than waste
+/cast Ferocious Bite @combo 5 @unless Predatory Discipline
 /cast Shred
 /cast Claw
 /cast Maul

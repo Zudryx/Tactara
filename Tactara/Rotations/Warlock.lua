@@ -15,10 +15,14 @@
 --   * Demonology: Searing Pain brands the target for your demon (Demonic
 --     Brand); demons scale with your gear.
 --   * Destruction: Conflagrate and Incinerate (40, stronger on Immolated
---     targets), Bane of Havoc.
+--     targets), Bane of Havoc. Order from Icy Veins' December 17 rotation:
+--     Bane of Agony, Immolate and Corruption up, then Conflagrate,
+--     Shadowburn and Incinerate. Shadowburn costs a Soul Shard, but 5 points
+--     in Shadow and Flame give it back every time (Warcraft Tavern, December
+--     2026), so Tactara uses it only once you have that talent.
 --
 -- Every press sends your demon. Spells that cost a Soul Shard (Soul Fire,
--- Shadowburn) are left to you. Drains are channels: pressing again during
+-- Shadowburn before Shadow and Flame) are left to you. Drains are channels: pressing again during
 -- one cuts it short. When you run low on mana the helper shows Life Tap,
 -- then your wand.
 
@@ -179,7 +183,7 @@ name: Warlock - Destruction
 class: WARLOCK
 detect: Conflagrate
 tree: Destruction
-notes: Immolate up, Conflagrate on cooldown, Incinerate (40; Shadow Bolt before) to fill, Corruption and Bane of Agony on longer fights; once you sacrifice a demon (Demonic Sacrifice) it stops suggesting one.
+notes: Bane of Agony, Immolate and Corruption up, then Conflagrate, Shadowburn (with Shadow and Flame) and Incinerate (40; Shadow Bolt before) to fill; once you sacrifice a demon (Demonic Sacrifice) it stops suggesting one.
 
 [keypress]
 /petattack [harm,nodead]
@@ -187,16 +191,19 @@ notes: Immolate up, Conflagrate on cooldown, Incinerate (40; Shadow Bolt before)
 [opener]
 /cast Immolate
     /cast Shadow Bolt
-/cast Conflagrate
-    /cast Corruption
+/cast Corruption
     /cast Shadow Bolt
-/cast Incinerate
+/cast Conflagrate
+    /cast Incinerate
     /cast Shadow Bolt
 
 [loop]
 4x /cast Incinerate
     /cast Shadow Bolt
 2x /cast Conflagrate
+    /cast Incinerate
+    /cast Shadow Bolt
+1x /cast Shadowburn @if Shadow and Flame
     /cast Incinerate
     /cast Shadow Bolt
 1x /cast Immolate
@@ -228,10 +235,13 @@ notes: Immolate up, Conflagrate on cooldown, Incinerate (40; Shadow Bolt before)
 /cast Summon Voidwalker @nopet @unless Demonic Sacrifice
 /cast Summon Imp @nopet @unless Summon Voidwalker @unless Demonic Sacrifice
 /cast Rain of Fire @enemies 4
-/cast Immolate @nodebuff Immolate
-/cast Conflagrate
-/cast Corruption @nodebuff Corruption
+# Amplify Curse (the Pandemic build) right before Bane of Agony
+/cast Amplify Curse @nodebuff Bane of Agony
 /cast Bane of Agony @nodebuff Bane of Agony
+/cast Immolate @nodebuff Immolate
+/cast Corruption @nodebuff Corruption
+/cast Conflagrate
+/cast Shadowburn @if Shadow and Flame
 /cast Incinerate
 /cast Shadow Bolt
 /cast Life Tap

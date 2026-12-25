@@ -580,15 +580,15 @@ playerAuras["Battle Shout"] = { expirationTime = now + 2, duration = 120 }
 check(pick() == "Battle Shout", "Battle Shout about to expire -> refresh it")
 playerAuras["Battle Shout"] = { expirationTime = now + 100, duration = 120 }
 cooldowns["Bloodrage"] = { isActive = true, isOnGCD = false }
-check(pick() == "Overpower", "1 enemy: skip AoE lines -> Overpower, got " .. tostring(pick()))
+check(pick() == "Rend", "Rend not on target -> Rend first (Icy Veins, December 17), got " .. tostring(pick()))
+targetAuras["Rend"] = { expirationTime = now + 15, duration = 21 }
+check(pick() == "Overpower", "1 enemy, Rend up: skip AoE lines -> Overpower, got " .. tostring(pick()))
 nameplates = 3
 check(pick() == "Thunder Clap", "3 enemies -> Thunder Clap, got " .. tostring(pick()))
 nameplates = 1
 usable["Overpower"] = { false, false }
 usable["Execute"] = { false, false }
 usable["Victory Rush"] = { false, false }
-check(pick() == "Rend", "Rend not on target -> Rend, got " .. tostring(pick()))
-targetAuras["Rend"] = { expirationTime = now + 15, duration = 21 }
 check(pick() == "Slam", "Rend up -> Slam, got " .. tostring(pick()))
 usable["Slam"] = { false, true }
 check(pick() == "Heroic Strike", "ready spell beats one waiting on Rage, got " .. tostring(pick()))
@@ -1387,14 +1387,46 @@ do
   local mi = find(arms.priority, "Mortal Strike")
   check(si and mi and si < mi and #se.live == 0,
     "Arms: Spearing Strike above Mortal Strike on any target (it gives Rage since December 15)")
-  check(keyText(arms):find("Spearing Strike", 1, true), "Arms: the key uses Spearing Strike")
-  -- Elemental: Lightning Mastery on cooldown; Chain Lightning on one target
-  -- only between Lightning Masteries, and never as a buff reminder
   local function without(...)
     local no = {}
     for _, sp in ipairs({ ... }) do no[sp] = true end
     return { isKnown = function(sp) return not no[sp] end, hasBuff = function() return false end }
   end
+  check(keyText(arms):find("Spearing Strike", 1, true), "Arms: the key uses Spearing Strike")
+  -- Icy Veins' updates of December 16-20 (0.21.1)
+  local function order(c, list, what)
+    local last = 0
+    for _, s in ipairs(list) do
+      local i = find(c.priority, s)
+      check(i and i > last, what .. ": " .. s .. " in order (" .. table.concat(list, ", ") .. ")")
+      last = i or last
+    end
+  end
+  order(arms, { "Rend", "Spearing Strike", "Overpower", "Mortal Strike", "Execute", "Slam", "Reckless Swings", "Heroic Strike" }, "Arms")
+  local prot = ns.Compile(ns.Parse(ns.GetRotationText("Warrior - Protection")), "main", env)
+  order(prot, { "Shield Block", "Revenge", "Shield Slam", "Reckless Swings", "Rend", "Sunder Armor", "Heroic Strike" }, "Protection")
+  check(not find(prot.defensives, "Shield Block"), "Protection: Shield Block is in the priority list, not a defensive")
+  local destro = ns.Compile(ns.Parse(ns.GetRotationText("Warlock - Destruction")), "main", env)
+  order(destro, { "Amplify Curse", "Bane of Agony", "Immolate", "Corruption", "Conflagrate", "Shadowburn", "Incinerate", "Life Tap" }, "Destruction")
+  check(keyText(destro):find("Shadowburn", 1, true), "Destruction: the key uses Shadowburn with Shadow and Flame")
+  local noSaF = ns.Compile(ns.Parse(ns.GetRotationText("Warlock - Destruction")), "main", without("Shadow and Flame"))
+  check(not find(noSaF.priority, "Shadowburn") and not keyText(noSaF):find("Shadowburn", 1, true),
+    "Destruction: no Shadowburn before Shadow and Flame (it would use a Soul Shard)")
+  local function combo(c, spell)
+    for _, e in ipairs(c.priority) do
+      if e.spell == spell then
+        for _, l in ipairs(e.live) do if l.kind == "combo" then return tonumber(l.arg) end end
+      end
+    end
+  end
+  local catPD = ns.Compile(ns.Parse(ns.GetRotationText("Druid - Feral (Cat)")), "main", env)
+  check(combo(catPD, "Ferocious Bite") == 4 and not find(catPD.priority, "Rip") and find(catPD.priority, "Rake") < find(catPD.priority, "Ferocious Bite"),
+    "Cat with Predatory Discipline: Rake, then Ferocious Bite at 4, no Rip")
+  local cat = ns.Compile(ns.Parse(ns.GetRotationText("Druid - Feral (Cat)")), "main", without("Predatory Discipline"))
+  check(combo(cat, "Rip") == 4 and find(cat.priority, "Rake") < find(cat.priority, "Rip") and find(cat.priority, "Rip") < find(cat.priority, "Ferocious Bite")
+    and combo(cat, "Ferocious Bite") == 5, "Cat without Predatory Discipline: Rake, Rip at 4, Ferocious Bite only at 5")
+  -- Elemental: Lightning Mastery on cooldown; Chain Lightning on one target
+  -- only between Lightning Masteries, and never as a buff reminder
   local ele = ns.Compile(ns.Parse(ns.GetRotationText("Shaman - Elemental")), "main", env)
   local cl
   for _, e in ipairs(ele.priority) do

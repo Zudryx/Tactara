@@ -125,10 +125,10 @@ D.TALENTS = {
   fire = { {20, "Pyroblast"}, {25, "Heating Up"}, {30, "Blast Wave"}, {40, "Combustion"} },
   arcane = { {15, "Missile Barrage"}, {20, "Arcane Blast"}, {25, "Arcane Wrath"}, {30, "Presence of Mind"}, {40, "Arcane Power"} },
   -- Demonic Sacrifice: Icy Veins' Affliction (41) and Destruction (55) builds
-  affli = { {30, "Siphon Life"}, {40, "Wrack"}, {41, "Demonic Sacrifice"} },
+  affli = { {20, "Amplify Curse"}, {30, "Siphon Life"}, {40, "Wrack"}, {41, "Demonic Sacrifice"} },
   demo = { {20, "Fel Domination"}, {30, "Demonic Sacrifice"}, {40, "Demonic Pact"} },
-  destro = { {20, "Shadowburn"}, {30, "Conflagrate"}, {30, "Bane of Havoc"}, {40, "Incinerate"}, {55, "Demonic Sacrifice"} },
-  cat = { {20, "Feral Charge"}, {25, "Lacerate"}, {25, "Shifting Power"} },
+  destro = { {20, "Shadowburn"}, {30, "Conflagrate"}, {30, "Bane of Havoc"}, {35, "Shadow and Flame"}, {40, "Incinerate"}, {55, "Demonic Sacrifice"} },
+  cat = { {20, "Feral Charge"}, {25, "Lacerate"}, {25, "Shifting Power"}, {28, "Predatory Discipline"} },
   bear = { {20, "Feral Charge"}, {25, "Lacerate"}, {25, "Primal Bite"}, {35, "Natural Reaction"} },
   balance = { {25, "Insect Swarm"}, {30, "Eclipse"}, {40, "Moonkin Form"} },
   restodru = { {25, "Swiftmend"}, {40, "Wild Growth"} },
