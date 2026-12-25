@@ -597,6 +597,7 @@ local function HandleSlash(msg)
     ns.Options.Open()
   elseif cmd == "help" or cmd == "?" then
     for _, l in ipairs(HELP) do ns.Print(l) end
+    if ns.Book.Available() then ns.Print("|cffffd100/tac window|r  the rotation window as an open book or plain (|cffffd100/tac window book|r / |cffffd100plain|r)") end
   elseif cmd == "use" then
     if rest:lower() == "auto" or rest == "" then
       TactaraCharDB.active = "auto"
@@ -682,11 +683,12 @@ local function HandleSlash(msg)
     ns.Print("Buffs running low: " .. SAY[TactaraCharDB.buffLow or "normal"] .. ". /tac buffs low early|normal|late|off")
   elseif cmd == "window" and ns.Book.Available() then
     local v = rest:lower()
+    if v == "" then v = ns.Book.On() and "plain" or "book" end
     if v == "book" or v == "plain" then
-      TactaraDB.windowLook = v
-      ns.Print(("The /tac window will be %s after |cffffd100/reload|r."):format(v == "book" and "an open book" or "the plain one"))
+      ns.Editor.SetLook(v)
+      ns.Print("Rotation window: " .. (v == "book" and "the open book" or "the plain window") .. ".")
     else
-      ns.Print("/tac window book or /tac window plain (now: " .. (ns.Book.On() and "book" or "plain") .. ")")
+      ns.Print("/tac window book or /tac window plain (just /tac window switches)")
     end
   elseif cmd == "look" or cmd == "style" then
     local v = rest:lower()

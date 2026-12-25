@@ -35,17 +35,29 @@ local TABS = {
 local TAB = {}
 for _, t in ipairs(TABS) do TAB[t.key] = t end
 
--- sizes: the plain window's; the book's (Book.lua) are set in B.Build
-local ROWS, ROW_H, LIST_W, LIST_TOP = 8, 35, 366, 58
-local COLS, PAL_ROWS, CELL, CELL_H = 5, 7, 37, 37
-local COL = { icon = 28, name = 58, nameW = 98, arrow = 157, fall = 170, fallSize = 20, fallStep = 24, more = 264,
-  minus = 284, weight = 301, plus = 326 }
 local book = false               -- the open-book look
+local ROWS, PAL_ROWS = 8, 7
+local ROW_H, LIST_W, LIST_TOP, COLS, CELL, CELL_H, COL
+local function SetLook(v)
+  book = v
+  if book then
+    ROW_H, LIST_W, LIST_TOP = 39, ns.Book.LEFT_W, 60
+    COLS, CELL, CELL_H = 3, 149, 40
+    COL = { icon = 32, name = 66, nameW = 141, arrow = 208, fall = 226, fallSize = 22, fallStep = 26, more = 332,
+      minus = 351, weight = 367, plus = 391 }
+  else
+    ROW_H, LIST_W, LIST_TOP = 35, 366, 58
+    COLS, CELL, CELL_H = 5, 37, 37
+    COL = { icon = 28, name = 58, nameW = 98, arrow = 157, fall = 170, fallSize = 20, fallStep = 24, more = 264,
+      minus = 284, weight = 301, plus = 326 }
+  end
+end
 local MAX_FALLBACKS = 4          -- icons on a row; more are counted ("+2")
 local UNDO_KEPT = 50
 
 local panel, list, palette, marker, ghost, nameBox, detail
-local tabButtons, rows, cells = {}, {}, {}
+local tabButtons, rows, cells
+local kits = {}                  -- by look (book or not): its frames, once made
 local host                       -- the editor: host.Changed(text)
 local doc                        -- the rotation being edited (RotationDoc)
 local undo = {}
@@ -56,8 +68,6 @@ local spells = {}                -- your spells (the palette)
 local known = {}                 -- this class's own way of casting a spell (see ReadForms)
 local drag                       -- { kind = "spell"/"step"/"line", spell, step, line }
 local lastScroll, dragEnded = 0, nil
-
-B.rows, B.cells, B.tabs = rows, cells, tabButtons   -- for the tests
 
 ---------------------------------------------------------------------------
 -- Spells
@@ -757,34 +767,35 @@ local function BuildCell(i)
   return cell
 end
 
+local function Keep()
+  kits[book] = { panel = panel, list = list, palette = palette, marker = marker, ghost = ghost, nameBox = nameBox, detail = detail,
+    tabs = tabButtons, rows = rows, cells = cells }
+  B.kit = kits[book]             -- for the tests
+end
+
 -- parent: the editor window; editor = { Changed = function(text) } is told
 -- about every change.
 function B.Build(parent, editor)
   host = editor
-  book = ns.Book.On()
-  if book then
-    ROW_H, LIST_W, LIST_TOP = 39, ns.Book.LEFT_W, 60
-    COLS, PAL_ROWS, CELL, CELL_H = 3, 7, 149, 40
-    COL = { icon = 32, name = 66, nameW = 141, arrow = 208, fall = 226, fallSize = 22, fallStep = 26, more = 332,
-      minus = 351, weight = 367, plus = 391 }
-  end
-  panel = CreateFrame("Frame", "TactaraBuilder", book and parent.pages or parent)
+  SetLook(ns.Book.On())
+  tabButtons, rows, cells = {}, {}, {}
+  local id = book and "TactaraBuilderBook" or "TactaraBuilder"
+  panel = CreateFrame("Frame", id, book and parent.pages or parent)
   if book then
     panel:SetAllPoints(parent.pages)
   else
     panel:SetPoint("TOPLEFT", parent, "TOPLEFT", 200, -54)
     panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -12, 72)
   end
-  B.panel = panel
 
   local label = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
   label:SetPoint("TOPLEFT", panel, "TOPLEFT", 6, -8)
   label:SetText("Name")
-  local ok, box = pcall(CreateFrame, "EditBox", "TactaraBuilderName", panel, "InputBoxTemplate")
-  nameBox = ok and box or CreateFrame("EditBox", "TactaraBuilderName", panel)
+  local ok, box = pcall(CreateFrame, "EditBox", id .. "Name", panel, "InputBoxTemplate")
+  nameBox = ok and box or CreateFrame("EditBox", id .. "Name", panel)
   nameBox:SetSize(220, 20)
   if book then                                             -- in the strip above the pages, where the spellbook has its search box
-    nameBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -46, -29)
+    nameBox:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -56 - ns.Book.LOOK_W, -29)
     label:ClearAllPoints()
     label:SetPoint("RIGHT", nameBox, "LEFT", -10, 0)
   else nameBox:SetPoint("LEFT", label, "RIGHT", 12, 0) end
@@ -804,7 +815,6 @@ function B.Build(parent, editor)
     GameTooltip:Show()
   end)
   nameBox:SetScript("OnLeave", HideTip)
-  B.nameBox = nameBox
 
   panel.undo = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
   panel.undo:SetSize(70, 20)
@@ -877,7 +887,7 @@ function B.Build(parent, editor)
   how:SetSize(COLS * CELL, 28)
   how:SetJustifyH("LEFT")
   how:SetText("Click a spell to add it. Drag to put in order, right-click to remove.")
-  B.how = how
+  palette.how = how
   if book then
     local x = ns.Book.RIGHT
     palette.title:ClearAllPoints()
@@ -904,7 +914,6 @@ function B.Build(parent, editor)
     palette.next:SetPoint("TOPLEFT", panel, "TOPLEFT", x + ns.Book.RIGHT_W - 28, -398)
     palette.prev:SetPoint("RIGHT", palette.next, "LEFT", -4, 0)
     palette.pages:SetPoint("RIGHT", palette.prev, "LEFT", -6, 0)
-    B.pageNext, B.pagePrev = palette.next, palette.prev
   end
 
   detail = CreateFrame("Frame", nil, panel)
@@ -952,7 +961,6 @@ function B.Build(parent, editor)
   detail.text:SetPoint("RIGHT", detail, "RIGHT", -140, 0)
   detail.text:SetJustifyH("LEFT")
   if book then ns.Book.Write(detail.text, 12) end
-  B.detail = detail
 
   marker = CreateFrame("Frame", nil, panel)
   marker:SetFrameLevel((list:GetFrameLevel() or 1) + 30)
@@ -975,6 +983,21 @@ function B.Build(parent, editor)
   panel:SetScript("OnUpdate", OnUpdate)
   panel:SetScript("OnHide", function() StopDrag(true) end)
   panel:Hide()
+  Keep()
+end
+
+-- The window changes its look (Editor.SetLook): put these frames away and
+-- bring back the other look's, or have B.Build make them. What you're editing,
+-- Undo and the selected step stay as they are.
+function B.SwitchLook()
+  if not panel then return end
+  SetLook(ns.Book.On())
+  palOffset = 0
+  local k = kits[book]
+  if not k then panel = nil return end
+  panel, list, palette, marker, ghost, nameBox, detail = k.panel, k.list, k.palette, k.marker, k.ghost, k.nameBox, k.detail
+  tabButtons, rows, cells = k.tabs, k.rows, k.cells
+  B.kit = k
 end
 
 function B.ShowSection(key)

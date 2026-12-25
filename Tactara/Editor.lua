@@ -18,6 +18,8 @@ local dirty = false
 local deleteArmed = false
 local statusTimer = false
 local textParts = {}         -- what only the text view shows
+local kits = {}              -- the window in the look you're not using, once made: "book" or "plain"
+local switching = false      -- the window is being shown in its other look
 
 local MAX_LIST = 10
 
@@ -331,7 +333,10 @@ end
 
 local function Build()
   local templated
-  local book = ns.Book.On() and ns.Book.CreateWindow("TactaraEditor") or nil
+  listItems, buttons = {}, {}
+  local book = ns.Book.On() and ns.Book.CreateWindow("TactaraEditorBook") or nil
+  if not book then ns.Book.Use(false) end
+  local name = book and "TactaraEditorBook" or "TactaraEditor"
   if book then frame, templated = book, true
   else frame, templated = SafeFrame("Frame", "TactaraEditor", UIParent, "BasicFrameTemplateWithInset") end
   if not templated then
@@ -508,9 +513,9 @@ local function Build()
   box:SetColorTexture(0, 0, 0, 0.45)
 
   local okScroll
-  okScroll, scrollFrame = pcall(CreateFrame, "ScrollFrame", "TactaraEditorScroll", frame, "UIPanelScrollFrameTemplate")
+  okScroll, scrollFrame = pcall(CreateFrame, "ScrollFrame", name .. "Scroll", frame, "UIPanelScrollFrameTemplate")
   if not okScroll or not scrollFrame then
-    scrollFrame = CreateFrame("ScrollFrame", "TactaraEditorScroll", frame)
+    scrollFrame = CreateFrame("ScrollFrame", name .. "Scroll", frame)
     scrollFrame:EnableMouseWheel(true)
     scrollFrame:SetScript("OnMouseWheel", function(self, delta)
       local cur, max = self:GetVerticalScroll(), self:GetVerticalScrollRange()
@@ -520,7 +525,7 @@ local function Build()
   scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 206, -58)
   scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -34, 76)
 
-  editBox = CreateFrame("EditBox", "TactaraEditorText", scrollFrame)
+  editBox = CreateFrame("EditBox", name .. "Text", scrollFrame)
   editBox:SetMultiLine(true)
   editBox:SetAutoFocus(false)
   editBox:SetFontObject(ChatFontNormal)
@@ -581,6 +586,20 @@ local function Build()
   end)
   buttons.preview:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+  if ns.Book.Available() then                              -- the other look, one click away
+    buttons.look = MakeButton(frame, book and "Plain look" or "Book look", 90)
+    buttons.look:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -14, 14)
+    buttons.look:SetScript("OnClick", function() Editor.SetLook(book and "plain" or "book") end)
+    buttons.look:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP")
+      GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to the open book")
+      GameTooltip:AddLine(book and "The simple dark window." or "The pages of the game's own spellbook.", 1, 1, 1, true)
+      GameTooltip:AddLine("It has the same rotations and buttons, and keeps changes you haven't saved. Also in Settings: Rotation window.", 1, 1, 1, true)
+      GameTooltip:Show()
+    end)
+    buttons.look:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  end
+
   if book then
     ns.Book.ArrangeEditor({ frame = frame, header = header, status = status, listTitle = listTitle, listItems = listItems,
       buttons = buttons, help = help, box = box, scrollFrame = scrollFrame, editBox = editBox, import = DoImport,
@@ -593,16 +612,52 @@ local function Build()
 end
 
 function Editor.OnShow()
-  if not selectedName or not ns.GetRotationText(selectedName) then
+  if not dirty and not (selectedName and ns.GetRotationText(selectedName)) then   -- a new one you haven't saved has no name yet
     selectedName = ns.activeName
   end
-  if not dirty then
+  if not dirty and not switching then
     LoadText(ns.GetRotationText(selectedName) or "")
   end
   if ns.Builder.Available() then Editor.SetView(TactaraDB.editorView) end
   RefreshList()
   UpdateHeader()
   UpdateStatus()
+end
+
+-- Switch between the open book and the plain window on the spot: the same
+-- rotation, saved or not, where the window was on the screen. Each look's
+-- window is made the first time you use it, and kept.
+function Editor.SetLook(look)
+  local book = look ~= "plain"
+  TactaraDB.windowLook = book and "book" or "plain"
+  if not ns.Book.Available() or book == ns.Book.On() then return end
+  if not frame then ns.Book.Use(book) return end
+  local shown, text, cursor = frame:IsShown(), editBox:GetText(), editBox:GetCursorPosition()
+  local x, y = frame:GetCenter()
+  editBox:ClearFocus()
+  GameTooltip:Hide()
+  frame:Hide()
+  kits[ns.Book.On() and "book" or "plain"] = { frame = frame, editBox = editBox, scrollFrame = scrollFrame, header = header,
+    status = status, listTitle = listTitle, listItems = listItems, buttons = buttons, textParts = textParts }
+  ns.Book.Use(book)
+  ns.Builder.SwitchLook()
+  local k = kits[TactaraDB.windowLook]
+  if k then
+    frame, editBox, scrollFrame, header, status = k.frame, k.editBox, k.scrollFrame, k.header, k.status
+    listTitle, listItems, buttons, textParts = k.listTitle, k.listItems, k.buttons, k.textParts
+    Editor.buttons, Editor.listItems = buttons, listItems
+  else
+    Build()
+  end
+  if x and y then
+    frame:ClearAllPoints()
+    frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+  end
+  editBox:SetText(text)
+  if cursor then editBox:SetCursorPosition(cursor) end
+  switching = true
+  frame:SetShown(shown)
+  switching = false
 end
 
 function Editor.Toggle()

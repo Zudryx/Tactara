@@ -9,8 +9,9 @@
 --
 -- Editor.lua and Builder.lua make the same buttons, lists and text box in
 -- either look; this file has the art, the colors for writing on paper, and
--- where things go. "/tac window plain" brings back the plain window (also used
--- when the game doesn't have the art).
+-- where things go. A button in the window switches between the book and the
+-- plain window (Editor.SetLook), and so do Settings and /tac window. The plain
+-- window is also what you get when the game doesn't have the art.
 --
 -- Retail first: WoW Forever has its own pages (listed below), to be turned on
 -- once the book has been tried there.
@@ -26,6 +27,7 @@ Bk.PAGE_TOP = 57                  -- where the pages start, below the title bar 
 Bk.PAGES_W, Bk.PAGES_H = 1062, 523
 Bk.LEFT, Bk.RIGHT = 56, 581       -- where writing starts on each page (from the pages' left edge)
 Bk.LEFT_W, Bk.RIGHT_W = 428, 448  -- how wide it can be: the ribbon hangs right of the left page's
+Bk.LOOK_W = 88                    -- the button for the other look, in the strip above the pages
 
 local ART = {
   retail = { left = "spellbook-background-evergreen-left", right = "spellbook-background-evergreen-right",
@@ -44,12 +46,14 @@ function Bk.Available()
   return ns.IS_RETAIL == true and art ~= nil and AtlasInfo(art.left) ~= nil and AtlasInfo(art.right) ~= nil
 end
 
--- Decided once, when the window is made; changing the setting needs a /reload.
+-- Which look the window has right now. Editor.SetLook changes it, together
+-- with the window: everything that's drawn asks here.
 local on
 function Bk.On()
   if on == nil then on = Bk.Available() and not (TactaraDB and TactaraDB.windowLook == "plain") end
   return on
 end
+function Bk.Use(v) on = v and Bk.Available() or false end
 
 ---------------------------------------------------------------------------
 -- Writing on paper
@@ -297,6 +301,9 @@ function Bk.ArrangeEditor(p)
   -- the strip above the pages
   p.help:ClearAllPoints()
   p.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, -28)
+  b.look:SetSize(Bk.LOOK_W, 22)
+  b.look:ClearAllPoints()
+  b.look:SetPoint("RIGHT", p.help, "LEFT", -6, 0)
   b.settings:Hide()
   b.talents:Hide()
   if b.view then b.view:Hide() end

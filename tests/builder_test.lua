@@ -95,6 +95,9 @@ local function rect(s, depth)
 end
 local function visible(s) while s do if not s._shown then return false end s = s._parent end return true end
 function M.GetTop(s) local _, _, _, t = rect(s); return t end
+function M.GetCenter(s) local l, b, r, t = rect(s); return (l + r) / 2, (b + t) / 2 end
+function M.SetCursorPosition(s, n) s._cursor = n end
+function M.GetCursorPosition(s) return s._cursor or 0 end
 function M.GetHeight(s) local _, b, _, t = rect(s); return t - b end
 function M.GetWidth(s) local l, _, r = rect(s); return r - l end
 function M.GetEffectiveScale() return 1 end
@@ -246,7 +249,16 @@ for line in io.open(root .. "/Tactara.toc"):read("a"):gmatch("[^\r\n]+") do
 end
 ns.eventFrame._scripts.OnEvent(ns.eventFrame, "ADDON_LOADED", "Tactara"); runTimers()
 ns.eventFrame._scripts.OnEvent(ns.eventFrame, "PLAYER_LOGIN"); runTimers()
-local B, Doc = ns.Builder, ns.RotationDoc
+local Doc = ns.RotationDoc
+-- the builder, with the parts of the look that's up (ns.Builder.kit)
+local B = setmetatable({}, { __index = function(_, k)
+  local kit = ns.Builder.kit
+  if k == "how" then return kit.palette.how elseif k == "pageNext" then return kit.palette.next elseif k == "pagePrev" then return kit.palette.prev end
+  return kit and kit[k] or ns.Builder[k]
+end })
+local function win() return ns.Book.On() and TactaraEditorBook or TactaraEditor end
+local function textBox() return ns.Book.On() and TactaraEditorBookText or TactaraEditorText end
+local function textScroll() return ns.Book.On() and TactaraEditorBookScroll or TactaraEditorScroll end
 local function tick() now = now + 0.1; B.panel._scripts.OnUpdate(B.panel, 0.1) end
 -- press on `from`, move to a point on `to`, let go
 local function drag(from, to, fx, fy)
@@ -262,7 +274,7 @@ local function drag(from, to, fx, fy)
   if from._scripts.OnClick then from._scripts.OnClick(from, "LeftButton") end   -- the same mouse-up must not count as a click
 end
 
-local editText = function() return TactaraEditorText._text end
+local editText = function() return textBox()._text end
 local function steps(sec)                                  -- "2x Eye Beam > Blade Dance"
   local out = {}
   for _, st in ipairs(Doc.New(editText()):Steps(sec)) do
@@ -278,13 +290,13 @@ local function cell(name) for _, c in ipairs(B.cells) do if c._shown and c.spell
 -- Opening it
 ---------------------------------------------------------------------------
 SlashCmdList.TACTARA(""); runTimers()
-check(TactaraEditor and visible(TactaraEditor), "the window opens")
+check(win() and visible(win()), "the window opens")
 check(ns.Book.On() == BOOK, "the open book when the art is there, the plain window when not")
 local function view(v)                                     -- switch views the way each look does it
-  if BOOK then click(ns.Book.views[v]) else click(ns.Editor.buttons.view) end
+  if ns.Book.On() then click(ns.Book.views[v]) else click(ns.Editor.buttons.view) end
 end
 check(ns.activeName == "Demon Hunter - Havoc", "Havoc's rotation is active: " .. tostring(ns.activeName))
-check(visible(B.panel) and not visible(TactaraEditorText), "retail opens in the builder view")
+check(visible(B.panel) and not visible(textBox()), "retail opens in the builder view")
 local original = ns.builtin["Demon Hunter - Havoc"]
 check(editText() == original, "opening it changes nothing")
 check(B.nameBox._text == "Demon Hunter - Havoc", "the name is shown")
@@ -309,36 +321,42 @@ local function apart(list, what)
     end
   end
 end
-for i, row in ipairs(B.rows) do
-  inside(row, B.panel, "row " .. i)
-  apart({ row.num, row.main, row.name, row.arrow, row.falls[1], row.falls[2], row.falls[3], row.falls[4], row.more, row.minus, row.weight, row.plus, row.close }, "row " .. i)
+local function layout()
+  local book = ns.Book.On()
+  for i, row in ipairs(B.rows) do
+    inside(row, B.panel, "row " .. i)
+    apart({ row.num, row.main, row.name, row.arrow, row.falls[1], row.falls[2], row.falls[3], row.falls[4], row.more, row.minus, row.weight, row.plus, row.close }, "row " .. i)
+  end
+  local areas = { B.detail, B.nameBox, B.panel.undo, B.how }
+  if book then
+    for _, n in ipairs({ "save", "use", "delete", "preview", "selectall" }) do if n ~= "selectall" then areas[#areas + 1] = ns.Editor.buttons[n] end end
+    areas[#areas + 1] = B.pageNext; areas[#areas + 1] = B.pagePrev
+    areas[#areas + 1] = ns.Editor.buttons.look
+  end
+  for _, r in ipairs(B.rows) do areas[#areas + 1] = r end
+  for _, c in ipairs(B.cells) do inside(c, B.panel, "spell"); areas[#areas + 1] = c end
+  for _, t in pairs(B.tabs) do inside(t, book and win() or B.panel, "tab"); areas[#areas + 1] = t end
+  apart(areas, "builder areas")
+  if book then
+    -- nothing you read or click on the left page is under the ribbon
+    local pageL = rect(win().pages)
+    for i, row in ipairs(B.rows) do local _, _, r = rect(row); check(r - pageL <= 498, "row " .. i .. " stays clear of the ribbon: " .. r - pageL) end
+    for i, c in ipairs(B.cells) do local _, _, r = rect(c.name); check(r - pageL <= 1034, "spell name " .. i .. " stays on the page: " .. r - pageL) end
+    -- the Rotations view: its own things, and none of the builder's
+    view("text")
+    check(visible(textBox()) and not visible(B.panel) and visible(ns.Editor.listItems[1]), "the Rotations tab")
+    local E = ns.Editor.buttons
+    local both = { E.new, E.import, E.auto, E.keyMain, E.keyAoE, E.keyInt, E.highlight, E.save, E.use, E.delete, E.preview, E.selectall, textScroll() }
+    inside(E.look, win(), "look button")
+    for _, it in ipairs(ns.Editor.listItems) do both[#both + 1] = it end
+    for i, r in ipairs(both) do inside(r, win().pages, "rotations view " .. i) end
+    apart(both, "rotations view")
+    view("builder")
+    check(visible(B.panel) and not visible(ns.Editor.listItems[1]) and not visible(E.new), "and back to the Builder tab")
+  end
+  apart(book and { B.panel } or { B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new, ns.Editor.buttons.selectall, ns.Editor.buttons.look }, "window")
 end
-local areas = { B.detail, B.nameBox, B.panel.undo, B.how }
-if BOOK then
-  for _, n in ipairs({ "save", "use", "delete", "preview", "selectall" }) do if n ~= "selectall" then areas[#areas + 1] = ns.Editor.buttons[n] end end
-  areas[#areas + 1] = B.pageNext; areas[#areas + 1] = B.pagePrev
-end
-for _, r in ipairs(B.rows) do areas[#areas + 1] = r end
-for _, c in ipairs(B.cells) do inside(c, B.panel, "spell"); areas[#areas + 1] = c end
-for _, t in pairs(B.tabs) do inside(t, BOOK and TactaraEditor or B.panel, "tab"); areas[#areas + 1] = t end
-apart(areas, "builder areas")
-if BOOK then
-  -- nothing you read or click on the left page is under the ribbon
-  local pageL = rect(TactaraEditor.pages)
-  for i, row in ipairs(B.rows) do local _, _, r = rect(row); check(r - pageL <= 498, "row " .. i .. " stays clear of the ribbon: " .. r - pageL) end
-  for i, c in ipairs(B.cells) do local _, _, r = rect(c.name); check(r - pageL <= 1034, "spell name " .. i .. " stays on the page: " .. r - pageL) end
-  -- the Rotations view: its own things, and none of the builder's
-  view("text")
-  check(visible(TactaraEditorText) and not visible(B.panel) and visible(ns.Editor.listItems[1]), "the Rotations tab")
-  local E = ns.Editor.buttons
-  local both = { E.new, E.import, E.auto, E.keyMain, E.keyAoE, E.keyInt, E.highlight, E.save, E.use, E.delete, E.preview, E.selectall, TactaraEditorScroll }
-  for _, it in ipairs(ns.Editor.listItems) do both[#both + 1] = it end
-  for i, r in ipairs(both) do inside(r, TactaraEditor.pages, "rotations view " .. i) end
-  apart(both, "rotations view")
-  view("builder")
-  check(visible(B.panel) and not visible(ns.Editor.listItems[1]) and not visible(E.new), "and back to the Builder tab")
-end
-apart(BOOK and { B.panel } or { B.panel, ns.Editor.buttons.view, ns.Editor.buttons.settings, ns.Editor.buttons.save, ns.Editor.buttons.preview, ns.Editor.buttons.new }, "window")
+layout()
 
 ---------------------------------------------------------------------------
 -- A rotation from scratch
@@ -368,7 +386,7 @@ drag(cell("Chaos Strike"), B.rows[2].falls[1])
 check(steps("loop")[2] == "1x Felblade > Chaos Strike > Throw Glaive", "dropped on a fallback: goes before it: " .. steps("loop")[2])
 drag(cell("The Hunt"), B.rows[5], 0.5, 0.5)
 check(#steps("loop") == 5 and steps("loop")[5] == "1x The Hunt", "dropped on the last, empty row: a new last step")
-drag(cell("The Hunt"), TactaraEditor, 0.02, 0.5)
+drag(cell("The Hunt"), win(), 0.02, 0.5)
 check(#steps("loop") == 5, "dropped outside: nothing")
 -- steps and fallbacks
 drag(B.rows[5], B.rows[1], 0.5, 0.2)
@@ -396,7 +414,7 @@ check(#steps("loop") == 4, "x takes the whole step out")
 click(B.panel.undo); check(editText() == before, "Undo brings it back")
 if BOOK then
   check(ns.Book.Ink("|cffaaaaaaA|r |cff123456B|r") == "|cff2a1506A|r |cff123456B|r", "light colors become inks on paper")
-  check(not TactaraEditor.TopTileStreaks._shown, "the plain window's stripes are off")
+  check(not win().TopTileStreaks._shown, "the plain window's stripes are off")
   local function tabNames() local n = {}; for _, t in ipairs(ns.Book.Tabs()) do n[#n + 1] = t[2] end return table.concat(n, " ") end
   check(tabNames() == "Builder Rotations Settings" and not ns.Book.views.talents, "retail's tabs: no talent planner yet: " .. tabNames())
   ns.IS_RETAIL = false
@@ -451,10 +469,10 @@ check(editText():find("/cast Blur @health 55\n/cast Chaos Nova @health 50\n", 1,
 check(not visible(B.rows[1].minus) and not visible(B.detail.aim), "no weights or landing spots for defensives")
 
 view("text")
-check(visible(TactaraEditorText) and not visible(B.panel) and TactaraDB.editorView == "text", "Text view")
+check(visible(textBox()) and not visible(B.panel) and TactaraDB.editorView == "text", "Text view")
 local typed = editText():gsub("%[loop%]", "# my own note\n[loop]\n2x /cast Chaos Strike @if Felblade")
-TactaraEditorText._text = typed
-TactaraEditorText._scripts.OnTextChanged(TactaraEditorText, true); runTimers()
+textBox()._text = typed
+textBox()._scripts.OnTextChanged(textBox(), true); runTimers()
 view("builder")
 check(visible(B.panel) and editText() == typed, "back to the builder with what was typed")
 click(B.tabs.loop)
@@ -467,6 +485,59 @@ check(TactaraDB.rotations["Zapper"] and TactaraDB.rotations["Zapper"]:find("# my
 click(ns.Editor.buttons.use); runTimers()
 check(ns.activeName == "Zapper" and #ns.compiled.main.steps > 0, "and in use: " .. tostring(ns.activeName))
 check(TactaraDB.rotations["Demon Hunter - Havoc"] == nil and ns.GetRotationText("Demon Hunter - Havoc") == original, "Tactara's own rotation is untouched")
+
+---------------------------------------------------------------------------
+-- The other look, on the spot
+---------------------------------------------------------------------------
+if not BOOK then
+  check(not ns.Editor.buttons.look, "no button for a look the game has no art for")
+  ns.Editor.SetLook("book"); check(not ns.Book.On() and visible(TactaraEditor) and not TactaraEditorBook, "and nothing switches")
+  TactaraDB.windowLook = nil
+else
+  local E = ns.Editor
+  E.Select("Demon Hunter - Havoc")
+  check(E.buttons.look._text == "Plain look" and visible(E.buttons.look), "the book offers the plain window")
+  click(B.tabs.loop); click(cell("Felblade")); click(B.rows[2].main)
+  local edited, bookWin = editText(), win()
+  local row2, step2 = B.rows[2].name._text, B.rows[2].step
+  bookWin:ClearAllPoints(); bookWin:SetPoint("CENTER", UIParent, "BOTTOMLEFT", 650, 390)
+  click(E.buttons.look); runTimers()
+  check(not ns.Book.On() and win() == TactaraEditor and visible(TactaraEditor) and not visible(bookWin), "one click: the plain window instead of the book")
+  check(TactaraDB.windowLook == "plain", "and it's remembered")
+  local x, y = TactaraEditor:GetCenter(); check(x == 650 and y == 390, "in the same place: " .. x .. ", " .. y)
+  check(editText() == edited and editText() ~= original and visible(B.panel), "with the changes that weren't saved")
+  check(B.rows[2].name._text == row2 and B.rows[2].step == step2 and B.rows[2].sel._shown and B.nameBox._text == "Demon Hunter - Havoc", "the same list and the same selected step")
+  check(B.rows[2].name._tc[1] == 1 and not B.rows[2].name._text:find("|c"), "in light writing on dark")
+  E.OnRebuilt(); runTimers(); layout()
+  click(B.panel.undo); check(editText() == original, "Undo still knows what you did in the book")
+  click(cell("Throw Glaive")); check(steps("loop")[step2 + 1] == "1x Throw Glaive", "adding works in the plain window: " .. table.concat(steps("loop"), ", "))
+  at(B.rows[1]); for _ = 1, 9 do B.rows[1]._parent._scripts.OnMouseWheel(B.rows[1]._parent, 1) end
+  drag(cell("Blade Dance"), B.rows[1], 0.5, 0.1); check(steps("loop")[1] == "1x Blade Dance", "and dragging: " .. steps("loop")[1])
+  -- the text view, and back to the book
+  view("text"); check(visible(TactaraEditorText) and not visible(B.panel), "the plain window's text view")
+  TactaraEditorText._cursor = 40; edited = editText()
+  local made = #allFrames
+  check(E.buttons.look._text == "Book look", "the plain window offers the book")
+  click(E.buttons.look); runTimers()
+  check(ns.Book.On() and win() == bookWin and visible(bookWin) and not visible(TactaraEditor) and TactaraDB.windowLook == "book", "back to the book")
+  check(visible(TactaraEditorBookText) and not visible(B.panel) and editText() == edited and TactaraEditorBookText._cursor == 40, "on the same view, text and cursor")
+  check(#allFrames == made, "the book is the one from before, not a new one")
+  view("builder"); check(steps("loop")[1] == "1x Blade Dance" and B.rows[1].name._text == "Blade Dance", "the builder shows it too")
+  layout()
+  for _ = 1, 4 do click(E.buttons.look) end; runTimers()
+  check(#allFrames == made and ns.Book.On() and editText() == edited, "back and forth makes nothing new and loses nothing")
+  -- a new rotation that isn't saved yet stays one
+  view("text"); click(E.buttons.new); click(cell("Eye Beam")); click(E.buttons.look); runTimers()
+  local function shows(txt) for _, f in ipairs(allFrames) do if f._kind == "FontString" and visible(f) and tostring(f._text):find(txt, 1, true) then return true end end end
+  check(B.nameBox._text == "My Havoc" and shows("New rotation (not saved yet)") and not E.buttons.use._enabled, "a new, unsaved rotation is still that")
+  -- closed: the settings page and the command
+  E.Toggle(); check(not visible(win()), "closed")
+  SlashCmdList.TACTARA("window"); check(ns.Book.On() and not visible(TactaraEditorBook) and not visible(TactaraEditor), "/tac window switches without opening it")
+  E.SetLook("plain"); E.SetLook("plain"); check(not ns.Book.On(), "the settings page")
+  SlashCmdList.TACTARA("window book"); check(ns.Book.On(), "/tac window book")
+  SlashCmdList.TACTARA(""); runTimers(); check(visible(TactaraEditorBook) and B.nameBox._text == "My Havoc", "and it opens in that look")
+  E.Select("Zapper"); click(B.tabs.loop)
+end
 
 -- your Havoc rotation waits while you play another specialization
 me.specID, me.spec = 581, "Vengeance"
@@ -554,7 +625,7 @@ if layoutFile then
   for _, f in ipairs(allFrames) do
     if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
       local top, inWindow = f, false
-      while top do if top == TactaraEditor then inWindow = true end top = top._parent end
+      while top do if top == win() then inWindow = true end top = top._parent end
       if inWindow then
         local l, b, r, t = rect(f)
         local c = f._color or f._tc or {}
