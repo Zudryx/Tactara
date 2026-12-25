@@ -395,8 +395,16 @@ click(B.rows[2].close)
 check(#steps("loop") == 4, "x takes the whole step out")
 click(B.panel.undo); check(editText() == before, "Undo brings it back")
 if BOOK then
-  check(ns.Book.Ink("|cffaaaaaaA|r |cff123456B|r") == "|cff6b4a2cA|r |cff123456B|r", "light colors become inks on paper")
+  check(ns.Book.Ink("|cffaaaaaaA|r |cff123456B|r") == "|cff2a1506A|r |cff123456B|r", "light colors become inks on paper")
   check(not TactaraEditor.TopTileStreaks._shown, "the plain window's stripes are off")
+  local function tabNames() local n = {}; for _, t in ipairs(ns.Book.Tabs()) do n[#n + 1] = t[2] end return table.concat(n, " ") end
+  check(tabNames() == "Builder Rotations Settings" and not ns.Book.views.talents, "retail's tabs: no talent planner yet: " .. tabNames())
+  ns.IS_RETAIL = false
+  check(tabNames() == "Builder Rotations Talents Settings", "WoW Forever's book links to the talent planner: " .. tabNames())
+  ns.IS_RETAIL = true
+  -- the gold frame hangs out of the button like Blizzard's (11 left, 7 below, on 40)
+  local l, bo = rect(B.rows[1].main); local gl, gb = rect(B.rows[1].main.gold)
+  check(math.abs((l - gl) - 32 * 11 / 40) < 0.1 and math.abs((bo - gb) - 32 * 7 / 40) < 0.1, "the icon frame's ornament hangs outside")
 end
 for _ = 1, 60 do B.Undo() end
 check(#steps("loop") == 0 and not B.panel.undo._enabled, "Undo goes back to the start")

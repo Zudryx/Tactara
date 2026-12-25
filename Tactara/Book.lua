@@ -77,9 +77,11 @@ function Bk.Write(fs, size)
   end
 end
 
--- Colors made for dark windows, as inks that read on paper.
-local INKS = { aaaaaa = "6b4a2c", ["00ff00"] = "1f6a14", ["88ccff"] = "1f4e7d", ffaa00 = "8f4200", ff5555 = "a01616",
-  ffd100 = "7a4600", ff7777 = "a01616" }
+-- Colors made for dark windows, as inks that read on paper. The page is a
+-- mid brown near its edges, so they are all close to black (picked against
+-- the page colors in a screenshot of the window).
+local INKS = { aaaaaa = "2a1506", ["00ff00"] = "0b3a05", ["88ccff"] = "0a2340", ffaa00 = "4a1e00", ff5555 = "5a0404",
+  ffd100 = "402200", ff7777 = "5a0404" }
 function Bk.Ink(text)
   if not Bk.On() or type(text) ~= "string" then return text end
   return (text:gsub("|cff(%x%x%x%x%x%x)", function(hex)
@@ -107,6 +109,8 @@ function Bk.Divider(parent, x, y, w)
 end
 
 -- The spellbook's gold frame around an icon button, rounded corners included.
+-- The frame's picture is bigger than the button, with an ornament hanging out
+-- on the left and below: Blizzard's offsets, on its 40-pixel button.
 function Bk.FrameIcon(b)
   local size = b:GetWidth()
   b.icon:ClearAllPoints()
@@ -118,12 +122,13 @@ function Bk.FrameIcon(b)
     mask:SetAtlas("spellbook-item-spellicon-mask")
     b.icon:AddMaskTexture(mask)
   end)
-  b.shade = b:CreateTexture(nil, "BACKGROUND")
+  b.shade = b:CreateTexture(nil, "ARTWORK", nil, 1)        -- over the icon, under the frame
   b.shade:SetPoint("TOPLEFT", b, "TOPLEFT", -size * 0.3, size * 0.075)
   b.shade:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", size * 0.05, -size * 0.2)
   SetAtlas(b.shade, "spellbook-item-iconframe-shadow")
   b.gold = b:CreateTexture(nil, "OVERLAY")
-  b.gold:SetAllPoints()
+  b.gold:SetPoint("TOPLEFT", b, "TOPLEFT", -size * 11 / 40, size / 40)
+  b.gold:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", size / 40, -size * 7 / 40)
   SetAtlas(b.gold, "spellbook-item-iconframe")
   b.lit = b:CreateTexture(nil, "OVERLAY", nil, 2)
   b.lit:SetAllPoints()
@@ -199,9 +204,19 @@ function Bk.CreateWindow(name)
   return frame
 end
 
+-- The tabs below the window. The talent planner is WoW Forever's (retail's
+-- trees come later, see T.RETAIL_NOTE), so only that game's book links to it.
+function Bk.Tabs()
+  local tabs = { { "builder", "Builder" }, { "text", "Rotations" } }
+  if not ns.IS_RETAIL then tabs[#tabs + 1] = { "talents", "Talents" } end
+  tabs[#tabs + 1] = { "settings", "Settings" }
+  return tabs
+end
+
 -- Puts what Editor.Build made where it goes in the book. p: frame, header,
 -- status, listTitle, listItems, buttons, help, box, scrollFrame, editBox,
--- import (what the Import button does), view (function(view)), settings
+-- import (what the Import button does), view (function(view)), settings and
+-- talents (what those tabs do)
 function Bk.ArrangeEditor(p)
   local frame, pages, b = p.frame, p.frame.pages, p.buttons
   local L, R, LW, RW = Bk.LEFT, Bk.RIGHT, Bk.LEFT_W, Bk.RIGHT_W
@@ -273,7 +288,7 @@ function Bk.ArrangeEditor(p)
   p.status:ClearAllPoints()
   p.status:SetPoint("TOPLEFT", pages, "TOPLEFT", L, -426)
   p.status:SetWidth(LW)
-  Bk.Write(p.status)
+  Bk.Write(p.status, 12)
   for i, name in ipairs({ "save", "use", "delete", "preview", "selectall" }) do
     b[name]:SetSize(84, 24)
     Place(b[name], R + (i - 1) * 91, -472)
@@ -289,9 +304,10 @@ function Bk.ArrangeEditor(p)
   -- the views, as tabs below the window
   Bk.views = {}
   local prev
-  for _, def in ipairs({ { "builder", "Builder" }, { "text", "Rotations" }, { "settings", "Settings" } }) do
+  for _, def in ipairs(Bk.Tabs()) do
+    local elsewhere = p[def[1]]                            -- settings and talents open their own window
     local tab = Bk.Tab(frame, def[2], false, function()
-      if def[1] == "settings" then p.settings() else p.view(def[1]) end
+      if elsewhere then elsewhere() else p.view(def[1]) end
     end)
     if prev then tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", 3, 0)
     else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 22, 2) end

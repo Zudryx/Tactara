@@ -427,9 +427,9 @@ local function Flat(parent, w, h, text, font)
   b.text:SetPoint("CENTER", 0, 0)
   b.text:SetText(text or "")
   if book then
-    b.bg:SetColorTexture(0.25, 0.12, 0.02, 0.16)
+    b.bg:SetColorTexture(0.25, 0.12, 0.02, 0.22)
     hl:SetColorTexture(1, 0.96, 0.80, 0.35)
-    ns.Book.Write(b.text)
+    ns.Book.Write(b.text, w < 30 and 14 or 12)             -- the -, + and x stand out more
   end
   return b
 end
@@ -519,7 +519,7 @@ local function DrawRow(row, n, step, count)
   local _, have = LineSpell(step.lines[1])
   row.name:SetText(LineLabel(step.lines[1]))
   local clear = have or not step.lines[1].spells
-  if book then ns.Book.Write(row.name); row.name:SetAlpha(clear and 1 or 0.6)
+  if book then ns.Book.Write(row.name); row.name:SetAlpha(clear and 1 or 0.7)
   elseif clear then row.name:SetTextColor(1, 1, 1) else row.name:SetTextColor(0.55, 0.55, 0.55) end
   for k = 1, MAX_FALLBACKS do
     if step.lines[k + 1] then icon(row.falls[k], step.lines[k + 1], k + 1) end
@@ -539,6 +539,7 @@ local function DrawDetail()
   detail.less:SetShown(hp and true or false)
   detail.more:SetShown(hp and true or false)
   detail.health:SetShown(hp and true or false)
+  detail.text:SetPoint("RIGHT", detail, "RIGHT", line and -140 or -4, 0)   -- room for the buttons on the right
   if not line then
     detail.text:SetText(ns.Book.Ink("|cffaaaaaa" .. TAB[section].hint .. "|r"))
     return
@@ -643,7 +644,7 @@ local function BuildRow(i)
     fs:SetWordWrap(false)
     return fs
   end
-  row.num = Text("GameFontDisableSmall", 2, 18, "CENTER")
+  row.num = Text("GameFontDisableSmall", book and 0 or 2, book and 14 or 18, "CENTER")   -- the book's icon frames reach further left
   row.name = Text("GameFontHighlightSmall", COL.name, COL.nameW)
   row.arrow = Text("GameFontDisableSmall", COL.arrow, 10, "CENTER")
   row.arrow:SetText(">")
@@ -733,7 +734,7 @@ local function BuildCell(i)
     ns.Book.Write(cell.name, 12)
     cell.note = cell:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     cell.note:SetPoint("TOPLEFT", cell.name, "BOTTOMLEFT", 0, -1)
-    ns.Book.Write(cell.note, 10)
+    ns.Book.Write(cell.note, 11)
   end
   cell:SetScript("OnClick", function(self, mouse)
     if WasDrag() or TakeCursor() or not self.spell or mouse == "RightButton" then return end
@@ -764,7 +765,7 @@ function B.Build(parent, editor)
   if book then
     ROW_H, LIST_W, LIST_TOP = 39, ns.Book.LEFT_W, 60
     COLS, PAL_ROWS, CELL, CELL_H = 3, 7, 149, 40
-    COL = { icon = 32, name = 66, nameW = 146, arrow = 213, fall = 226, fallSize = 22, fallStep = 26, more = 332,
+    COL = { icon = 32, name = 66, nameW = 141, arrow = 208, fall = 226, fallSize = 22, fallStep = 26, more = 332,
       minus = 351, weight = 367, plus = 391 }
   end
   panel = CreateFrame("Frame", "TactaraBuilder", book and parent.pages or parent)
@@ -887,7 +888,7 @@ function B.Build(parent, editor)
     how:ClearAllPoints()
     how:SetPoint("TOPLEFT", panel, "TOPLEFT", x, -436)
     how:SetSize(ns.Book.RIGHT_W, 14)
-    ns.Book.Write(how)
+    ns.Book.Write(how, 12)
     palette.pages = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     ns.Book.Write(palette.pages, 12)
     local function Arrow(which, by)
@@ -934,7 +935,7 @@ function B.Build(parent, editor)
   detail.health = detail:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   detail.health:SetPoint("RIGHT", detail.more, "LEFT", -4, 0)
   detail.health:SetWidth(70)
-  if book then ns.Book.Write(detail.health) end
+  if book then ns.Book.Write(detail.health, 12) end
   detail.less = Flat(detail, 18, 20, "-")
   detail.less:SetPoint("RIGHT", detail.health, "LEFT", -4, 0)
   local function Health(by)
@@ -950,7 +951,7 @@ function B.Build(parent, editor)
   detail.text:SetPoint("LEFT", detail, "LEFT", 6, 0)
   detail.text:SetPoint("RIGHT", detail, "RIGHT", -140, 0)
   detail.text:SetJustifyH("LEFT")
-  if book then ns.Book.Write(detail.text) end
+  if book then ns.Book.Write(detail.text, 12) end
   B.detail = detail
 
   marker = CreateFrame("Frame", nil, panel)

@@ -584,7 +584,8 @@ local function Build()
   if book then
     ns.Book.ArrangeEditor({ frame = frame, header = header, status = status, listTitle = listTitle, listItems = listItems,
       buttons = buttons, help = help, box = box, scrollFrame = scrollFrame, editBox = editBox, import = DoImport,
-      view = Editor.SetView, settings = function() frame:Hide(); ns.Options.Open() end })
+      view = Editor.SetView, settings = function() frame:Hide(); ns.Options.Open() end,
+      talents = function() frame:Hide(); ns.TalentPlanner.Show() end })
   end
   Editor.buttons = buttons
   Editor.listItems = listItems
