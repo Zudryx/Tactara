@@ -260,6 +260,8 @@ if BOOK then
     ["Talents-divider-right-c60"] = { 600, 50 }, ["Talents-divider-vertical-c60"] = { 4, 510 } }
     for _, c in ipairs({ "warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid" }) do ATLAS["talent-background-" .. c] = { 1212, 595 } end
     for _, c in ipairs({ "yellow", "green", "gray", "locked", "red", "shadow" }) do ATLAS["talents-node-square-" .. c] = { 40, 40 } end
+    for _, c in ipairs({ "alliance", "horde" }) do ATLAS["charactercreate-icon-" .. c] = { 100, 120 } end
+    UnitFactionGroup = function() local f = os.getenv("FACTION") or "Alliance"; return f, f end
     for _, c in ipairs({ "yellow", "gray", "locked" }) do ATLAS["talents-arrow-head-" .. c] = { 10, 9 } end
   end
   C_Texture = { GetAtlasInfo = function(n) local a = ATLAS[n]; return a and { width = a[1], height = a[2], leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1 } or nil end }

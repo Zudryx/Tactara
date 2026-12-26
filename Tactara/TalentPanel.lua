@@ -8,7 +8,8 @@
 -- tree icons, the frames around talents and the arrows between them. Sizes
 -- and places follow Blizzard_ClassTalentsFrame.xml (Camelot), 1218 by 708.
 -- There's also a landscape of Tactara's own for the background, to pick
--- instead of the class's painting (Media/TalentScene.tga, already darkened).
+-- instead of the class's painting: one for the Alliance and one for the Horde
+-- (Media/TalentAlliance.blp, TalentHorde.blp), with the game's crests on them.
 -- TalentPlanner.lua makes the planner's own parts and puts them on it.
 
 local ADDON, ns = ...
@@ -24,6 +25,18 @@ TP.SIDE = TP.TREES + 3 * TP.TREE_W     -- where the right column starts
 TP.HEADER, TP.TOP, TP.TEXT, TP.BOTTOM = -73, -122, -566, -668
 
 local PAINT_W, PAINT_H = 1212, 595     -- the class painting, as the game draws it
+
+-- The landscapes: how bright they're shown, and where a crest goes (on the
+-- banner, the gate or the stone): the middle of the spot from the picture's
+-- top left corner, its size, and how much it leans. gray: carved in stone.
+local LANDS = {
+  Alliance = { file = "TalentAlliance", bright = 0.52,
+    { x = 1018, y = 220, w = 40, h = 58 }, { x = 1112, y = 421, w = 38, h = 50, lean = -0.17, gray = true } },
+  Horde = { file = "TalentHorde", bright = 0.60,
+    { x = 1014, y = 219, w = 42, h = 66 }, { x = 885, y = 252, w = 24, h = 32 } },
+}
+-- The game's own crests, the first of these it has.
+local CRESTS = { "charactercreate-icon-%s", "talenttree-%s-cornerlogo", "communities-icon-faction-%s" }
 
 local function AtlasInfo(name)
   local ok, info = pcall(function() return C_Texture.GetAtlasInfo(name) end)
@@ -67,7 +80,7 @@ function TP.CreateWindow(name, class)
   frame.scenes = scenes
   -- darker where there's text to read
   local function Shade(scene, x, w, top, bottom, alpha)
-    local s = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
+    local s = frame:CreateTexture(nil, "BACKGROUND", nil, 4)
     s:SetPoint("TOPLEFT", frame, "TOPLEFT", x, top)
     s:SetSize(w, top - bottom)
     s:SetColorTexture(0, 0, 0, alpha)
@@ -99,16 +112,35 @@ function TP.CreateWindow(name, class)
   Shade(scenes.class, TP.TREES, 3 * TP.TREE_W, TP.TEXT, TP.BOTTOM, 0.6)
 
   -- The landscape goes behind everything, with a see-through dark block under
-  -- the lists, each tree and the text.
+  -- the lists, the trees and the text.
+  local side = UnitFactionGroup and UnitFactionGroup("player") == "Horde" and "Horde" or "Alliance"
+  local place = LANDS[side]
   local land = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
-  land:SetTexture("Interface\\AddOns\\Tactara\\Media\\TalentScene")
+  land:SetTexture("Interface\\AddOns\\Tactara\\Media\\" .. place.file)
+  land:SetVertexColor(place.bright, place.bright, place.bright)
   land:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, TP.TOP)
   land:SetSize(PAINT_W, TP.TOP - TP.BOTTOM)
   scenes.land[1] = land
+  local crest, size
+  for _, name in ipairs(CRESTS) do
+    crest = name:format(side:lower()); size = AtlasInfo(crest)
+    if size and (size.width or 0) > 0 and (size.height or 0) > 0 then break end
+    size = nil
+  end
+  for _, spot in ipairs(size and place or {}) do
+    local tex = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
+    SetAtlas(tex, crest)
+    local scale = math.min(spot.w / size.width, spot.h / size.height)      -- in its own proportions
+    tex:SetSize(size.width * scale, size.height * scale)
+    tex:SetPoint("CENTER", land, "TOPLEFT", spot.x, -spot.y)
+    tex:SetVertexColor(place.bright, place.bright, place.bright)
+    if spot.gray then tex:SetDesaturated(true); tex:SetAlpha(0.7) end
+    if spot.lean then pcall(tex.SetRotation, tex, spot.lean) end
+    scenes.land[#scenes.land + 1] = tex
+  end
   Shade(scenes.land, 5, TP.TREES - 5, TP.TOP, TP.BOTTOM, 0.55)
   Shade(scenes.land, TP.SIDE, TP.W - 5 - TP.SIDE, TP.TOP, TP.BOTTOM, 0.55)
-  Shade(scenes.land, TP.TREES, 3 * TP.TREE_W, TP.TOP, TP.TOP - 74, 0.35)
-  for i = 0, 2 do Shade(scenes.land, TP.TREES + i * TP.TREE_W + 10, TP.TREE_W - 20, TP.TOP - 74, TP.TEXT + 8, 0.40) end
+  Shade(scenes.land, TP.TREES, 3 * TP.TREE_W, TP.TOP, TP.TEXT, 0.40)
   Shade(scenes.land, TP.TREES, 3 * TP.TREE_W, TP.TEXT, TP.BOTTOM, 0.60)
   TP.SetScene(frame, TactaraDB.talentScene)
 
@@ -145,7 +177,7 @@ function TP.CreateWindow(name, class)
 end
 
 -- What's behind the trees: "class" (the game's painting for your class) or
--- "land" (Tactara's landscape).
+-- "land" (Tactara's landscape for your faction).
 function TP.SetScene(frame, scene)
   if scene ~= "land" then scene = "class" end
   for name, textures in pairs(frame.scenes) do

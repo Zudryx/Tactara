@@ -2,6 +2,10 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.21.3
+- **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.
+- The landscape has no lighter strips between the trees anymore, and the download is about half the size.
+
 ## 0.21.2
 - **The `/tac` window is an open book.** It uses the pages and icon frames of the game's own spellbook. The **Builder** tab has your steps on the left page and your spells, with their names, on the right. The **Rotations** tab has your rotations and keys on the left and the rotation's text on the right, **Talents** opens the talent planner, and **Settings** the settings page.
 - **The talent planner looks like the game's talent window.** Your class's painting is behind the three trees, with the game's own frames and arrows: yellow is every point, green is some, a green check mark means learned, and the next point glows. Your builds are on the left and the build level by level on the right. **Background** switches to a landscape instead of the painting. The builds list scrolls now, so it can hold as many of your own as you like.

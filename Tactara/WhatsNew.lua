@@ -8,6 +8,10 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.21.3", lines = {
+    "- **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.",
+    "- The landscape has no lighter strips between the trees anymore, and the download is about half the size.",
+  } },
   { version = "0.21.2", lines = {
     "- **The `/tac` window is an open book.** It uses the pages and icon frames of the game's own spellbook. The **Builder** tab has your steps on the left page and your spells, with their names, on the right. The **Rotations** tab has your rotations and keys on the left and the rotation's text on the right, **Talents** opens the talent planner, and **Settings** the settings page.",
     "- **The talent planner looks like the game's talent window.** Your class's painting is behind the three trees, with the game's own frames and arrows: yellow is every point, green is some, a green check mark means learned, and the next point glows. Your builds are on the left and the build level by level on the right. **Background** switches to a landscape instead of the painting. The builds list scrolls now, so it can hold as many of your own as you like.",
@@ -23,10 +27,5 @@ ns.WHATS_NEW = {
     "- **Protection Warrior:** the helper shows Shield Block whenever it's ready (before, only below 70% health), and Revenge before Shield Slam when both are ready.",
     "- **Destruction Warlock:** Bane of Agony, Immolate and Corruption go up before Conflagrate. Shadowburn joins the key and the helper once you have the Shadow and Flame talent, which gives its Soul Shard back. Before that it's still up to you. With the Amplify Curse talent, the helper shows it right before Bane of Agony.",
     "- **Feral Druid (Cat):** the helper suggests finishers at 4 combo points instead of 5, after Rake. With the Predatory Discipline talent it's Ferocious Bite, without it Rip, and Ferocious Bite only on a full bar while Rip is up.",
-  } },
-  { version = "0.21.0", lines = {
-    "- **The key bar shows what your first press really does.** Out of Stealth, a Rogue's key goes into Stealth first, but the bar jumped straight to Garrote or Cheap Shot. Now it shows Stealth, then the opener, and once you're in Stealth, the opener first. The helper does the same.",
-    "- **The first step after the pull isn't skipped anymore.** When the key opened with Garrote, Cheap Shot, Faerie Fire or Lightning Bolt, the fight went on with the second step. Now it starts with the first. Charge is unchanged.",
-    "- New: `/tac probe key` records what your rotation key does in the next fight (every press, what was ready, what was cast, what the game said) in a window you can copy from. Handy for reporting a problem.",
   } },
 }

@@ -5,7 +5,7 @@
 
 local ADDON, ns = ...
 
-ns.VERSION = "0.21.2"
+ns.VERSION = "0.21.3"
 ns.TEST_BUILD = nil   -- the release workflow puts the number here in test builds
 -- "0.20.0", or "0.20.0 (test 85)" so you can tell test builds apart
 function ns.VersionText()

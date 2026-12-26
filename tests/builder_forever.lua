@@ -260,8 +260,20 @@ function F.planner(T)
     -- the two backgrounds
     local function scene(name) local n = 0; for _, t in ipairs(planner().scenes[name]) do if visible(t) then n = n + 1 end end return n end
     check(scene("class") == 6 and scene("land") == 0, "it starts with the class's painting: " .. scene("class") .. ", " .. scene("land"))
-    click(ui().scene); check(scene("class") == 0 and scene("land") == 8 and TactaraDB.talentScene == "land", "Background: the landscape")
+    click(ui().scene); check(scene("class") == 0 and scene("land") == 7 and TactaraDB.talentScene == "land", "Background: the landscape")
     click(ui().scene); check(scene("class") == 6 and scene("land") == 0 and not TactaraDB.talentScene, "and back")
+    -- each side has its own landscape, with the game's crest; without one, just the landscape
+    local real, atlas = UnitFactionGroup, C_Texture.GetAtlasInfo
+    for _, side in ipairs({ "Alliance", "Horde", "none" }) do
+      UnitFactionGroup = function() if side ~= "none" then return side, side end end
+      local w = ns.TalentPanel.CreateWindow(nil, "WARRIOR"); local land = w.scenes.land
+      local want = side == "Horde" and "Horde" or "Alliance"
+      check(tostring(land[1]._texture):find("Talent" .. want, 1, true) and land[2]._texture == "charactercreate-icon-" .. want:lower() and land[3]._texture == land[2]._texture, side .. ": its landscape and crest: " .. tostring(land[1]._texture))
+      for i = 2, 3 do check(math.abs(land[i]:GetWidth() / land[i]:GetHeight() - 100 / 120) < 0.01, "the crest keeps its shape") end
+    end
+    C_Texture.GetAtlasInfo = function(n) if not n:find("alliance") then return atlas(n) end end
+    check(#ns.TalentPanel.CreateWindow(nil, "WARRIOR").scenes.land == 5, "no crest in the game: the landscape without one")
+    UnitFactionGroup, C_Texture.GetAtlasInfo = real, atlas
     -- the other look, with the same build and level
     click(ui().look)
     check(not ns.Book.On() and visible(TactaraTalentPlanner) and not visible(TactaraTalentPlannerGame), "one click: the plain planner")
