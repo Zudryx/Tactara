@@ -43,6 +43,7 @@ Options.lua
 Minimap.lua
 Profiles.lua
 Share.lua
+TalentPanel.lua
 Talents.lua
 TalentBuilds\Warrior.lua
 TalentBuilds\Paladin.lua

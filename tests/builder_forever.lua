@@ -171,7 +171,7 @@ function F.planner(T)
   local P, TT, E = ns.TalentPlanner, ns.Talents, ns.Editor
   local install = dofile("tests/talent_api.lua")
   local function ui() return P.debug.ui end
-  local function planner() return ns.Book.On() and TactaraTalentPlannerBook or TactaraTalentPlanner end
+  local function planner() return ns.Book.On() and TactaraTalentPlannerGame or TactaraTalentPlanner end
   local function talent(name) for _, b in ipairs(P.debug.buttons) do if visible(b) and b.node.name == name then return b end end end
 
   -- how many lines a text takes at this width: 6 pixels a letter at size 12
@@ -200,16 +200,23 @@ function F.planner(T)
       end
     end
     if ns.Book.On() then
-      -- no tree crosses the fold, or leaves its page
-      local pl = rect(win.pages)
-      local fold = pl + ns.Book.PAGES_W / 2
+      -- every talent is over its own tree's painting, above the text
+      local TP = ns.TalentPanel
       for _, b in ipairs(P.debug.buttons) do
         if visible(b) then
-          local l, _, r = rect(b)
-          check(r < fold - 24 and l > pl + 240 or l > fold + 24 and r < pl + ns.Book.PAGES_W - 24, what .. ": " .. b.node.name .. " is on its page")
+          local l, bo, r, t = rect(b)
+          local x = wl + TP.TREES + (b.node.tree - 1) * TP.TREE_W
+          check(l >= x + 8 and r <= x + TP.TREE_W - 8 and t <= wt + TP.TOP - 80 and bo >= wt + TP.TEXT + 6, what .. ": " .. b.node.name .. " is in its tree")
         end
       end
-      check(Lines(u.info._text or "", ns.Book.RIGHT_W) * 12.5 <= P.BOOK.INFO_HEIGHT, what .. ": the text about the build fits: " .. tostring(u.info._text))
+      check(Lines(u.info._text or "", P.GAME.INFO_W) * 12.5 <= P.GAME.INFO_HEIGHT, what .. ": the text about the build fits: " .. tostring(u.info._text))
+      -- the frames say how much of a talent is in the build
+      for _, b in ipairs(P.debug.buttons) do
+        if visible(b) and not P.Selected().outdated then
+          local want = b.inView >= b.node.max and "yellow" or b.inView > 0 and "green" or #b.levels > 0 and "gray" or "locked"
+          check(b.border._texture == "talents-node-square-" .. want, what .. ": " .. b.node.name .. " has the " .. want .. " frame: " .. tostring(b.border._texture))
+        end
+      end
     end
   end
 
@@ -236,30 +243,37 @@ function F.planner(T)
 
   if ns.Book.On() then
     local x, y = planner():GetCenter()
-    check(x == 640 and y == 392, "it opens where the rotations were: " .. x .. ", " .. y)
-    -- its two lists
-    check(visible(ui().list) and visible(ui().new) and not visible(ui().orderScroll), "it starts with the builds")
-    click(ui().orderTab)
-    check(visible(ui().orderScroll) and visible(ui().orderTitle) and not visible(ui().list) and not visible(ui().new), "Level by level shows the points instead")
-    layout("Warrior, level by level")
-    check(not (ui().orderText._text or ""):find("|cffffffff") and not (ui().info._text or ""):find("|cffffd100"), "written in ink, not in light colors")
-    click(ui().buildsTab)
+    local px, py = x, y
+    check(x == 640 and planner():GetTop() == 392 + ns.Book.H / 2, "it opens where the rotations were: " .. x .. ", " .. planner():GetTop())
+    check(visible(ui().list) and visible(ui().orderScroll) and #ui().orderText._text > 100, "the builds and the build level by level, side by side")
+    check(tostring(planner().unspent._text) == "20", "20 points to spend: " .. tostring(planner().unspent._text))
+    -- level 25 of 60: what's in, what comes later, the one taken at 25
+    local spear, mortal = talent("Spearing Strike"), talent("Mortal Strike")
+    check(spear.kind == "max" and visible(spear.glow) and mortal.kind == "later" and not visible(mortal.glow), "level 25: Spearing Strike glows, Mortal Strike comes later")
+    check(not visible(spear.dim) and visible(mortal.dim) and tostring(mortal.first._text):find("40"), "and says at which level")
+    check(#planner().unspent._text > 0 and talent("Improved Rend").rank._text == "|cffffff003|r", "the points as one number, like the game: " .. tostring(talent("Improved Rend").rank._text))
+    -- the two backgrounds
+    local function scene(name) local n = 0; for _, t in ipairs(planner().scenes[name]) do if visible(t) then n = n + 1 end end return n end
+    check(scene("class") == 6 and scene("land") == 0, "it starts with the class's painting: " .. scene("class") .. ", " .. scene("land"))
+    click(ui().scene); check(scene("class") == 0 and scene("land") == 8 and TactaraDB.talentScene == "land", "Background: the landscape")
+    click(ui().scene); check(scene("class") == 6 and scene("land") == 0 and not TactaraDB.talentScene, "and back")
     -- the other look, with the same build and level
     click(ui().look)
-    check(not ns.Book.On() and visible(TactaraTalentPlanner) and not visible(TactaraTalentPlannerBook), "one click: the plain planner")
+    check(not ns.Book.On() and visible(TactaraTalentPlanner) and not visible(TactaraTalentPlannerGame), "one click: the plain planner")
     check(P.Selected().name == "Warrior - Arms" and P.ViewLevel() == 25 and ui().level._value == 25, "with the same build and level: " .. tostring(P.ViewLevel()) .. ", " .. tostring(ui().level._value))
-    x, y = TactaraTalentPlanner:GetCenter(); check(x == 640 and y == 392, "in the same place")
-    layout("plain Warrior"); check((ui().orderText._text or ""):find("|cffffffff") or (ui().orderText._text or ""):find("|cff777777"), "in light colors again: " .. tostring(ui().orderText._text):sub(1, 60))
+    x, y = TactaraTalentPlanner:GetCenter(); check(x == px and y == py, "in the same place")
+    layout("plain Warrior"); check((ui().orderText._text or ""):find("|cffffffff") or (ui().orderText._text or ""):find("|cff777777"), "with the levels: " .. tostring(ui().orderText._text):sub(1, 60))
     click(ui().rotations); check(visible(TactaraEditor) and not visible(TactaraTalentPlanner), "the plain planner goes to the plain rotation window")
     click(E.buttons.talents)
     local made = #T.allFrames
-    click(ui().look); check(ns.Book.On() and visible(TactaraTalentPlannerBook), "and back to the book")
+    click(ui().look); check(ns.Book.On() and visible(TactaraTalentPlannerGame), "and back to the book")
     for _ = 1, 4 do click(ui().look) end
     check(#T.allFrames == made and ns.Book.On(), "back and forth makes nothing new")
     -- the tabs below
     click(ui().tabs.text); T.runTimers()
     check(visible(TactaraEditorBook) and visible(TactaraEditorBookText) and not visible(planner()), "Rotations: the rotation's text")
-    x, y = TactaraEditorBook:GetCenter(); check(x == 640 and y == 392, "in the same place: " .. x .. ", " .. y)
+    x = TactaraEditorBook:GetCenter()
+    check(x == 640 and TactaraEditorBook:GetTop() == TactaraTalentPlannerGame:GetTop(), "in the same place: " .. x .. ", " .. TactaraEditorBook:GetTop())
     click(ns.Book.views.talents); click(ui().tabs.talents); check(visible(planner()), "Talents, twice, stays on the talents")
     click(ui().tabs.builder); T.runTimers()
     check(visible(TactaraEditorBook) and visible(T.B.panel), "Builder: the builder")
@@ -280,7 +294,12 @@ function F.planner(T)
   P.Select("Warrior - Arms")
 
   if T.writeLayout and os.getenv("VIEW") == "talents" then
-    P.SetViewLevel(tonumber(os.getenv("LEVEL"))); if os.getenv("PAGE") == "order" then click(ui().orderTab) end
+    if os.getenv("SCENE") == "land" then click(ui().scene) end
+    if os.getenv("CLASS") then
+      install(os.getenv("CLASS"):lower(), 22); T.play(F.character(os.getenv("CLASS"), nil, 31)); ns.Rebuild("test")
+      P.Select(TT.BuildsForClass(os.getenv("CLASS"))[1].name)
+    end
+    P.SetViewLevel(tonumber(os.getenv("LEVEL")))
     if os.getenv("LOOK") == "plain" then click(ui().look) end
     T.writeLayout(planner()); os.exit(0)
   end
@@ -306,8 +325,8 @@ function F.planner(T)
     local leveling = "Tactara has updated this build. You're still following your version. On the trees, + and - show what the update changes.\n"
     for class in pairs(D.BY_LEVEL) do
       for _, b in ipairs(TT.BuildsForClass(class)) do
-        local n = Lines((TT.IsLevel60(b) and notices or leveling) .. "51 points (31/19/1)  |  " .. (b.source or "") .. "\n" .. (b.notes or ""), ns.Book.RIGHT_W, 11)
-        check(n * 11.5 <= P.BOOK.INFO_HEIGHT, b.name .. " with an update: " .. n .. " lines")
+        local n = Lines((TT.IsLevel60(b) and notices or leveling) .. "51 points (31/19/1)  |  " .. (b.source or "") .. "\n" .. (b.notes or ""), P.GAME.INFO_W)
+        check(n * 12.5 <= P.GAME.INFO_HEIGHT, b.name .. " with an update: " .. n .. " lines")
       end
     end
   end

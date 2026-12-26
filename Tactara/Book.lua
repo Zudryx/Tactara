@@ -76,17 +76,18 @@ function Bk.SetLook(look)
   lastOpen = a or b or lastOpen
 end
 
--- The button that does it, in every window with two looks.
-function Bk.LookButton(parent)
+-- The button that does it, in every window with two looks. name, what, about:
+-- the other look than the plain one, if it isn't the open book.
+function Bk.LookButton(parent, name, what, about)
   local book = Bk.On()
   local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
   b:SetSize(Bk.LOOK_W, 22)
-  b:SetText(book and "Plain look" or "Book look")
+  b:SetText(book and "Plain look" or name or "Book look")
   b:SetScript("OnClick", function() Bk.SetLook(book and "plain" or "book") end)
   b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
-    GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to the open book")
-    GameTooltip:AddLine(book and "The simple dark window." or "The pages of the game's own spellbook.", 1, 1, 1, true)
+    GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to " .. (what or "the open book"))
+    GameTooltip:AddLine(book and "The simple dark window." or about or "The pages of the game's own spellbook.", 1, 1, 1, true)
     GameTooltip:AddLine("It has everything this one has, and keeps changes you haven't saved. Also in Settings: Rotation window.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
@@ -94,15 +95,15 @@ function Bk.LookButton(parent)
   return b
 end
 
--- The book's two windows (rotations and talents) are one book to the player:
--- the one that opens takes the other's place on the screen. Call it before
--- the other one is hidden.
+-- The rotation window and the talent planner are one window to the player, with
+-- the tabs below: the one that opens takes the other's place on the screen
+-- (its top, they aren't the same size). Call it before the other is hidden.
 function Bk.TakePlace(frame)
   if lastOpen and lastOpen ~= frame then
-    local x, y = lastOpen:GetCenter()
-    if x and y then
+    local x, top = lastOpen:GetCenter(), lastOpen:GetTop()
+    if x and top then
       frame:ClearAllPoints()
-      frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+      frame:SetPoint("TOP", UIParent, "BOTTOMLEFT", x, top)
     end
   end
   lastOpen = frame
@@ -138,9 +139,7 @@ end
 -- mid brown near its edges, so they are all close to black (picked against
 -- the page colors in a screenshot of the window).
 local INKS = { aaaaaa = "2a1506", ["00ff00"] = "0b3a05", ["88ccff"] = "0a2340", ffaa00 = "4a1e00", ff5555 = "5a0404",
-  ffd100 = "402200", ff7777 = "5a0404",
-  -- the talent planner's
-  ffffff = "401f05", ["40ff40"] = "0b3a05", ["4dc0ff"] = "0a2a5a", ["777777"] = "5c3c20", ["888888"] = "4a2c12", ff7070 = "5a0404", ff5050 = "5a0404" }
+  ffd100 = "402200", ff7777 = "5a0404" }
 function Bk.Ink(text)
   if not Bk.On() or type(text) ~= "string" then return text end
   return (text:gsub("|cff(%x%x%x%x%x%x)", function(hex)

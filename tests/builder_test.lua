@@ -94,6 +94,12 @@ local function rect(s, depth)
   if s == UIParent then return 0, 0, W, H end
   depth = depth or 0
   assert(depth < 40, "anchors go in a circle")
+  if s._line then                                          -- from the middle of one frame to the middle of another
+    local a, b, w = s._line.from, s._line.to, (s._line.w or 4) / 2
+    local al, ab, ar, at = rect(a[1], depth + 1); local bl, bb, br, bt = rect(b[1], depth + 1)
+    local x1, y1, x2, y2 = (al + ar) / 2 + a[2], (ab + at) / 2 + a[3], (bl + br) / 2 + b[2], (bb + bt) / 2 + b[3]
+    return math.min(x1, x2) - (x1 == x2 and w or 0), math.min(y1, y2) - (y1 == y2 and w or 0), math.max(x1, x2) + (x1 == x2 and w or 0), math.max(y1, y2) + (y1 == y2 and w or 0)
+  end
   local w = s._w or (s._kind == "FontString" and 6 * #tostring(s._text or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) or 0
   local h = s._h or (s._kind == "FontString" and 12) or 0
   local ex, ey = {}, {}
@@ -144,7 +150,16 @@ function M.IsEnabled(s) return s._enabled end
 function M.SetTexture(s, t) s._texture = t; s._color = nil end
 function M.SetColorTexture(s, r, g, b, a) s._color = { r, g, b, a or 1 }; s._texture = nil end
 function M.SetAlpha(s, a) s._alpha = a end
-function M.SetAtlas(s, a) s._texture = a; s._color = nil end
+function M.SetAtlas(s, a, useSize)
+  s._texture = a; s._color = nil; s._uv = nil
+  local info = useSize and C_Texture and C_Texture.GetAtlasInfo(a)
+  if info then s._w, s._h = info.width, info.height end
+end
+function M.SetTexCoord(s, ...) s._uv = table.concat({ ... }, ",") end
+function M.CreateLine(s, _, layer) local t = new("Texture", nil, s); t._layer = layer; t._line = {}; return t end
+function M.SetThickness(s, w) s._line.w = w end
+function M.SetStartPoint(s, p, rel, x, y) s._line.from = { rel, x or 0, y or 0 } end
+function M.SetEndPoint(s, p, rel, x, y) s._line.to = { rel, x or 0, y or 0 } end
 function M.SetParent(s, p) s._parent = p end
 function M.SetMaxLines(s, n) s._lines = n end
 function M.CreateMaskTexture(s) return new("MaskTexture", nil, s) end
@@ -238,8 +253,16 @@ if BOOK then
   -- the art's real proportions: a page is square, the ribbon a little over half of one high
   local ATLAS = { ["spellbook-background-evergreen-left"] = { 806, 805 }, ["spellbook-background-evergreen-right"] = { 806, 805 },
     ["spellbook-background-evergreen-header"] = { 1612, 54 }, ["spellbook-background-evergreen-ribbon"] = { 160, 480 } }
-  if FOREVER then ATLAS = { ["spellbook-Page-Left-C60"] = { 574, 702 }, ["spellbook-Page-Right-C60"] = { 574, 702 } } end
-  C_Texture = { GetAtlasInfo = function(n) local a = ATLAS[n]; return a and { width = a[1], height = a[2] } or nil end }
+  if FOREVER then ATLAS = { ["spellbook-Page-Left-C60"] = { 574, 702 }, ["spellbook-Page-Right-C60"] = { 574, 702 },
+    -- the talent window's (sizes from a screenshot of it)
+    ["Talents-Background-c60"] = { 1212, 701 }, ["Talents-Square-Box-c60"] = { 48, 36 }, ["Talents-Main-Ring-c60"] = { 43, 43 },
+    ["talents-main-ring-box-c60"] = { 22, 18 }, ["Talents-small-divider-c60"] = { 332, 56 }, ["Talents-divider-left-c60"] = { 600, 50 },
+    ["Talents-divider-right-c60"] = { 600, 50 }, ["Talents-divider-vertical-c60"] = { 4, 510 } }
+    for _, c in ipairs({ "warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid" }) do ATLAS["talent-background-" .. c] = { 1212, 595 } end
+    for _, c in ipairs({ "yellow", "green", "gray", "locked", "red", "shadow" }) do ATLAS["talents-node-square-" .. c] = { 40, 40 } end
+    for _, c in ipairs({ "yellow", "gray", "locked" }) do ATLAS["talents-arrow-head-" .. c] = { 10, 9 } end
+  end
+  C_Texture = { GetAtlasInfo = function(n) local a = ATLAS[n]; return a and { width = a[1], height = a[2], leftTexCoord = 0, rightTexCoord = 1, topTexCoord = 0, bottomTexCoord = 1 } or nil end }
   SPELLBOOK_FONT_COLOR = { GetRGB = function() return 0.25, 0.12, 0.02 end }
 end
 local cursor

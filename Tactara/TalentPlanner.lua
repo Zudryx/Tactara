@@ -9,9 +9,8 @@
 -- Click a talent to add a point to the end of the build, right-click to take
 -- its last point back. Changing a built-in build makes your own copy first.
 --
--- In the open-book look (Book.lua) it's the book's Talents pages: the builds
--- (or the build point by point) and the first tree on the left page, the
--- other two trees on the right one.
+-- It has two looks, like the rotation window (Book.lua): the plain one, and
+-- the look of the game's own talent window (TalentPanel.lua).
 
 local ADDON, ns = ...
 local T = ns.Talents
@@ -23,25 +22,26 @@ local QUESTION_MARK = 134400
 -- Where things go, in each look. ICON: a talent's size. CELL_W, CELL_H: its
 -- place in its tree.
 -- HEAD: the tree's name above its first row. TREES: each tree's left edge.
--- LIST_ROWS, LIST_W: the builds list.
+-- INDENT: its first column. LIST_ROWS, LIST_W: the builds list.
 -- Plain, top to bottom in the 600-high window: the trees (a name and 7 rows),
 -- the text about the build, then the talent points line (its top is at -508).
 P.TREES_TOP = -66
 P.INFO_TOP = P.TREES_TOP - 20 - 7 * 44 - 4
 P.INFO_HEIGHT = 504 + P.INFO_TOP
-local PLAIN = { ICON = 34, CELL_W = 44, CELL_H = 44, HEAD = 20, TREES = { 0, 192, 384 }, LIST_ROWS = 17, LIST_W = 170 }
--- Book: from the pages' top left corner.
-local BOOK = { ICON = 32, CELL_W = 50, CELL_H = 43, HEAD = 34, LIST_ROWS = 17, LIST_W = 190, TREE_TOP = -24, INFO_TOP = -360, INFO_HEIGHT = 96 }
-P.BOOK = BOOK
+local PLAIN = { ICON = 34, CELL_W = 44, CELL_H = 44, HEAD = 20, TREES = { 0, 192, 384 }, INDENT = 0, LIST_ROWS = 17, LIST_W = 170 }
+-- The game's look: from the window's top left corner, see TalentPanel.lua.
+local TP = ns.TalentPanel
+local GAME = { ICON = 36, CELL_W = 54, CELL_H = 52, HEAD = 82, TREES = { 0, TP.TREE_W, 2 * TP.TREE_W }, INDENT = (TP.TREE_W - 4 * 54) / 2,
+  LIST_ROWS = 20, LIST_W = 186, INFO_W = 3 * TP.TREE_W - 24, INFO_HEIGHT = 92 }
+P.GAME = GAME
 
 local frame, selected, statusText
 local treePanels, talentButtons, lines = {}, {}, {}
 local listButtons, listHeaders = {}, {}
 local ui = {}
-local kits = {}            -- by look (book or not): its frames, once made
-local book, L = false, PLAIN   -- the look the window has now, and its places
+local kits = {}            -- by look (the game's or not): its frames, once made
+local gameLook, L = false, PLAIN   -- the look the window has now, and its places
 local listOffset = 0       -- the builds list, scrolled
-local page = "builds"      -- book: what's beside the first tree, "builds" or "order"
 local clearArmed, deleteArmed = false, false
 local viewLevel            -- the level slider; nil = the whole build
 
@@ -87,22 +87,8 @@ local function Resolve(name)
   return T.GetBuild(name)
 end
 
--- Colored text made for a dark window, in ink on the book's paper.
-local function Ink(text) return book and ns.Book.Ink(text) or text end
-
 local function Status(msg, bad)
-  if statusText then statusText:SetText(Ink((bad and "|cffff7070" or "") .. (msg or "") .. (bad and "|r" or ""))) end
-end
-
--- What's around a talent's icon. On paper an icon that isn't in the build
--- keeps its shape (only gray and a little see-through), in a thin frame.
-local function Border(b, kind)
-  if kind == "next" then b.border:SetColorTexture(book and 0.05 or 0.3, book and 0.45 or 0.75, book and 0.95 or 1, 1)
-  elseif kind == "more" then b.border:SetColorTexture(book and 0.05 or 0.2, book and 0.55 or 0.9, book and 0.05 or 0.2, 1)
-  elseif kind == "less" then b.border:SetColorTexture(book and 0.75 or 0.95, book and 0.05 or 0.2, book and 0.05 or 0.2, 1)
-  elseif kind == "in" and book then b.border:SetColorTexture(0.95, 0.70, 0.18, 1)
-  elseif book then b.border:SetColorTexture(0.45, 0.28, 0.12, 0.9)
-  else b.border:SetColorTexture(0, 0, 0, 0.8) end
+  if statusText then statusText:SetText((bad and "|cffff7070" or "") .. (msg or "") .. (bad and "|r" or "")) end
 end
 
 local function SpellIcon(id)
@@ -212,30 +198,24 @@ end
 
 local function MakeTalentButton(parent)
   local b = CreateFrame("Button", nil, parent)
-  b:SetSize(L.ICON, L.ICON)
   b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  b.icon = b:CreateTexture(nil, "ARTWORK")
-  b.icon:SetAllPoints()
-  b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  b.border = b:CreateTexture(nil, "BACKGROUND", nil, 1)
-  b.border:SetPoint("TOPLEFT", -2, 2)
-  b.border:SetPoint("BOTTOMRIGHT", 2, -2)
-  Border(b)
-  if book then                                              -- a dark line around it, so it stands out on paper
-    b.edge = b:CreateTexture(nil, "BACKGROUND")
-    b.edge:SetPoint("TOPLEFT", -3, 3)
-    b.edge:SetPoint("BOTTOMRIGHT", 3, -3)
-    b.edge:SetColorTexture(0.16, 0.08, 0.02, 1)
-    local under = b:CreateTexture(nil, "BACKGROUND", nil, 2)   -- faded icons fade into the frame, not into the paper
-    under:SetAllPoints()
-    under:SetColorTexture(0.20, 0.12, 0.05, 1)
+  if gameLook then TP.Node(b)
+  else
+    b:SetSize(L.ICON, L.ICON)
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetAllPoints()
+    b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    b.border = b:CreateTexture(nil, "BACKGROUND")
+    b.border:SetPoint("TOPLEFT", -2, 2)
+    b.border:SetPoint("BOTTOMRIGHT", 2, -2)
+    b.border:SetColorTexture(0, 0, 0, 0.8)
+    b.rank = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    b.rank:SetPoint("BOTTOMRIGHT", 3, -3)
+    b.first = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    b.first:SetPoint("TOPLEFT", 1, -1)
+    b.change = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")   -- +2 / -3: what an update changes
+    b.change:SetPoint("TOPRIGHT", 5, 5)
   end
-  b.rank = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
-  b.rank:SetPoint("BOTTOMRIGHT", 3, -3)
-  b.first = b:CreateFontString(nil, "OVERLAY", book and "NumberFontNormalSmall" or "GameFontHighlightSmall")
-  b.first:SetPoint("TOPLEFT", 1, -1)
-  b.change = b:CreateFontString(nil, "OVERLAY", "NumberFontNormal")   -- +2 / -3: what an update changes
-  b.change:SetPoint("TOPRIGHT", 5, 5)
   b:SetScript("OnClick", function(self, mouse)
     if mouse == "RightButton" then P.RemovePoint(self.node) else P.AddPoint(self.node) end
   end)
@@ -246,8 +226,53 @@ end
 
 local function Line(parent)
   local t = parent:CreateTexture(nil, "BORDER")
-  if book then t:SetColorTexture(0.25, 0.12, 0.02, 0.85) else t:SetColorTexture(0.5, 0.5, 0.5, 0.8) end
+  t:SetColorTexture(0.5, 0.5, 0.5, 0.8)
   return t
+end
+
+-- What a talent looks like. inBuild: its points in the build (at the slider's
+-- level), later: it's in the build after that, change: how many points an
+-- update of the build adds or takes.
+local function DrawTalent(b, inBuild, later, change)
+  local node = b.node
+  if change > 0 then b.change:SetText(("|cff40ff40+%d|r"):format(change))
+  elseif change < 0 then b.change:SetText(("|cffff5050%d|r"):format(change))
+  else b.change:SetText("") end
+  local learned = inBuild > 0 and node.rank >= inBuild
+  if gameLook then
+    -- like the game: the points as one number, in the frame's color
+    local kind = inBuild >= node.max and "max" or inBuild > 0 and "part" or later and "later" or "none"
+    TP.SetNode(b, kind, change > 0 and "more" or change < 0 and "less" or nil, b.marked, learned)
+    if inBuild > 0 then b.rank:SetText((kind == "max" and "|cffffff00%d|r" or "|cff19ff19%d|r"):format(inBuild))
+    else b.rank:SetText(node.rank > 0 and ("|cffff7070%d|r"):format(node.rank) or "") end   -- learned, but not in the build
+    b.first:SetText((inBuild > 0 or later) and ("|cff%s%d|r"):format(later and "bbbbbb" or "ffffff", b.levels[1]) or "")
+    return
+  end
+  b.icon:SetDesaturated(inBuild == 0)
+  b.icon:SetAlpha(inBuild == 0 and 0.45 or 1)
+  if later then
+    b.rank:SetText("")
+    b.first:SetText(("|cff999999%d|r"):format(b.levels[1]))
+  elseif inBuild > 0 then
+    local color = learned and "|cff40ff40" or (inBuild >= node.max and "|cffffd100" or "|cffffffff")
+    b.rank:SetText(("%s%d/%d|r"):format(color, inBuild, node.max))
+    b.first:SetText(tostring(b.levels[1]))
+  else
+    b.rank:SetText(node.rank > 0 and ("|cffff7070%d/%d|r"):format(node.rank, node.max) or "")
+    b.first:SetText("")
+  end
+  if b.marked then
+    b.border:SetColorTexture(0.3, 0.75, 1, 1)
+    b.icon:SetAlpha(1)      -- solid, so the color only shows around it
+  else
+    b.border:SetColorTexture(0, 0, 0, 0.8)
+  end
+  if change > 0 then
+    b.border:SetColorTexture(0.2, 0.9, 0.2, 1)
+    b.icon:SetAlpha(1)
+  elseif change < 0 then
+    b.border:SetColorTexture(0.95, 0.2, 0.2, 1)
+  end
 end
 
 local function DrawTrees()
@@ -284,77 +309,63 @@ local function DrawTrees()
     marked = T.Progress(selected, tree).next
   end
   local bi, li = 0, 0
+  local icons = gameLook and TP.TreeIcons(tree.treeID) or {}
   for t, tr in ipairs(tree.trees) do
     local panel = treePanels[t]
     if not panel then
       panel = CreateFrame("Frame", nil, ui.treeArea)
-      panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-      if book then
-        panel.title:SetPoint("TOPLEFT", panel, "TOPLEFT", 0, 0)
-        ns.Book.Write(panel.title, 17)
-        panel.line = ns.Book.Divider(panel, 0, -24, 4 * L.CELL_W)
-      else panel.title:SetPoint("TOP", panel, "TOP", 0, 0) end
+      if gameLook then panel.header = TP.Header(panel)
+      else
+        panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        panel.title:SetPoint("TOP", panel, "TOP", 0, 0)
+      end
       treePanels[t] = panel
     end
-    local width = math.max(4, tr.cols) * L.CELL_W
+    local width = gameLook and TP.TREE_W or math.max(4, tr.cols) * L.CELL_W
     panel:SetSize(width, L.HEAD + tr.rows * L.CELL_H)
     panel:ClearAllPoints()
     panel:SetPoint("TOPLEFT", ui.treeArea, "TOPLEFT", L.TREES[t] or 0, 0)
     panel:Show()
     local planned = 0
     for _, node in ipairs(tr.nodes) do planned = planned + (now[node.id] or 0) end
-    panel.title:SetText(("%s  %d"):format(tr.name, planned))
-    local pos = {}
+    if gameLook then
+      panel.header.name:SetText(tr.name)
+      panel.header.count:SetText(planned)
+      panel.header.icon:SetTexture(icons[t] or SpellIcon(tr.nodes[1] and tr.nodes[1].spellID))
+    else panel.title:SetText(("%s  %d"):format(tr.name, planned)) end
+    local pos, button = {}, {}
     for _, node in ipairs(tr.nodes) do
       bi = bi + 1
       local b = talentButtons[bi] or MakeTalentButton(ui.treeArea)
       talentButtons[bi] = b
       b:SetParent(panel)
       b:ClearAllPoints()
-      local x, y = (node.col - 1) * L.CELL_W + (L.CELL_W - L.ICON) / 2, -(L.HEAD + (node.row - 1) * L.CELL_H)
+      local x, y = L.INDENT + (node.col - 1) * L.CELL_W + (L.CELL_W - L.ICON) / 2, -(L.HEAD + (node.row - 1) * L.CELL_H)
       b:SetPoint("TOPLEFT", panel, "TOPLEFT", x, y)
-      pos[node.id] = { x = x + L.ICON / 2, y = y - L.ICON / 2 }
+      b.at = { x = x + L.ICON / 2, y = y - L.ICON / 2 }
+      pos[node.id], button[node.id] = b.at, b
       b.node = node
       b.levels = levels[node.id] or {}
       b.icon:SetTexture(SpellIcon(node.spellID))
       local inBuild = now[node.id] or 0            -- at the slider's level
       local later = inBuild == 0 and #b.levels > 0  -- in the build, but not yet
       b.inView = inBuild
-      b.icon:SetDesaturated(inBuild == 0)
-      b.icon:SetAlpha(inBuild == 0 and (book and 0.6 or 0.45) or 1)
-      if later then
-        b.rank:SetText("")
-        b.first:SetText(("|cff%s%d|r"):format(book and "dddddd" or "999999", b.levels[1]))
-      elseif inBuild > 0 then
-        local color = node.rank >= inBuild and "|cff40ff40" or (inBuild >= node.max and "|cffffd100" or "|cffffffff")
-        b.rank:SetText(("%s%d/%d|r"):format(color, inBuild, node.max))
-        b.first:SetText(tostring(b.levels[1]))
-      else
-        b.rank:SetText(node.rank > 0 and ("|cffff7070%d/%d|r"):format(node.rank, node.max) or "")
-        b.first:SetText("")
-      end
       b.marked = marked ~= nil and marked.node == node
-      Border(b, b.marked and "next" or inBuild > 0 and "in" or nil)
-      if b.marked then b.icon:SetAlpha(1) end               -- solid, so the color only shows around it
       local change = new and (new[node.id] or 0) - inBuild or 0
       b.newPoints = change ~= 0 and (new[node.id] or 0) or nil
-      if change > 0 then
-        b.change:SetText(("|cff40ff40+%d|r"):format(change))
-        Border(b, "more")
-        b.icon:SetAlpha(1)
-      elseif change < 0 then
-        b.change:SetText(("|cffff5050%d|r"):format(change))
-        Border(b, "less")
-      else
-        b.change:SetText("")
-      end
+      DrawTalent(b, inBuild, later, change)
       b:Show()
     end
     -- arrows: straight down, or across then down
     for _, node in ipairs(tr.nodes) do
       for _, to in ipairs(node.to) do
         local a, z = pos[node.id], pos[to]
-        if a and z then
+        if a and z and gameLook then
+          li = li + 1
+          lines[li] = lines[li] or TP.Arrow(panel)
+          local from, into = now[node.id] ~= nil and now[node.id] > 0, now[to] ~= nil and now[to] > 0
+          TP.SetArrow(lines[li], button[node.id], button[to], from and into and "yellow" or (from or into) and "gray" or "locked")
+        elseif a and z then
           if math.abs(a.x - z.x) > 1 then
             li = li + 1
             local h = lines[li] or Line(ui.treeArea); lines[li] = h
@@ -410,9 +421,8 @@ local function DrawOrder()
     end
   end
   local at60 = selected and T.IsLevel60(selected)
-  ui.orderTitle:SetText(at60 and (book and "Point by point" or "Point by point (level 60)") or "Level by level")
-  if ui.orderTab then ns.Book.TabText(ui.orderTab, at60 and "Point by point" or "Level by level") end
-  ui.orderText:SetText(Ink(table.concat(text, "\n")))
+  ui.orderTitle:SetText(at60 and "Point by point (level 60)" or "Level by level")
+  ui.orderText:SetText(table.concat(text, "\n"))
   local h = math.max(1, #text * 14 + 8)
   ui.orderChild:SetHeight(h)
 end
@@ -481,7 +491,6 @@ local function DrawList()
       if not h then
         h = ui.list:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         h:SetJustifyH("LEFT")
-        if book then ns.Book.Write(h, 12) end
         listHeaders[headers] = h
       end
       h:ClearAllPoints()
@@ -496,11 +505,10 @@ local function DrawList()
         btn = CreateFrame("Button", nil, ui.list)
         btn:SetSize(L.LIST_W, 20)
         btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        btn.text:SetPoint("LEFT", book and 10 or 4, 0)
+        btn.text:SetPoint("LEFT", 4, 0)
         btn.text:SetJustifyH("LEFT")
-        btn.text:SetWidth(L.LIST_W - (book and 12 or 4))
+        btn.text:SetWidth(L.LIST_W - 4)
         pcall(btn.text.SetWordWrap, btn.text, false)
-        if book then ns.Book.Write(btn.text, 12) end
         btn.bg = btn:CreateTexture(nil, "BACKGROUND")
         btn.bg:SetAllPoints()
         btn:SetScript("OnClick", function(self) P.Select(self.build.name) end)
@@ -510,9 +518,9 @@ local function DrawList()
       btn:SetPoint("TOPLEFT", ui.list, "TOPLEFT", 0, -row * 22)
       btn.build = b
       local mark = (active and active.name == b.name) and "|cff40ff40> |r" or ""
-      btn.text:SetText(Ink(mark .. ListName(b)))
+      btn.text:SetText(mark .. ListName(b))
       if not (selected and selected.name == b.name) then btn.bg:SetColorTexture(0, 0, 0, 0)
-      elseif book then btn.bg:SetColorTexture(1, 0.96, 0.80, 0.45)
+      elseif gameLook then btn.bg:SetColorTexture(1, 0.75, 0.2, 0.25)
       else btn.bg:SetColorTexture(0.3, 0.5, 0.9, 0.35) end
       btn:Show()
     end
@@ -554,8 +562,7 @@ local function DrawHeader()
     parts[#parts] = parts[#parts] .. "  |cff888888|||r  " .. source
   end
   if selected.notes then parts[#parts + 1] = selected.notes end
-  if book then ns.Book.Write(ui.info, selected.outdated and 11 or 12) end   -- the update's notice needs the room
-  ui.info:SetText(Ink(table.concat(parts, "\n")))
+  ui.info:SetText(table.concat(parts, "\n"))
 end
 
 local function DrawSlider()
@@ -583,12 +590,12 @@ local function DrawButtons()
     ui.use:SetText("Switch to update")
     ui.use:SetEnabled(true)
     ui.keep:Show()
-    if not book then ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 308, 76) end   -- beside "Keep mine"
+    if not gameLook then ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 308, 76) end   -- beside "Keep mine"
   else
     ui.use:SetText(isActive and "Using this build" or "Use this build")
     ui.use:SetEnabled(selected ~= nil and not isActive)
     ui.keep:Hide()
-    if not book then ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 210, 76) end
+    if not gameLook then ui.points:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 210, 76) end
   end
   local unspent = P.tree and P.tree.unspent or 0
   local canLearn = isActive and unspent > 0 and not T.blocked
@@ -613,6 +620,7 @@ local function DrawButtons()
   else
     ui.points:SetText("")
   end
+  if gameLook then frame.unspent:SetText(unspent) end
 end
 
 function P.Refresh()
@@ -643,20 +651,27 @@ end
 
 -- What the window needs to remember about its frames, by look.
 local function Keep()
-  kits[book] = { frame = frame, statusText = statusText, treePanels = treePanels, talentButtons = talentButtons, lines = lines,
+  kits[gameLook] = { frame = frame, statusText = statusText, treePanels = treePanels, talentButtons = talentButtons, lines = lines,
     listButtons = listButtons, listHeaders = listHeaders, ui = ui }
   P.debug.buttons, P.debug.ui = talentButtons, ui
 end
 
-local ArrangeBook
+local ArrangeGame
+
+-- The window has the look of the game's talent window when the rotation
+-- window is an open book, and the plain one when that's plain.
+local function UseLook()
+  gameLook = ns.Book.On() and TP.Available()
+  L = gameLook and GAME or PLAIN
+end
 
 local function Build()
   local templated
   treePanels, talentButtons, lines, listButtons, listHeaders, ui = {}, {}, {}, {}, {}, {}
-  frame = ns.Book.On() and ns.Book.CreateWindow("TactaraTalentPlannerBook") or nil
-  if not frame then ns.Book.Use(false) end
-  book, L = ns.Book.On(), ns.Book.On() and BOOK or PLAIN
-  if not book then
+  UseLook()
+  frame = gameLook and TP.CreateWindow("TactaraTalentPlannerGame", ns.GetClassToken()) or nil
+  if not frame then gameLook, L = false, PLAIN end
+  if not gameLook then
     frame, templated = SafeFrame("Frame", "TactaraTalentPlanner", UIParent, "BasicFrameTemplateWithInset")
     if not templated then
       local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
@@ -674,9 +689,9 @@ local function Build()
   frame:SetScript("OnDragStart", frame.StartMoving)
   frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
   frame:SetScript("OnShow", function() P.Refresh() end)
-  if UISpecialFrames then table.insert(UISpecialFrames, book and "TactaraTalentPlannerBook" or "TactaraTalentPlanner") end
+  if UISpecialFrames then table.insert(UISpecialFrames, gameLook and "TactaraTalentPlannerGame" or "TactaraTalentPlanner") end
 
-  if not book then
+  if not gameLook then
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     title:SetPoint("TOP", frame, "TOP", 0, -6)
     ns.Style.Title(frame, title, "Tactara " .. ns.VersionText() .. " - talent planner")
@@ -800,7 +815,7 @@ local function Build()
   orderTitle:SetPoint("TOPLEFT", frame, "TOPLEFT", 796, -34)
   orderTitle:SetText("Level by level")
   ui.orderTitle = orderTitle
-  local scrollName = book and "TactaraTalentOrderBookScroll" or "TactaraTalentOrderScroll"
+  local scrollName = gameLook and "TactaraTalentOrderGameScroll" or "TactaraTalentOrderScroll"
   local okS, scroll = pcall(CreateFrame, "ScrollFrame", scrollName, frame, "UIPanelScrollFrameTemplate")
   if not okS or not scroll then scroll = CreateFrame("ScrollFrame", scrollName, frame) end
   ui.orderScroll = scroll
@@ -954,100 +969,98 @@ local function Build()
     T.Refresh()
   end)
 
-  if ns.Book.Available() then                              -- the other look, one click away
-    ui.look = ns.Book.LookButton(frame)
+  if ns.Book.Available() and TP.Available() then           -- the other look, one click away
+    ui.look = ns.Book.LookButton(frame, "Game look", "the game's talent window", "Your class's painting and the frames of the game's own talents.")
     ui.look:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -14, 14)
   end
-  if book then ArrangeBook() end
+  if gameLook then ArrangeGame() end
   Keep()
 end
 
 ---------------------------------------------------------------------------
--- The open-book look
+-- The look of the game's talent window
 ---------------------------------------------------------------------------
 
--- What's beside the first tree: your builds, or the build point by point.
-local function ShowPage(name)
-  page = name
-  local builds = page == "builds"
-  for _, w in ipairs({ ui.listTitle, ui.list, ui.new, ui.copy, ui.import, ui.delete, ui.fromMine }) do w:SetShown(builds) end
-  ui.orderTitle:SetShown(not builds)
-  ui.orderScroll:SetShown(not builds)
-  ns.Book.SelectTab(ui.buildsTab, builds)
-  ns.Book.SelectTab(ui.orderTab, not builds)
-end
-
--- Puts what Build made on the book's pages.
-function ArrangeBook()
-  local Bk, pages = ns.Book, frame.pages
-  local LEFT, RIGHT = Bk.LEFT, Bk.RIGHT
-  local TREE1 = LEFT + Bk.LEFT_W - 4 * L.CELL_W + 2        -- the first tree, against the fold
-  L.TREES = { TREE1, RIGHT, RIGHT + Bk.RIGHT_W - 4 * L.CELL_W }
+-- Puts what Build made where it goes on the game's panel: the builds on the
+-- left, the build level by level on the right, the trees and the text about
+-- the build in between, and the buttons in the bar at the bottom.
+function ArrangeGame()
+  local Bk = ns.Book
+  local LEFT, MID, RIGHT = 12, TP.TREES + 12, TP.SIDE + 10
   local function Place(region, x, y, w, h)
-    region:SetParent(pages)
     region:ClearAllPoints()
-    region:SetPoint("TOPLEFT", pages, "TOPLEFT", x, y)
+    region:SetPoint("TOPLEFT", frame, "TOPLEFT", x, y)
     if w then region:SetWidth(w) end
     if h then region:SetHeight(h) end
   end
 
-  -- the left page's edge: the builds, or the build point by point
-  for _, title in ipairs({ ui.listTitle, ui.orderTitle }) do
-    Place(title, LEFT, L.TREE_TOP, L.LIST_W)
+  -- the header bar
+  for title, x in pairs({ [ui.listTitle] = LEFT + 6, [ui.orderTitle] = RIGHT }) do
+    Place(title, x, TP.HEADER - 18, L.LIST_W)
     title:SetJustifyH("LEFT")
-    Bk.Write(title, 17)
   end
-  Bk.Divider(pages, LEFT, L.TREE_TOP - 24, L.LIST_W)
-  Place(ui.list, LEFT, -58, L.LIST_W, L.LIST_ROWS * 22)
-  for i, b in ipairs({ ui.new, ui.copy, ui.import, ui.delete }) do
-    Place(b, LEFT + ((i - 1) % 2) * 97, -440 - math.floor((i - 1) / 2) * 26, 93)
-  end
-  Place(ui.fromMine, LEFT, -492, L.LIST_W, 24)
-  Place(ui.orderScroll, LEFT, -58, L.LIST_W - 22, 458)
-  ui.orderChild:SetWidth(L.LIST_W - 24)
-  ui.orderText:SetWidth(L.LIST_W - 26)
-  Bk.Write(ui.orderText, 12)
-
-  -- the trees, and what goes with them
-  Place(ui.treeArea, 0, L.TREE_TOP, Bk.PAGES_W, L.HEAD + 7 * L.CELL_H)
-  Bk.Write(ui.noTree, 14)
-  Place(ui.auto, TREE1 - 4, -362)
-  Place(ui.glow, TREE1 - 4, -394)
-  for _, l in ipairs({ { ui.autoLabel, ui.auto }, { ui.glowLabel, ui.glow } }) do
-    l[1]:SetParent(pages)
-    l[1]:ClearAllPoints()
-    l[1]:SetPoint("LEFT", l[2], "RIGHT", 2, 0)
-    l[1]:SetWidth(174)
-    l[1]:SetJustifyH("LEFT")
-    Bk.Write(l[1], 11)
-  end
-  Place(statusText, TREE1, -426, 4 * L.CELL_W, 62)
-  statusText:SetJustifyV("TOP")
-  Bk.Write(statusText, 12)
-  for i, b in ipairs({ ui.undo, ui.clear, ui.share }) do Place(b, TREE1 + (i - 1) * 69, -492, 62, 24) end
-
-  Place(ui.info, RIGHT, L.INFO_TOP, Bk.RIGHT_W, L.INFO_HEIGHT)
-  Bk.Write(ui.info, 12)
-  Place(ui.points, RIGHT, L.INFO_TOP - L.INFO_HEIGHT - 4, Bk.RIGHT_W, 28)
+  Place(ui.points, MID, TP.HEADER - 12, 520, 28)
   ui.points:SetJustifyH("LEFT")
-  ui.points:SetJustifyV("BOTTOM")
-  Bk.Write(ui.points, 12)
-  local x = RIGHT
-  for _, b in ipairs({ { ui.use, 138 }, { ui.learn, 96 }, { ui.learnAll, 104 }, { ui.keep, 92 } }) do
-    Place(b[1], x, -492, b[2], 24)
+  ui.points:SetJustifyV("MIDDLE")
+
+  -- the builds
+  Place(ui.list, LEFT, TP.TOP - 8, L.LIST_W, L.LIST_ROWS * 22)
+  for i, b in ipairs({ ui.new, ui.copy, ui.import, ui.delete }) do
+    Place(b, LEFT + ((i - 1) % 2) * 95, -588 - math.floor((i - 1) / 2) * 25, 91)
+  end
+  Place(ui.fromMine, LEFT, -638, L.LIST_W)
+
+  -- the build level by level
+  ui.orderScroll:ClearAllPoints()
+  ui.orderScroll:SetPoint("TOPLEFT", frame, "TOPLEFT", RIGHT - 2, TP.TOP - 8)
+  ui.orderScroll:SetSize(166, 386)
+  ui.orderChild:SetWidth(164)
+  ui.orderText:SetWidth(162)
+  Place(statusText, RIGHT, -524, 188, 62)
+  statusText:SetJustifyV("TOP")
+  Place(ui.auto, RIGHT - 4, -590)
+  Place(ui.glow, RIGHT - 4, -628)
+  for _, l in ipairs({ ui.autoLabel, ui.glowLabel }) do
+    l:SetWidth(162)
+    l:SetJustifyH("LEFT")
+  end
+  ui.glowLabel:ClearAllPoints()
+  ui.glowLabel:SetPoint("LEFT", ui.glow, "RIGHT", 2, 0)
+
+  -- the trees and the text about the build
+  Place(ui.treeArea, TP.TREES, TP.TOP, 3 * TP.TREE_W, TP.TOP - TP.TEXT)
+  Place(ui.info, MID, TP.TEXT - 6, L.INFO_W, L.INFO_HEIGHT)
+
+  -- the bar at the bottom
+  local x = MID
+  for _, b in ipairs({ { ui.use, 138 }, { ui.learn, 100 }, { ui.learnAll, 110 }, { ui.keep, 92 } }) do
+    Place(b[1], x, TP.BOTTOM - 7, b[2])
     x = x + b[2] + 6
   end
+  for i, b in ipairs({ ui.share, ui.clear, ui.undo }) do Place(b, TP.SIDE - 12 - 70 - (i - 1) * 76, TP.BOTTOM - 7, 70) end
 
-  -- the strip above the pages
+  -- the strip under the title: the build's name, the level slider, the look
   ui.rotations:Hide()                                      -- the tabs below go there
+  local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+  label:SetPoint("TOPLEFT", frame, "TOPLEFT", 78, -43)
+  label:SetText("Name")
+  ui.name:ClearAllPoints()
+  ui.name:SetPoint("LEFT", label, "RIGHT", 12, 0)
+  ui.name:SetWidth(240)
+  ui.level:ClearAllPoints()
+  ui.level:SetPoint("TOPLEFT", frame, "TOPLEFT", 560, -40)
+  ui.level:SetWidth(240)
+  ui.levelLabel:ClearAllPoints()
+  ui.levelLabel:SetPoint("RIGHT", ui.level, "LEFT", -10, 0)
   ui.help = Button(frame, "?", 24)
-  ui.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, Bk.STRIP)
+  ui.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -14, -36)
   ui.help:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Planning talents")
     for _, line in ipairs({
       "Click a talent to add a point to the end of the build. Right-click takes its last point back.",
       "The number at a talent's top left is the level you take it at. Hover over it to see all of them.",
+      "Yellow: every point is in the build. Green: some are. A check mark: you've learned them. The glow: the point to take next.",
       "Use this build picks the one Tactara follows. Learn next and Learn all spend your points on it.",
       "Changing one of Tactara's builds makes your own copy.",
     }) do GameTooltip:AddLine(line, 1, 1, 1, true) end
@@ -1056,21 +1069,19 @@ function ArrangeBook()
   ui.help:SetScript("OnLeave", function() GameTooltip:Hide() end)
   ui.look:ClearAllPoints()
   ui.look:SetPoint("RIGHT", ui.help, "LEFT", -6, 0)
-  ui.name:ClearAllPoints()
-  ui.name:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -56 - Bk.LOOK_W, Bk.STRIP - 1)
-  ui.name:SetWidth(220)
-  local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-  label:SetPoint("RIGHT", ui.name, "LEFT", -10, 0)
-  label:SetText("Name")
-  ui.level:ClearAllPoints()
-  ui.level:SetPoint("TOPLEFT", frame, "TOPLEFT", 440, Bk.STRIP - 3)
-  ui.levelLabel:ClearAllPoints()
-  ui.levelLabel:SetPoint("RIGHT", ui.level, "LEFT", -8, 0)
-  ui.buildsTab = Bk.Tab(pages, "Builds", true, function() ShowPage("builds") end)
-  ui.buildsTab:SetPoint("BOTTOMLEFT", pages, "TOPLEFT", 70, 1)
-  ui.orderTab = Bk.Tab(pages, "Level by level", true, function() ShowPage("order") end)
-  ui.orderTab:SetPoint("LEFT", ui.buildsTab, "RIGHT", 3, 0)
-  ShowPage(page)
+  ui.scene = Button(frame, "Background", 94)
+  ui.scene:SetPoint("RIGHT", ui.look, "LEFT", -6, 0)
+  ui.scene:SetScript("OnClick", function()
+    TactaraDB.talentScene = TactaraDB.talentScene ~= "land" and "land" or nil
+    TP.SetScene(frame, TactaraDB.talentScene)
+  end)
+  ui.scene:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("Background")
+    GameTooltip:AddLine("Switches between the game's painting for your class and a landscape.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  ui.scene:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   -- the tabs below the window
   ui.tabs = Bk.BottomTabs(frame, function(name)
@@ -1093,9 +1104,9 @@ function P.PutAway()
   ui.name:ClearFocus()
   frame:Hide()
   return function()
-    local k = kits[ns.Book.On()]
+    UseLook()
+    local k = kits[gameLook]
     if k then
-      book, L = ns.Book.On(), ns.Book.On() and BOOK or PLAIN
       frame, statusText, ui = k.frame, k.statusText, k.ui
       treePanels, talentButtons, lines, listButtons, listHeaders = k.treePanels, k.talentButtons, k.lines, k.listButtons, k.listHeaders
       Keep()
@@ -1146,7 +1157,7 @@ function P.Show()
   end
   P.SetViewLevel(nil)
   ui.showSelected = true
-  if book then ns.Book.TakePlace(frame) end
+  if gameLook then ns.Book.TakePlace(frame) end
   frame:Show()
   P.Refresh()
 end
