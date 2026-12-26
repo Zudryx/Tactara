@@ -257,6 +257,7 @@ function F.planner(T)
     check(math.abs(planner().unspent:GetCenter() - (right - 28)) < 1, "the number is in its box: " .. planner().unspent:GetCenter() .. " in " .. (right - 48) .. " to " .. right)
     ns.TalentPanel.SetNode(spear, "max", nil, false, true); check(visible(spear.check[1]) and visible(spear.check[5]), "a check mark with its edge on a learned talent")
     P.Refresh(); check(not visible(spear.check[1]) and not visible(spear.check[5]), "and none on one that isn't")
+    check(ui().level:GetThumbTexture()._w == 32, "the slider's handle has its size from the start")
     -- the two backgrounds
     local function scene(name) local n = 0; for _, t in ipairs(planner().scenes[name]) do if visible(t) then n = n + 1 end end return n end
     check(scene("class") == 6 and scene("land") == 0, "it starts with the class's painting: " .. scene("class") .. ", " .. scene("land"))
@@ -269,6 +270,7 @@ function F.planner(T)
       local w = ns.TalentPanel.CreateWindow(nil, "WARRIOR"); local land = w.scenes.land
       local want = side == "Horde" and "Horde" or "Alliance"
       check(tostring(land[1]._texture):find("Talent" .. want, 1, true) and land[2]._texture == "charactercreate-icon-" .. want:lower() and land[3]._texture == land[2]._texture, side .. ": its landscape and crest: " .. tostring(land[1]._texture))
+      for i = 2, 3 do check(land[i]:GetWidth() > 50, "the crest is big enough to see: " .. land[i]:GetWidth()) end
       for i = 2, 3 do check(math.abs(land[i]:GetWidth() / land[i]:GetHeight() - 100 / 120) < 0.01, "the crest keeps its shape") end
     end
     C_Texture.GetAtlasInfo = function(n) if not n:find("alliance") then return atlas(n) end end

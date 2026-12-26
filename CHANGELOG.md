@@ -4,6 +4,7 @@ Each `## x.y.z` section becomes the release notes for that version.
 
 ## 0.21.3
 - **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.
+- **Fixed:** the handle of the talent planner's level slider sat past the end of its track until you moved it.
 - The landscape has no lighter strips between the trees anymore, and the download is about half the size.
 
 ## 0.21.2

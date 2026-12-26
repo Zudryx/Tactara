@@ -157,6 +157,8 @@ function M.SetAtlas(s, a, useSize)
 end
 function M.SetTexCoord(s, ...) s._uv = table.concat({ ... }, ",") end
 function M.CreateLine(s, _, layer) local t = new("Texture", nil, s); t._layer = layer; t._line = {}; return t end
+function M.SetThumbTexture(s, f) s._thumb = new("Texture", nil, s); s._thumb._texture = f; s._thumb._w, s._thumb._h = 0, 0 end      -- no size until it's loaded, like the game
+function M.GetThumbTexture(s) return s._thumb end
 function M.SetThickness(s, w) s._line.w = w end
 function M.SetStartPoint(s, p, rel, x, y) s._line.from = { rel, x or 0, y or 0 } end
 function M.SetEndPoint(s, p, rel, x, y) s._line.to = { rel, x or 0, y or 0 } end

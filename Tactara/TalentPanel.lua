@@ -28,15 +28,16 @@ local PAINT_W, PAINT_H = 1212, 595     -- the class painting, as the game draws 
 
 -- The landscapes: how bright they're shown, and where a crest goes (on the
 -- banner, the gate or the stone): the middle of the spot from the picture's
--- top left corner, its size, and how much it leans. gray: carved in stone.
+-- top left corner, how wide the game's picture of it is there (the crest is
+-- less than half of that, the rest is empty) and how much it leans. gray:
+-- carved in stone; dark: black on the Horde's red cloth, where red wouldn't show.
 local LANDS = {
   Alliance = { file = "TalentAlliance", bright = 0.52,
-    { x = 1018, y = 220, w = 40, h = 58 }, { x = 1112, y = 421, w = 38, h = 50, lean = -0.17, gray = true } },
+    { x = 1020, y = 222, w = 84 }, { x = 1112, y = 419, w = 72, lean = -0.17, gray = true } },
   Horde = { file = "TalentHorde", bright = 0.60,
-    { x = 1014, y = 219, w = 42, h = 66 }, { x = 885, y = 252, w = 24, h = 32 } },
+    { x = 1015, y = 219, w = 98, dark = true }, { x = 885, y = 252, w = 57, dark = true } },
 }
--- The game's own crests, the first of these it has.
-local CRESTS = { "charactercreate-icon-%s", "talenttree-%s-cornerlogo", "communities-icon-faction-%s" }
+local CREST = "charactercreate-icon-%s"      -- the game's own, from its character creation
 
 local function AtlasInfo(name)
   local ok, info = pcall(function() return C_Texture.GetAtlasInfo(name) end)
@@ -121,20 +122,17 @@ function TP.CreateWindow(name, class)
   land:SetPoint("TOPLEFT", frame, "TOPLEFT", 3, TP.TOP)
   land:SetSize(PAINT_W, TP.TOP - TP.BOTTOM)
   scenes.land[1] = land
-  local crest, size
-  for _, name in ipairs(CRESTS) do
-    crest = name:format(side:lower()); size = AtlasInfo(crest)
-    if size and (size.width or 0) > 0 and (size.height or 0) > 0 then break end
-    size = nil
-  end
+  local crest = CREST:format(side:lower())
+  local size = AtlasInfo(crest)
+  if size and not ((size.width or 0) > 0 and (size.height or 0) > 0) then size = nil end
   for _, spot in ipairs(size and place or {}) do
     local tex = frame:CreateTexture(nil, "BACKGROUND", nil, 3)
     SetAtlas(tex, crest)
-    local scale = math.min(spot.w / size.width, spot.h / size.height)      -- in its own proportions
-    tex:SetSize(size.width * scale, size.height * scale)
+    tex:SetSize(spot.w, size.height * spot.w / size.width)      -- in its own proportions
     tex:SetPoint("CENTER", land, "TOPLEFT", spot.x, -spot.y)
     tex:SetVertexColor(place.bright, place.bright, place.bright)
     if spot.gray then tex:SetDesaturated(true); tex:SetAlpha(0.7) end
+    if spot.dark then tex:SetDesaturated(true); tex:SetVertexColor(0.10, 0.06, 0.05) end
     if spot.lean then pcall(tex.SetRotation, tex, spot.lean) end
     scenes.land[#scenes.land + 1] = tex
   end

@@ -764,6 +764,10 @@ local function Build()
   track:SetHeight(4)
   track:SetColorTexture(0.35, 0.35, 0.35, 0.9)
   ui.level:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+  -- its size, like the game's sliders: until the picture is loaded the slider
+  -- takes it for 0 wide and puts it past the end of the track
+  local thumb = ui.level.GetThumbTexture and ui.level:GetThumbTexture()
+  if thumb then thumb:SetSize(32, 32) end
   ui.level:SetMinMaxValues(T.FIRST_LEVEL, T.MAX_LEVEL)
   ui.level:SetValueStep(1)
   ui.level:SetObeyStepOnDrag(true)
