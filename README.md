@@ -7,7 +7,7 @@ One-button rotations and a rotation helper for **World of Warcraft: Forever**.
 - **One-button:** each press of your Tactara key casts the next step of your rotation.
 - **Rotation helper:** a popup and a glow on your action bars show the best skill to use right now. Interrupts glow red and defensives orange, but only when needed.
 - **Grows with you:** spells you haven't learned are skipped, so one rotation works from level 1 to 60. Tactara reads your talents and weapons to pick the right spec for you.
-- **Editable in game:** `/tac` opens an editor. Edit or write rotations and share them as text.
+- **Editable in game:** `/tac` opens a rotation builder: click or drag spells into your rotation, or edit it as text, write your own and share it.
 - **Settings page:** Esc > Options > AddOns > Tactara (or `/tac options`) for the displays (size, how many icons, and normal, see-through or hidden between fights), the glow, suggestions and keys.
 - **Minimap button:** left-click for the editor, right-click for settings, shift-click for talents, drag to move it.
 - **Your characters:** copy your keys and display settings to an alt in one click, or make them the default for new characters.

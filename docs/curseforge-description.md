@@ -40,8 +40,9 @@ Rotations are built from the WoW Forever class guides and include Forever's new 
 
 ## Make it yours
 
-- **Rotation editor:** `/tac` opens an in-game editor. Change any rotation, write your own, and share it as plain text.
-- **Minimap button:** left-click opens the editor, right-click opens the settings page and shift-click the talent planner. Drag it anywhere around the minimap, or hide it.
+- **Rotation builder:** `/tac` opens your rotation like a book, with its steps on the left page and your spells on the right. Click or drag a spell to add it, drag the steps into order, and right-click to take one out. You can also edit the same rotation as plain text, write your own, and share it.
+- **Two looks:** windows in the style of the game's own spellbook and talent window, or simple dark ones. A button at the top switches between them.
+- **Minimap button:** left-click opens the rotation window, right-click opens the settings page and shift-click the talent planner. Drag it anywhere around the minimap, or hide it.
 - **Settings page:** Esc > Options > AddOns > Tactara, or `/tac options`.
   - Your keys: one-button, AoE and interrupt.
   - Displays: size, how many icons (1 to 10, or the whole rotation), a standard (framed) or minimal look, normal, see-through or hidden between fights, and hidden while mounted.
