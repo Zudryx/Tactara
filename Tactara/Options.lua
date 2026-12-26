@@ -269,10 +269,10 @@ local function BuildVertical()
     { "minimal", "Minimal", "Just the icons. The interrupt and defensive slots keep a thin red or orange edge so you can tell them apart." },
   }, Refresh)
   if ns.Book.Available() then
-    Dropdown(TactaraDB, "windowLook", "Rotation window", "How the /tac window looks. The window has a button for it too.", "book", {
+    Dropdown(TactaraDB, "windowLook", "Rotation window", "How the rotation window looks. It has a button for it too.", "book", {
       { "book", "Open book", "The pages of the game's own spellbook." },
       { "plain", "Plain window", "The simple dark window, which UI packs can restyle." },
-    }, function(v) ns.Editor.SetLook(v) end)
+    }, function(v) ns.Book.SetLook(v) end)
   end
   Check(TactaraCharDB, "hideMounted", "Hide while mounted", "Hides the helper popup and the key bar while you're on a mount or a flight path. They're back when you get off, or as soon as a fight starts. While the displays are unlocked they stay, so you can still move them.", false, Refresh)
   Check(TactaraCharDB, "minimapButton", "Minimap button", "A Tactara button on the edge of the minimap: left-click for the rotation editor, right-click for this page. Drag it to move it around the minimap. The minimap's addon menu has Tactara either way.", true,

@@ -732,7 +732,7 @@ local function HandleSlash(msg)
     local v = rest:lower()
     if v == "" then v = ns.Book.On() and "plain" or "book" end
     if v == "book" or v == "plain" then
-      ns.Editor.SetLook(v)
+      ns.Book.SetLook(v)
       ns.Print("Rotation window: " .. (v == "book" and "the open book" or "the plain window") .. ".")
     else
       ns.Print("/tac window book or /tac window plain (just /tac window switches)")

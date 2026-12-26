@@ -11,7 +11,7 @@
 -- Editor.lua and Builder.lua make the same buttons, lists and text box in
 -- either look; this file has the art, the colors for writing on paper, and
 -- where things go. A button in the window switches between the book and the
--- plain window (Editor.SetLook), and so do Settings and /tac window. The plain
+-- plain window (Bk.SetLook), and so do Settings and /tac window. The plain
 -- window is also what you get when the game doesn't have the art.
 
 local ADDON, ns = ...
@@ -52,14 +52,61 @@ function Bk.Available()
   return ART ~= nil and AtlasInfo(ART.left) ~= nil and AtlasInfo(ART.right) ~= nil
 end
 
--- Which look the window has right now. Editor.SetLook changes it, together
+-- Which look the windows have right now. Bk.SetLook changes it, together
 -- with the window: everything that's drawn asks here.
 local on
+local lastOpen                    -- see Bk.TakePlace
 function Bk.On()
   if on == nil then on = Bk.Available() and not (TactaraDB and TactaraDB.windowLook == "plain") end
   return on
 end
 function Bk.Use(v) on = v and Bk.Available() or false end
+
+-- Switch Tactara's windows between the open book and the plain look, on the
+-- spot. Each window puts its frames away and gives back a function that brings
+-- it back in the look that's on by then.
+function Bk.SetLook(look)
+  local book = look ~= "plain"
+  TactaraDB.windowLook = book and "book" or "plain"
+  if not Bk.Available() or book == Bk.On() then return end
+  if GameTooltip then GameTooltip:Hide() end
+  local editor, planner = ns.Editor.PutAway(), ns.TalentPlanner.PutAway()
+  Bk.Use(book)
+  local a, b = editor(), planner()                         -- the one that's open, if any
+  lastOpen = a or b or lastOpen
+end
+
+-- The button that does it, in every window with two looks.
+function Bk.LookButton(parent)
+  local book = Bk.On()
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(Bk.LOOK_W, 22)
+  b:SetText(book and "Plain look" or "Book look")
+  b:SetScript("OnClick", function() Bk.SetLook(book and "plain" or "book") end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to the open book")
+    GameTooltip:AddLine(book and "The simple dark window." or "The pages of the game's own spellbook.", 1, 1, 1, true)
+    GameTooltip:AddLine("It has everything this one has, and keeps changes you haven't saved. Also in Settings: Rotation window.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  return b
+end
+
+-- The book's two windows (rotations and talents) are one book to the player:
+-- the one that opens takes the other's place on the screen. Call it before
+-- the other one is hidden.
+function Bk.TakePlace(frame)
+  if lastOpen and lastOpen ~= frame then
+    local x, y = lastOpen:GetCenter()
+    if x and y then
+      frame:ClearAllPoints()
+      frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+    end
+  end
+  lastOpen = frame
+end
 
 ---------------------------------------------------------------------------
 -- Writing on paper
@@ -91,7 +138,9 @@ end
 -- mid brown near its edges, so they are all close to black (picked against
 -- the page colors in a screenshot of the window).
 local INKS = { aaaaaa = "2a1506", ["00ff00"] = "0b3a05", ["88ccff"] = "0a2340", ffaa00 = "4a1e00", ff5555 = "5a0404",
-  ffd100 = "402200", ff7777 = "5a0404" }
+  ffd100 = "402200", ff7777 = "5a0404",
+  -- the talent planner's
+  ffffff = "401f05", ["40ff40"] = "0b3a05", ["4dc0ff"] = "0a2a5a", ["777777"] = "5c3c20", ["888888"] = "4a2c12", ff7070 = "5a0404", ff5050 = "5a0404" }
 function Bk.Ink(text)
   if not Bk.On() or type(text) ~= "string" then return text end
   return (text:gsub("|cff(%x%x%x%x%x%x)", function(hex)
@@ -307,26 +356,28 @@ function Bk.ArrangeEditor(p)
   -- the strip above the pages
   p.help:ClearAllPoints()
   p.help:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -12, Bk.STRIP)
-  b.look:SetSize(Bk.LOOK_W, 22)
   b.look:ClearAllPoints()
   b.look:SetPoint("RIGHT", p.help, "LEFT", -6, 0)
   b.settings:Hide()
   b.talents:Hide()
   if b.view then b.view:Hide() end
 
-  -- the views, as tabs below the window
-  Bk.views = {}
-  local prev
+  Bk.views = Bk.BottomTabs(frame, function(name)
+    if p[name] then p[name]() else p.view(name) end        -- settings and talents open their own window
+  end)
+end
+
+-- The tabs below a window of the book: open(name) is what a click does.
+function Bk.BottomTabs(frame, open)
+  local tabs, prev = {}, nil
   for _, def in ipairs(Bk.Tabs()) do
-    local elsewhere = p[def[1]]                            -- settings and talents open their own window
-    local tab = Bk.Tab(frame, def[2], false, function()
-      if elsewhere then elsewhere() else p.view(def[1]) end
-    end)
+    local tab = Bk.Tab(frame, def[2], false, function() open(def[1]) end)
     if prev then tab:SetPoint("TOPLEFT", prev, "TOPRIGHT", 3, 0)
     else tab:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 22, 2) end
-    Bk.views[def[1]] = tab
+    tabs[def[1]] = tab
     prev = tab
   end
+  return tabs
 end
 
 -- The builder's page or the rotations' (Editor.SetView).
