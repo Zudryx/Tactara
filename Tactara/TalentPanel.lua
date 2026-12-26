@@ -130,14 +130,16 @@ function TP.CreateWindow(name, class)
     line:SetPoint("TOP", frame, "TOPLEFT", TP.TREES + i * TP.TREE_W, TP.TOP - 4)
   end
 
-  -- "Unspent Talents" and its box, in the header bar
+  -- "Unspent Talents" and its box, in the header bar. The box's picture is empty
+  -- on the left (the box is its last 48 pixels), so both go by its right side,
+  -- where the game has them.
   local box = frame:CreateTexture(nil, "ARTWORK")
   SetAtlas(box, "Talents-Square-Box-c60", true)
   box:SetPoint("RIGHT", frame, "TOPLEFT", TP.SIDE - 12, TP.HEADER - 24)
   frame.unspent = Text(frame, "OVERLAY", "Game32Font_Shadow2")
-  frame.unspent:SetPoint("CENTER", box, "CENTER", 0, 0)
+  frame.unspent:SetPoint("CENTER", box, "RIGHT", -28, 0)
   local label = Text(frame, "OVERLAY", "SystemFont_Shadow_Med1")
-  label:SetPoint("RIGHT", box, "LEFT", -12, 0)
+  label:SetPoint("RIGHT", box, "RIGHT", -62, 0)
   label:SetText("Unspent Talents")
   return frame
 end
@@ -221,11 +223,19 @@ function TP.Node(b)
   SetAtlas(b.glow, "talents-node-square-greenglow")
   pcall(b.glow.SetBlendMode, b.glow, "ADD")
   b.glow:Hide()
-  b.check = b:CreateTexture(nil, "OVERLAY", nil, 2)         -- you've learned it already
-  b.check:SetSize(16, 12)
-  b.check:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", -3, -2)
-  SetAtlas(b.check, "Talents-Checkmark-c60")
-  b.check:Hide()
+  -- you've learned it already: the game's check mark, in the green of the level
+  -- list and with a black edge (it's yellow, and so is the frame it sits on)
+  b.check = {}
+  for i, at in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 0, 0 } }) do
+    local tex = b:CreateTexture(nil, "OVERLAY", nil, i < 5 and 2 or 3)
+    tex:SetSize(20, 15)
+    tex:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", at[1] - 6, at[2] - 5)
+    SetAtlas(tex, "Talents-Checkmark-c60")
+    tex:SetDesaturated(true)
+    if i < 5 then tex:SetVertexColor(0, 0, 0) else tex:SetVertexColor(0.25, 1, 0.25) end
+    tex:Hide()
+    b.check[i] = tex
+  end
   b.rank = Text(b, "OVERLAY", "SystemFont16_Shadow_ThickOutline", 2)
   b.rank:SetPoint("BOTTOM", b, "BOTTOM", 11, 4)
   b.first = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
@@ -247,7 +257,7 @@ function TP.SetNode(b, kind, change, next, learned)
   b.dim:SetAlpha(DIM[kind] or 0)
   b.dim:SetShown(DIM[kind] ~= nil and not change and not next)
   b.glow:SetShown(next and true or false)
-  b.check:SetShown(learned and true or false)
+  for _, tex in ipairs(b.check) do tex:SetShown(learned and true or false) end
 end
 
 function TP.Arrow(parent)

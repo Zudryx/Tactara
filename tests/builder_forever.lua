@@ -252,6 +252,11 @@ function F.planner(T)
     check(spear.kind == "max" and visible(spear.glow) and mortal.kind == "later" and not visible(mortal.glow), "level 25: Spearing Strike glows, Mortal Strike comes later")
     check(not visible(spear.dim) and visible(mortal.dim) and tostring(mortal.first._text):find("40"), "and says at which level")
     check(#planner().unspent._text > 0 and talent("Improved Rend").rank._text == "|cffffff003|r", "the points as one number, like the game: " .. tostring(talent("Improved Rend").rank._text))
+    -- the number sits in its box: the last 48 pixels of the box's picture
+    local right = x - ns.TalentPanel.W / 2 + ns.TalentPanel.SIDE - 12
+    check(math.abs(planner().unspent:GetCenter() - (right - 28)) < 1, "the number is in its box: " .. planner().unspent:GetCenter() .. " in " .. (right - 48) .. " to " .. right)
+    ns.TalentPanel.SetNode(spear, "max", nil, false, true); check(visible(spear.check[1]) and visible(spear.check[5]), "a check mark with its edge on a learned talent")
+    P.Refresh(); check(not visible(spear.check[1]) and not visible(spear.check[5]), "and none on one that isn't")
     -- the two backgrounds
     local function scene(name) local n = 0; for _, t in ipairs(planner().scenes[name]) do if visible(t) then n = n + 1 end end return n end
     check(scene("class") == 6 and scene("land") == 0, "it starts with the class's painting: " .. scene("class") .. ", " .. scene("land"))

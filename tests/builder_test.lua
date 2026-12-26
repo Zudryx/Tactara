@@ -255,7 +255,7 @@ if BOOK then
     ["spellbook-background-evergreen-header"] = { 1612, 54 }, ["spellbook-background-evergreen-ribbon"] = { 160, 480 } }
   if FOREVER then ATLAS = { ["spellbook-Page-Left-C60"] = { 574, 702 }, ["spellbook-Page-Right-C60"] = { 574, 702 },
     -- the talent window's (sizes from a screenshot of it)
-    ["Talents-Background-c60"] = { 1212, 701 }, ["Talents-Square-Box-c60"] = { 48, 36 }, ["Talents-Main-Ring-c60"] = { 43, 43 },
+    ["Talents-Background-c60"] = { 1212, 701 }, ["Talents-Square-Box-c60"] = { 122, 36 }, ["Talents-Main-Ring-c60"] = { 43, 43 },
     ["talents-main-ring-box-c60"] = { 22, 18 }, ["Talents-small-divider-c60"] = { 332, 56 }, ["Talents-divider-left-c60"] = { 600, 50 },
     ["Talents-divider-right-c60"] = { 600, 50 }, ["Talents-divider-vertical-c60"] = { 4, 510 } }
     for _, c in ipairs({ "warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid" }) do ATLAS["talent-background-" .. c] = { 1212, 595 } end
