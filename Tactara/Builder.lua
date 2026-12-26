@@ -987,7 +987,7 @@ function B.Build(parent, editor)
   Keep()
 end
 
--- The window changes its look (Editor.SetLook): put these frames away and
+-- The window changes its look (ns.Book.SetLook): put these frames away and
 -- bring back the other look's, or have B.Build make them. What you're editing,
 -- Undo and the selected step stay as they are.
 function B.SwitchLook()

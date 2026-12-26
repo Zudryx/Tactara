@@ -587,24 +587,15 @@ local function Build()
   buttons.preview:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
   if ns.Book.Available() then                              -- the other look, one click away
-    buttons.look = MakeButton(frame, book and "Plain look" or "Book look", 90)
+    buttons.look = ns.Book.LookButton(frame)
     buttons.look:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -14, 14)
-    buttons.look:SetScript("OnClick", function() Editor.SetLook(book and "plain" or "book") end)
-    buttons.look:SetScript("OnEnter", function(self)
-      GameTooltip:SetOwner(self, "ANCHOR_TOP")
-      GameTooltip:AddLine(book and "Switch to the plain window" or "Switch to the open book")
-      GameTooltip:AddLine(book and "The simple dark window." or "The pages of the game's own spellbook.", 1, 1, 1, true)
-      GameTooltip:AddLine("It has the same rotations and buttons, and keeps changes you haven't saved. Also in Settings: Rotation window.", 1, 1, 1, true)
-      GameTooltip:Show()
-    end)
-    buttons.look:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
 
   if book then
     ns.Book.ArrangeEditor({ frame = frame, header = header, status = status, listTitle = listTitle, listItems = listItems,
       buttons = buttons, help = help, box = box, scrollFrame = scrollFrame, editBox = editBox, import = DoImport,
       view = Editor.SetView, settings = function() frame:Hide(); ns.Options.Open() end,
-      talents = function() frame:Hide(); ns.TalentPlanner.Show() end })
+      talents = function() ns.TalentPlanner.Show(); frame:Hide() end })
   end
   Editor.buttons = buttons
   Editor.listItems = listItems
@@ -624,50 +615,49 @@ function Editor.OnShow()
   UpdateStatus()
 end
 
--- Switch between the open book and the plain window on the spot: the same
--- rotation, saved or not, where the window was on the screen. Each look's
--- window is made the first time you use it, and kept.
-function Editor.SetLook(look)
-  local book = look ~= "plain"
-  TactaraDB.windowLook = book and "book" or "plain"
-  if not ns.Book.Available() or book == ns.Book.On() then return end
-  if not frame then ns.Book.Use(book) return end
+-- The window changes its look (Book.SetLook): put this one away, and give back
+-- what brings it back in the other look: the same rotation, saved or not,
+-- where the window was on the screen. Each look's window is made the first
+-- time you use it, and kept.
+function Editor.PutAway()
+  if not frame then return function() end end
   local shown, text, cursor = frame:IsShown(), editBox:GetText(), editBox:GetCursorPosition()
   local x, y = frame:GetCenter()
   editBox:ClearFocus()
-  GameTooltip:Hide()
   frame:Hide()
   kits[ns.Book.On() and "book" or "plain"] = { frame = frame, editBox = editBox, scrollFrame = scrollFrame, header = header,
     status = status, listTitle = listTitle, listItems = listItems, buttons = buttons, textParts = textParts }
-  ns.Book.Use(book)
-  ns.Builder.SwitchLook()
-  local k = kits[TactaraDB.windowLook]
-  if k then
-    frame, editBox, scrollFrame, header, status = k.frame, k.editBox, k.scrollFrame, k.header, k.status
-    listTitle, listItems, buttons, textParts = k.listTitle, k.listItems, k.buttons, k.textParts
-    Editor.buttons, Editor.listItems = buttons, listItems
-  else
-    Build()
+  return function()
+    ns.Builder.SwitchLook()
+    local k = kits[ns.Book.On() and "book" or "plain"]
+    if k then
+      frame, editBox, scrollFrame, header, status = k.frame, k.editBox, k.scrollFrame, k.header, k.status
+      listTitle, listItems, buttons, textParts = k.listTitle, k.listItems, k.buttons, k.textParts
+      Editor.buttons, Editor.listItems = buttons, listItems
+    else
+      Build()
+    end
+    if x and y then
+      frame:ClearAllPoints()
+      frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+    end
+    editBox:SetText(text)
+    if cursor then editBox:SetCursorPosition(cursor) end
+    switching = true
+    frame:SetShown(shown)
+    switching = false
+    return shown and frame or nil
   end
-  if x and y then
-    frame:ClearAllPoints()
-    frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
-  end
-  editBox:SetText(text)
-  if cursor then editBox:SetCursorPosition(cursor) end
-  switching = true
-  frame:SetShown(shown)
-  switching = false
-end
-
-function Editor.Toggle()
-  if not frame then Build() end
-  if frame:IsShown() then frame:Hide() else frame:Show() end
 end
 
 function Editor.Show()
   if not frame then Build() end
+  if ns.Book.On() then ns.Book.TakePlace(frame) end
   frame:Show()
+end
+
+function Editor.Toggle()
+  if frame and frame:IsShown() then frame:Hide() else Editor.Show() end
 end
 
 -- Called after every rebuild so the list shows the right active rotation.

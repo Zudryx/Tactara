@@ -112,6 +112,7 @@ end
 local function visible(s) while s do if not s._shown then return false end s = s._parent end return true end
 function M.GetTop(s) local _, _, _, t = rect(s); return t end
 function M.GetCenter(s) local l, b, r, t = rect(s); return (l + r) / 2, (b + t) / 2 end
+function M.SetValue(s, v) if s._value ~= v then s._value = v; if s._scripts.OnValueChanged then s._scripts.OnValueChanged(s, v) end end end
 function M.SetCursorPosition(s, n) s._cursor = n end
 function M.GetCursorPosition(s) return s._cursor or 0 end
 function M.GetHeight(s) local _, b, _, t = rect(s); return t - b end
@@ -362,12 +363,13 @@ local function layout()
 end
 
 -- the window as it is now, one line per thing on it (layoutFile)
-local function WriteLayout()
+local function WriteLayout(window)
+  window = window or win()
   local out = io.open(layoutFile, "w")
   for _, f in ipairs(allFrames) do
     if f ~= UIParent and visible(f) and f._layer ~= "HIGHLIGHT" then
       local top, inWindow = f, false
-      while top do if top == win() then inWindow = true end top = top._parent end
+      while top do if top == window then inWindow = true end top = top._parent end
       if inWindow then
         local l, b, r, t = rect(f)
         local c = f._color or f._tc or {}
@@ -384,7 +386,7 @@ end
 if FOREVER then
   forever.run({ ns = ns, B = B, Doc = Doc, BOOK = BOOK, check = check, visible = visible, rect = rect, click = click, drag = drag, view = view,
     layout = layout, win = win, textBox = textBox, editText = editText, steps = steps, cell = cell, runTimers = runTimers,
-    allFrames = allFrames, chat = chat, play = function(who) me = who end, writeLayout = layoutFile and function() WriteLayout() end })
+    allFrames = allFrames, chat = chat, play = function(who) me = who end, writeLayout = layoutFile and WriteLayout or nil })
   if fails == 0 then print(("BUILDER TEST PASSED (WoW Forever, %s look, 9 classes)"):format(BOOK and "book" or "plain")) os.exit(0) end
   print(fails .. " FAILURE(S)"); os.exit(1)
 end
@@ -542,7 +544,7 @@ check(TactaraDB.rotations["Demon Hunter - Havoc"] == nil and ns.GetRotationText(
 ---------------------------------------------------------------------------
 if not BOOK then
   check(not ns.Editor.buttons.look, "no button for a look the game has no art for")
-  ns.Editor.SetLook("book"); check(not ns.Book.On() and visible(TactaraEditor) and not TactaraEditorBook, "and nothing switches")
+  ns.Book.SetLook("book"); check(not ns.Book.On() and visible(TactaraEditor) and not TactaraEditorBook, "and nothing switches")
   TactaraDB.windowLook = nil
 else
   local E = ns.Editor
@@ -584,7 +586,7 @@ else
   -- closed: the settings page and the command
   E.Toggle(); check(not visible(win()), "closed")
   SlashCmdList.TACTARA("window"); check(ns.Book.On() and not visible(TactaraEditorBook) and not visible(TactaraEditor), "/tac window switches without opening it")
-  E.SetLook("plain"); E.SetLook("plain"); check(not ns.Book.On(), "the settings page")
+  ns.Book.SetLook("plain"); ns.Book.SetLook("plain"); check(not ns.Book.On(), "the settings page")
   SlashCmdList.TACTARA("window book"); check(ns.Book.On(), "/tac window book")
   SlashCmdList.TACTARA(""); runTimers(); check(visible(TactaraEditorBook) and B.nameBox._text == "My Havoc", "and it opens in that look")
   E.Select("Zapper"); click(B.tabs.loop)
