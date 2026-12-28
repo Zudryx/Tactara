@@ -1381,6 +1381,40 @@ function K.Event(event, ...)
   end
 end
 
+-- A Hunter: what the game says about range as an enemy comes closer, each
+-- time it changes, and what the helper makes of it.
+local function RangeLine()
+  local function ask(f, ...)
+    local ok, v = pcall(f, ...)
+    if not ok then return "error" end
+    if ns.IsSecret(v) then return "hidden" end
+    if v == nil then return "-" end
+    return v and "yes" or "no"
+  end
+  local t = {}
+  local function reach(name, id)
+    t[#t + 1] = name .. " " .. ask(C_Spell.IsSpellInRange, id or ns.Locale.Spell(name), "target")
+  end
+  reach("Auto Shot", 75)
+  for _, s in ipairs({ "Arcane Shot", "Serpent Sting", "Concussive Shot" }) do if ns.IsKnown(s) then reach(s) end end
+  for _, s in ipairs(ns.MELEE_SPELLS) do if ns.IsKnown(s) then reach(s) end end
+  reach("Auto Attack", 6603)
+  local q, _, _, top = ns.HelperQueue(1, true, "priority")
+  return ("RANGE in range: %s; shooting %s, swinging %s; close: %s; helper: %s"):format(table.concat(t, ", "),
+    ask(C_Spell.IsAutoRepeatSpell, 75), ask(C_Spell.IsCurrentSpell, 6603), tostring(ns.TargetClose()),
+    ns.PickReason(top) or tostring(q[1]))
+end
+
+function K.Range()
+  local ok, exists = pcall(function() return UnitExists("target") and true or false end)
+  local line = "RANGE no target"
+  if ok and exists then
+    local okL, l = pcall(RangeLine)
+    line = okL and l or ("RANGE error: " .. tostring(l))
+  end
+  if line ~= K.lastRange then K.lastRange = line; Note(line) end
+end
+
 local keyFrame
 local KEY_EVENTS = { "UI_ERROR_MESSAGE", "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED" }
 local KEY_UNIT_EVENTS = { "UNIT_SPELLCAST_SENT", "UNIT_SPELLCAST_SUCCEEDED", "UNIT_SPELLCAST_FAILED" }
@@ -1397,6 +1431,14 @@ function K.Start()
   end
   for _, e in ipairs(KEY_EVENTS) do pcall(keyFrame.RegisterEvent, keyFrame, e) end
   for _, e in ipairs(KEY_UNIT_EVENTS) do pcall(keyFrame.RegisterUnitEvent, keyFrame, e, "player") end
+  K.lastRange = nil
+  local since = 0
+  keyFrame:SetScript("OnUpdate", ns.IsHunter() and function(_, elapsed)
+    since = since + (elapsed or 0)
+    if since < 0.2 then return end
+    since = 0
+    K.Range()
+  end or nil)
   ns.Print("Recording your key. Fight one enemy with it as usual; when the fight ends, a window opens with the report."
     .. " (|cffffd100/tac probe key|r again stops early.)")
 end
@@ -1404,6 +1446,7 @@ end
 function K.Stop()
   K.on, K.pressing = false, false
   if keyFrame and keyFrame.UnregisterAllEvents then keyFrame:UnregisterAllEvents() end
+  if keyFrame then keyFrame:SetScript("OnUpdate", nil) end
   local L = {}
   local function add(t) L[#L + 1] = t end
   local _, build = GetBuildInfo()

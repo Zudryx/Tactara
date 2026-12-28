@@ -220,42 +220,71 @@ local function HealthArg(c)
 end
 
 ---------------------------------------------------------------------------
--- How close your target is. A Hunter's shots need about 8 yards; from 5 yards
--- in it's melee. The game says for each spell whether the target is in its
--- range, so a melee spell tells whether it's close.
+-- How close your target is, for a Hunter. Shots need about 8 yards; from 5
+-- yards in it's melee. Auto Shot decides: the game says whether it reaches
+-- (Blizzard's own bars ask the same), and when it does you aren't in melee.
+-- When it doesn't, the target is too close or too far, and a melee spell
+-- tells which. Those aren't all to be believed (reported: Raptor Strike
+-- suggested before the shots, at range), so one only counts once it has said
+-- "out of range" while Auto Shot reached. The game's own "Target too close"
+-- error counts too.
 ---------------------------------------------------------------------------
 
-local MELEE_SPELLS = { HUNTER = { "Raptor Strike", "Wing Clip", "Mongoose Bite", "Strider Kick", "Counterattack" } }
+local MELEE_SPELLS = { "Raptor Strike", "Wing Clip", "Mongoose Bite", "Strider Kick", "Counterattack" }
 local AT_YOUR_FEET = { ["Immolation Trap"] = true, ["Explosive Trap"] = true }     -- no range, but only good up close
-local AUTO_ATTACK = 6603
+local AUTO_SHOT = 75
+local tellsNear = {}        -- [melee spell] = true: it can tell near from far, false: it can't
+local saidTooClose = false  -- the game said so, and nothing has changed since
+ns.MELEE_SPELLS = MELEE_SPELLS
 
-local function PlayerClass()
+local function IsHunter()
   local ok, _, class = pcall(UnitClass, "player")
-  return ok and class or nil
+  return ok and class == "HUNTER"
+end
+ns.IsHunter = IsHunter
+
+-- true / false, or nil when there's no target, the game won't say or it
+-- can't be told
+function ns.TargetClose()
+  if not IsHunter() then return nil end
+  local shoots = ns.IconInRange(AUTO_SHOT)
+  if shoots == nil then return nil end
+  for _, name in ipairs(MELEE_SPELLS) do
+    local r = ns.IconInRange(ns.Locale and ns.Locale.Spell(name) or name)
+    if shoots then
+      if r == false then tellsNear[name] = tellsNear[name] == nil and true or tellsNear[name]
+      elseif r == true then tellsNear[name] = false end
+    elseif r ~= nil and tellsNear[name] then
+      return r
+    end
+  end
+  if shoots then saidTooClose = false return false end
+  if saidTooClose then return true end
+  return nil
 end
 
--- true / false, or nil when there's no target or the game won't say
-function ns.TargetClose()
-  for _, name in ipairs(MELEE_SPELLS[PlayerClass()] or {}) do
-    local r = ns.IconInRange(ns.Locale and ns.Locale.Spell(name) or name)
-    if r ~= nil then return r end
-  end
-  return ns.IconInRange(AUTO_ATTACK)
+-- The game's red error text, and a new target.
+function ns.NoteTooClose(message)
+  if message == nil then saidTooClose = false return end
+  if ns.IsSecret(message) or not SPELL_FAILED_TOO_CLOSE then return end
+  if message == SPELL_FAILED_TOO_CLOSE then saidTooClose = true end
 end
 
 -- For a Hunter, who has spells for both: can this one reach the target from
 -- here? "ok" (or can't tell), "far" (out of range), "close" (too close for it).
+local IsMeleeSpell
 local function Reach(spell)
-  if PlayerClass() ~= "HUNTER" then return "ok" end
+  if not IsHunter() then return "ok" end
   local english = ns.Locale and ns.Locale.English(spell) or spell
-  if AT_YOUR_FEET[english] then return ns.TargetClose() == false and "far" or "ok" end
+  local close = ns.TargetClose()
+  if AT_YOUR_FEET[english] or IsMeleeSpell(spell) then return close == false and "far" or "ok" end
   if ns.IconInRange(spell) ~= false then return "ok" end
-  return ns.TargetClose() and "close" or "far"
+  return close and "close" or "far"
 end
 
-local function IsMeleeSpell(spell)
+function IsMeleeSpell(spell)
   local english = ns.Locale and ns.Locale.English(spell) or spell
-  for _, name in ipairs(MELEE_SPELLS[PlayerClass()] or {}) do if name == english then return true end end
+  for _, name in ipairs(MELEE_SPELLS) do if name == english then return true end end
   return false
 end
 
@@ -536,16 +565,32 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
         -- (a new character with two spells). The next attack, dimmed; never a
         -- buff you have as if you needed it (a level 4 Hunter was told to
         -- cast Aspect of the Monkey until Arcane Shot at level 6)
-        local pick
-        for _, e in ipairs(comp.priority) do if not IsPrep(e) then pick = e break end end
-        pick = pick or comp.priority[1]
+        local pick, melee
+        for _, e in ipairs(comp.priority) do
+          if not IsPrep(e) then
+            if not (IsHunter() and IsMeleeSpell(e.spell)) then pick = e break end
+            melee = melee or e                -- a Hunter's shots first: that's where you stand
+          end
+        end
+        pick = pick or melee or comp.priority[1]
         q[1] = pick.spell
         topEntry = { spell = pick.spell, live = pick.live, idle = true }
       end
     end
   elseif #comp.steps > 0 then
     local i = ClampIdx(comp)
-    q[#q + 1] = ns.PickForStep(comp, i)
+    local pick = ns.PickForStep(comp, i)
+    -- a Hunter's step that can't reach (melee at range, a shot up close) is a
+    -- press that does nothing: show the next one that does something
+    for _ = 2, #comp.steps do
+      if not pick or Reach(pick) == "ok" then break end
+      local after = ns.NextStepIdx(comp, i)
+      local p = ns.PickForStep(comp, after)
+      if not p then break end
+      i, pick = after, p
+    end
+    if pick and Reach(pick) ~= "ok" then i = ClampIdx(comp); pick = ns.PickForStep(comp, i) end
+    q[#q + 1] = pick
     local seen = { [i] = true }
     for _ = 1, n + #comp.steps do
       if #q >= n then break end
@@ -1039,6 +1084,7 @@ for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELL_UPDATE_COOLDOWN", "SPELL_UP
   Reg(e)
 end
 Reg("UNIT_SPELLCAST_SUCCEEDED", "player")
+Reg("UI_ERROR_MESSAGE")      -- "Target too close"
 
 f:SetScript("OnEvent", function(self, event, ...)
   if event == "UNIT_SPELLCAST_SUCCEEDED" then
@@ -1046,10 +1092,16 @@ f:SetScript("OnEvent", function(self, event, ...)
     ns.OnPlayerCast(spellID)
     return
   end
+  if event == "UI_ERROR_MESSAGE" then
+    local _, message = ...
+    ns.NoteTooClose(message or "")
+    return
+  end
   if event == "ACTIONBAR_SLOT_CHANGED" or event == "ACTIONBAR_PAGE_CHANGED" or event == "UPDATE_BONUS_ACTIONBAR"
     or event == "UPDATE_SHAPESHIFT_FORM" or event == "PLAYER_ENTERING_WORLD" or event == "ACTIONBAR_HIDEGRID" then
     mapDirty = true    -- stance changes swap the warrior's main bar page
   end
+  if event == "PLAYER_TARGET_CHANGED" then ns.NoteTooClose(nil) end
   if ns.loggedIn then ns.HelperRefresh() end
 end)
 

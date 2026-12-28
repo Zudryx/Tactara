@@ -4007,12 +4007,16 @@ do
     affecting = UnitAffectingCombat, exists = UnitExists, plates = nameplates }
   nameplates = 0
   UnitExists = function(u) if u == "pet" then return true end return saved.exists(u) end
-  local yards, hidden = 20, false
+  local yards, hidden, lies = 20, false, nil
   local MELEE = { ["Raptor Strike"] = true, ["Wing Clip"] = true, ["Mongoose Bite"] = true, ["Strider Kick"] = true, ["Counterattack"] = true, [6603] = true }
   local SHOTS = { ["Arcane Shot"] = true, ["Serpent Sting"] = true, ["Aimed Shot"] = true, ["Multi-Shot"] = true, ["Sniper Shot"] = true, ["Summon Hawk"] = true }
   C_Spell.IsSpellInRange = function(s)
     if hidden then return nil end
-    if MELEE[s] then return yards <= 5 end
+    if s == 75 then return yards >= 8 and yards <= 35 end
+    if MELEE[s] then
+      if lies == "always" then return true elseif lies == "never" then return nil end
+      return yards <= 5
+    end
     if SHOTS[s] then return yards >= 8 and yards <= 35 end
     if s == "Hunter's Mark" then return yards <= 100 end
   end
@@ -4050,7 +4054,7 @@ do
     for level = 4, 5 do
       at(name, level)
       local s, e, why = top()
-      check(s == "Raptor Strike" and e.idle and why == "Raptor Strike: once your target is close", name .. " " .. level .. ", sting and aspect up: nothing to press: " .. tostring(why))
+      check(s == "Serpent Sting" and e.idle and why == "Serpent Sting: it's on the target, nothing else to press yet", name .. " " .. level .. ", sting and aspect up: nothing to press: " .. tostring(why))
       check(ns.HelperPick() == nil, "so nothing glows on the bars")
       targetAuras["Serpent Sting"] = nil
       check(top() == "Serpent Sting" and ns.HelperPick() == "Serpent Sting", "the sting ran out: put it back")
@@ -4086,6 +4090,54 @@ do
   check(first == "Rapid Fire" and SHOTS[top()], "Survival on the way in: shots: " .. tostring(top()))
   yards = 2
   check(top() == "Strider Kick" or top() == "Raptor Strike", "and in melee: melee: " .. tostring(top()))
+  yards = 20
+  -- reported in test 131: Raptor Strike first, at range. Whatever the game says
+  -- about a melee spell, Auto Shot reaching means you aren't in melee.
+  for _, how in ipairs({ "always", "never" }) do
+    lies = how
+    for _, name in ipairs({ BM, SV }) do
+      at(name, 24)
+      for _, y in ipairs({ 20, 34, 8 }) do
+        yards = y
+        check(SHOTS[top()], name .. ", Raptor Strike's range is " .. how .. " true, " .. y .. " yards: a shot, not " .. tostring(top()))
+      end
+    end
+    at(BM, 24); yards = 60
+    check(top() ~= "Raptor Strike", how .. ": nor from far away: " .. tostring(top()))
+    -- the game's own error settles it, until a shot reaches again
+    yards = 3
+    check(top() ~= "Raptor Strike", how .. ": up close, nothing says so")
+    SPELL_FAILED_TOO_CLOSE = "Target too close"
+    ns.NoteTooClose("Out of range."); check(ns.TargetClose() == nil, "another error says nothing")
+    ns.NoteTooClose("Target too close")
+    check(top() == "Raptor Strike", how .. ": \"Target too close\": Raptor Strike: " .. tostring(top()))
+    yards = 12; check(SHOTS[top()], "room again: shoot")
+    yards = 3; check(ns.TargetClose() == nil, "and the old error doesn't count anymore")
+    ns.NoteTooClose("Target too close"); ns.NoteTooClose(nil)
+    check(ns.TargetClose() == nil, "nor on a new target")
+    yards = 20
+  end
+  lies = nil
+  -- right after a press the glow follows the key: not to a melee step at range
+  at(BM, 8)
+  for i = 1, #comp.steps do
+    ns.HelperSync({ GetAttribute = function(_, k) if k == "idx" then return i end end }); yards = 20
+    local s = ns.HelperQueue(1)[1]
+    check(s ~= "Raptor Strike", "step " .. i .. " of the key, at range: " .. tostring(s))
+    yards = 3; ns.NoteTooClose("Target too close")
+    s = ns.HelperQueue(1)[1]
+    check(s == "Raptor Strike" or s == "Hunter's Mark", "and up close: " .. tostring(s))
+  end
+  yards = 20; ns.HelperSync(ns.mainButton); ns.HelperReset()
+  at(BM, 3); check(select(3, top()) == "Raptor Strike: once your target is close" and select(2, top()).idle, "level 3 at range: only Raptor Strike, dimmed")
+  -- the recorder writes range changes down for a Hunter
+  at(BM, 24)
+  C_Spell.IsAutoRepeatSpell = C_Spell.IsAutoRepeatSpell or function() return true end
+  ns.KeyProbe.Start(); ns.KeyProbe.Range(); ns.KeyProbe.Range(); yards = 3; ns.KeyProbe.Range()
+  local shownText; local realShow = ns.ShowCopyText; ns.ShowCopyText = function(_, x) shownText = x end
+  ns.KeyProbe.Stop(); ns.ShowCopyText = realShow
+  local n = select(2, (shownText or ""):gsub("RANGE in range: Auto Shot", ""))
+  check(n == 2 and shownText:find("Auto Shot yes") and shownText:find("Auto Shot no") and shownText:find("Auto Attack"), "/tac probe key: range written down when it changes: " .. n)
   yards = 20
   -- the key: melee has steps of its own, and so do Survival's shots
   for name, want in pairs({ [BM] = "Raptor Strike", [MM] = "Raptor Strike", [SV] = "Arcane Shot" }) do
