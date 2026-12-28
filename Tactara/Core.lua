@@ -255,6 +255,14 @@ function ns.FormActive(name)
   return nil
 end
 
+-- In a fight. The game can hide your buffs a moment before (and after) it
+-- locks addons, so either sign counts.
+function ns.InFight()
+  if InCombatLockdown() then return true end
+  local ok, fighting = pcall(function() return UnitAffectingCombat("player") and true or false end)
+  return ok and fighting == true
+end
+
 -- Does "not there" from the game really mean the buff is gone (you clicked it
 -- off, it was dispelled, you died)? Forever hides buffs in combat, and at
 -- times even out of it, so Tactara keeps its own timer from your cast. That
@@ -277,7 +285,7 @@ local function SeesAnyBuff()
 end
 
 function ns.AuraReadable(name)
-  if InCombatLockdown() then return false end
+  if ns.InFight() then return false end
   if C_Secrets and C_Secrets.ShouldSpellAuraBeSecret then
     local english = ns.Locale and ns.Locale.English(name) or name
     local id = ns.Locale and ns.Locale.IdFor(english)
@@ -305,6 +313,7 @@ function ns.HasBuff(name)
   end
   if ok and aura ~= nil then
     ns.NoteAuraSeen(aura)
+    if ns.NoteAuraUp then ns.NoteAuraUp(name, aura) end
     local ok2, longEnough = pcall(function()
       local exp = aura.expirationTime
       if not exp or exp == 0 then return true end
@@ -312,8 +321,8 @@ function ns.HasBuff(name)
     end)
     if ok2 then return longEnough and true or false end
   end
-  if ok and ns.AuraReadable(name) then     -- the game shows buffs right now: it's gone
-    if ns.ForgetTracked then ns.ForgetTracked("player", name) end
+  if ok and ns.AuraGone(name) then         -- the game shows buffs right now: it's gone
+    ns.ForgetTracked("player", name)
     return false
   end
   if mine then return mine >= ns.BUFF_REFRESH_SECONDS end   -- our own timer from your cast
@@ -494,6 +503,7 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     ns.SyncKeyDown()
     return
   elseif event == "UNIT_AURA" then
+    ns.ScanBuffs()
     if ns.usesBuffChecks and not InCombatLockdown() then ns.RequestRebuild("aura", 0.5) end
     return
   elseif event == "PLAYER_LEVEL_UP" then

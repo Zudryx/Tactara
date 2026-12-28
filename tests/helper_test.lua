@@ -193,6 +193,7 @@ C_UnitAuras.GetAuraDataBySpellName = function(unit, name, filter)
   local t = (unit == "player") and playerAuras or targetAuras
   local a = t[name]
   if a == "hidden" then error("secret value") end
+  if type(a) == "table" and a.name == nil then a.name = name end      -- the game always gives it
   return a
 end
 
@@ -3410,6 +3411,7 @@ name: after test
   ns.TrackCast("Frost Armor")
   check(ns.CheckLive({ kind = "missing", arg = "Frost Armor" }) == false, "in a fight: Tactara's timer says it's up")
   inCombat = false
+  now = now + 5
   check(texts(R.AfterFightList(frost)) == "", "the game hasn't shown a buff this session: the timer still wins")
   playerAuras["Arcane Intellect"] = { name = "Arcane Intellect", expirationTime = now + 1700, duration = 1800 }
   ns.BuffTimeLeft("Arcane Intellect")
@@ -3421,6 +3423,8 @@ name: after test
   check(ns.HasBuff("Frost Armor") == false, "and the opener puts it back up")
   hasTarget = false
   ns.TrackCast("Frost Armor")
+  check(ns.CheckLive({ kind = "missing", arg = "Frost Armor" }) == false, "cast this very moment and not showing yet: up")
+  now = now + 5
   C_Secrets = { ShouldSpellAuraBeSecret = function() return true end }
   check(texts(R.AfterFightList(frost)) == "", "the game says it hides that buff: the timer")
   C_Secrets = { ShouldSpellAuraBeSecret = function() return false end }
@@ -3447,6 +3451,59 @@ name: after test
   check(ns.TrackedRemaining("player", "Aspect of the Hawk") == nil, "switch to Cheetah: Hawk is gone")
   ns.TrackCast("Ice Armor"); ns.TrackCast("Mage Armor")
   check(ns.TrackedRemaining("player", "Ice Armor") == nil, "Mage Armor ends Ice Armor")
+
+  -- a buff you had before you logged in (reported: a low-level Hunter's helper
+  -- stuck on Aspect of the Monkey with the aspect on). In a fight the game
+  -- hides it, so Tactara remembers it from before the fight.
+  do
+    local M, H = { kind = "missing", arg = "Aspect of the Monkey" }, { kind = "missing", arg = "Aspect of the Hawk" }
+    local A = "Aspect of the Monkey"
+    local affecting, fighting = UnitAffectingCombat, false
+    UnitAffectingCombat = function() return fighting end
+    local rot = ns.Parse("[priority]\n/cast Aspect of the Hawk @missing Aspect of the Hawk\n/cast Aspect of the Monkey @missing Aspect of the Monkey\n/cast Battle Shout @missing Battle Shout")
+    local function login()          -- nothing known, as after logging in
+      now = now + 20000
+      for k in pairs(playerAuras) do playerAuras[k] = nil end
+      ns.ForgetTracked("player", A); ns.auraLookupsWork = nil
+    end
+    local function fight(on) fighting, inCombat = on, on end
+    login(); playerAuras[A] = { expirationTime = 0, duration = 0 }
+    ns.SetTrackedSpells(rot)        -- the rotation is built at login: buffs are looked at then
+    playerAuras[A] = nil; fight(true)
+    check(ns.CheckLive(M) == false, "on since before the login, hidden in the fight: not suggested")
+    now = now + 8000
+    check(ns.CheckLive(M) ~= true, "nor after hours without a break")
+    fight(false)
+    -- the fight starts: the game hides buffs just before it locks addons
+    login(); playerAuras[A] = { expirationTime = 0, duration = 0 }; ns.ScanBuffs()
+    playerAuras[A] = nil; fighting = true
+    check(ns.CheckLive(M) == false, "hidden the moment the fight starts: still up")
+    ns.ScanBuffs(); inCombat = true
+    check(ns.CheckLive(M) == false, "and during it")
+    -- another aspect in the fight: this one is gone, and that's known
+    ns.TrackCast("Aspect of the Hawk")
+    check(ns.CheckLive(H) == false and ns.CheckLive(M) == true, "Hawk instead: Monkey is off")
+    fight(false)
+    -- taken off before the fight, while the game shows buffs: asked for in it
+    login(); playerAuras[A] = { expirationTime = 0, duration = 0 }; ns.ScanBuffs()
+    now = now + 10; playerAuras[A] = nil; ns.ScanBuffs(); fight(true)
+    check(ns.CheckLive(M) == true, "taken off before the fight: suggested")
+    ns.TrackCast(A)
+    check(ns.CheckLive(M) == false, "cast it: done")
+    fight(false)
+    -- the game never showed a thing: no telling, so no asking forever
+    login(); ns.TrackCast(A); now = now + 8000; fight(true)
+    check(ns.CheckLive(M) == nil and ns.BuffTimeLeft(A) == nil, "nothing known about an aspect in a fight: can't tell")
+    check(ns.CheckLive({ kind = "missing", arg = "Battle Shout" }) == true, "a shout is asked for: one cast settles it")
+    fight(false)
+    -- with an end: the time the game gave counts on
+    login(); playerAuras["Battle Shout"] = { expirationTime = now + 40, duration = 120 }; ns.ScanBuffs()
+    playerAuras["Battle Shout"] = nil; fight(true)
+    check(ns.CheckLive({ kind = "missing", arg = "Battle Shout" }) == false, "40 seconds left when the fight starts: up")
+    now = now + 39
+    check(ns.CheckLive({ kind = "missing", arg = "Battle Shout" }) == true, "and running out 39 seconds later")
+    fight(false); login(); UnitAffectingCombat = affecting
+  end
 
   -- every class: what each built-in rotation keeps up is checked before and after
   GetInventoryItemID = function(_, slot) if slot == 16 then return 1002 end end

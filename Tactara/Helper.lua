@@ -140,7 +140,7 @@ local function AuraMissing(unit, name, filter)
     okAPI, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, unit, name, filter)
   end
   if okAPI and aura ~= nil then
-    if unit == "player" then ns.NoteAuraSeen(aura) end
+    if unit == "player" then ns.NoteAuraSeen(aura); ns.NoteAuraUp(name, aura) end
     pcall(function() ns.LearnDuration(name, aura.duration) end)
     local okT, expiring = pcall(function()
       local exp = aura.expirationTime
@@ -148,11 +148,14 @@ local function AuraMissing(unit, name, filter)
     end)
     return okT and expiring or false
   end
-  if okAPI and unit == "player" and ns.AuraReadable(name) then
+  if okAPI and unit == "player" and ns.AuraGone(name) then
     ns.ForgetTracked("player", name)         -- clicked off, dispelled or died: it's gone
     return true
   end
-  if mine then return mine < REFRESH end     -- our timer says it's up
+  if mine then                               -- our timer says it's up
+    return mine < REFRESH and not (unit == "player" and ns.BuffDuration(name) == math.huge)
+  end
+  if unit == "player" and ns.BuffUnknown(name) then return nil end      -- hidden, and it may well be up
   if okAPI then return true end              -- game says no, and we didn't cast it
   return nil                                 -- game hides it and we have no timer
 end
@@ -169,6 +172,7 @@ function ns.BuffTimeLeft(name)
   end
   if okAPI and aura ~= nil then
     ns.NoteAuraSeen(aura)
+    ns.NoteAuraUp(name, aura)
     local ok, left, full = pcall(function()
       local exp, dur = aura.expirationTime, aura.duration
       if not exp or exp == 0 then return math.huge, math.huge end
@@ -177,12 +181,13 @@ function ns.BuffTimeLeft(name)
     end)
     if ok then return left, full or ns.BuffDuration(name) end
   end
-  if okAPI and ns.AuraReadable(name) then
+  if okAPI and ns.AuraGone(name) then
     ns.ForgetTracked("player", name)
     return 0, ns.BuffDuration(name)
   end
   local mine = ns.TrackedRemaining("player", name)
   if mine then return math.max(0, mine), ns.BuffDuration(name) end
+  if ns.BuffUnknown(name) then return nil end
   if okAPI then return 0, ns.BuffDuration(name) end
   return nil
 end

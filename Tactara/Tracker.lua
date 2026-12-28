@@ -8,7 +8,9 @@
 -- you cast a spell the rotation checks with @missing / @nodebuff / @ifmissing
 -- (Battle Shout, Rend, Thunder Clap, ...), Tactara starts its own countdown.
 -- If the game does answer, its answer wins and teaches Tactara the real
--- duration for next time.
+-- duration for next time. Out of a fight it's also how Tactara knows about
+-- buffs you didn't cast this session (an aspect from before you logged in):
+-- they get a countdown too, for when the fight starts and they're hidden.
 
 local ADDON, ns = ...
 
@@ -68,6 +70,9 @@ local FALLBACK = { player = 60, target = 15 }
 local tracked = { player = {}, target = {} }   -- [key][spell] = expires (GetTime)
 local learned = {}                              -- [spell] = seconds
 local watch = {}                                -- [spell] = "player" / "target"
+local gone = {}                                 -- [spell] = true: the game said this buff isn't on you
+local castAt = {}                               -- [spell] = when you last cast it (GetTime)
+local JUST_CAST = 1.5                           -- a new buff can take a moment to show up
 
 -- Which spells to time: anything the rotation checks as a buff or debuff.
 function ns.SetTrackedSpells(rot)
@@ -84,6 +89,7 @@ function ns.SetTrackedSpells(rot)
       end
     end
   end
+  ns.ScanBuffs()
 end
 
 local function TargetKey()
@@ -204,12 +210,16 @@ ns.EXCLUSIVE_BUFFS = EXCLUSIVE
 local function EndOthers(spellName)
   local english = ns.Locale and ns.Locale.English(spellName) or spellName
   local g = groupOf[english]
+  if not g then return end
+  tracked.player.me = tracked.player.me or {}
   local bucket = tracked.player.me
-  if not (g and bucket) then return end
   for _, name in ipairs(g) do
     if name ~= english then
-      bucket[name] = nil
-      if ns.Locale then bucket[ns.Locale.Spell(name)] = nil end
+      bucket[name], gone[name] = nil, true
+      if ns.Locale then
+        local here = ns.Locale.Spell(name)
+        if here then bucket[here], gone[here] = nil, true end
+      end
     end
   end
 end
@@ -225,6 +235,7 @@ function ns.TrackCast(spellName)
   if kind == "player" then
     tracked.player.me = tracked.player.me or {}
     bucket = tracked.player.me
+    gone[spellName], castAt[spellName] = nil, GetTime()
   else
     local key = TargetKey()
     if ns.IsSecret(key) then key = "current target" end
@@ -257,8 +268,62 @@ end
 -- The game says it's gone (you clicked it off, it was dispelled): drop our timer.
 function ns.ForgetTracked(unit, spell)
   local bucket
-  if unit == "player" then bucket = tracked.player.me else bucket = tracked.target[TargetKey()] end
+  if unit == "player" then
+    bucket = tracked.player.me
+    gone[spell] = true
+  else
+    bucket = tracked.target[TargetKey()]
+  end
   if bucket then bucket[spell] = nil end
+end
+
+-- The game shows this buff on you: count down from what it says, so Tactara
+-- still knows in a fight, when the game hides it. No end = until you change it.
+function ns.NoteAuraUp(spell, aura)
+  if watch[spell] ~= "player" or aura == nil then return end
+  local ok, exp = pcall(function()
+    local e = aura.expirationTime
+    if ns.IsSecret(e) then return nil end
+    return tonumber(e) or 0
+  end)
+  if not ok then return end
+  gone[spell] = nil
+  if exp == nil or exp == 0 then
+    if exp == nil and ns.BuffDuration(spell) ~= math.huge then return end     -- no telling how long
+    exp = GetTime() + 7200
+  end
+  tracked.player.me = tracked.player.me or {}
+  tracked.player.me[spell] = exp
+end
+
+-- Is "not there" from the game the truth about this buff on you? It has to be
+-- showing buffs (ns.AuraReadable), and you can't have cast it just now.
+function ns.AuraGone(spell)
+  if castAt[spell] and GetTime() - castAt[spell] < JUST_CAST then return false end
+  return ns.AuraReadable(spell) and true or false
+end
+
+-- A buff that stays until you change it (an aspect, an aura), in a fight, that
+-- Tactara knows nothing about: you may well have it. Asking for it would never
+-- end, so the answer is "can't tell". Others get asked for: one cast settles it.
+function ns.BuffUnknown(spell)
+  return ns.InFight() and not gone[spell] and ns.BuffDuration(spell) == math.huge
+end
+
+-- Out of a fight: look at every buff the rotation checks, while the game shows them.
+function ns.ScanBuffs()
+  if ns.InFight() or not (C_UnitAuras and C_UnitAuras.GetAuraDataBySpellName) then return end
+  for spell, kind in pairs(watch) do
+    if kind == "player" then
+      local ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, "player", spell, "HELPFUL")
+      if ok and aura ~= nil then
+        ns.NoteAuraSeen(aura)
+        ns.NoteAuraUp(spell, aura)
+      elseif ok and ns.AuraGone(spell) then
+        ns.ForgetTracked("player", spell)
+      end
+    end
+  end
 end
 
 -- If we can't tell targets apart, a new target means unknown debuffs.

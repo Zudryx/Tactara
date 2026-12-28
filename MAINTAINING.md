@@ -30,6 +30,7 @@ Write rotations in our own format and our own words. Never copy guide text into 
 - Sections: `[keypress]`, `[opener]`, `[loop]`, `[aoe]`, `[priority]`, `[interrupt]`, `[defensive]`. The format is in `Tactara/README.md` and at the top of `Tactara/Parser.lua`.
 - `tree:` = the talent tree's name. `weapon:` = two-hand / dual / shield. New talent trees need their signature talents added to `TREE_SIGNATURES` in `Tactara/Build.lua`.
 - Buffs and debuffs used with `@missing` / `@nodebuff` need a duration in `DEFAULT_DURATIONS` in `Tactara/Tracker.lua`.
+- In a fight the game hides your buffs, so the answer comes from `Tactara/Tracker.lua`: a countdown from your cast, or from what the game showed before the fight (`ns.ScanBuffs`, `ns.NoteAuraUp`). "Not there" only counts out of a fight (`ns.AuraGone`, `ns.InFight`), and an aspect or aura Tactara knows nothing about is "can't tell", never "missing": a suggestion like that would never go away. `/tac probe reminders` shows what each check answers and why.
 - Keep stuns and crowd control commented out (`# /cast ...`) unless the guide treats them as part of the normal rotation.
 
 ## 3. Test
