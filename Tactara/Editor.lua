@@ -41,7 +41,7 @@ local HELP_LINES = {
   "@ifmissing Buff   only cast if that buff is missing",
   "@if Spell / @unless Spell   only if you do / don't know a spell",
   "@missing Buff  @nodebuff Debuff  @enemies 3  @health 35  (live checks)",
-  "@creature Undead, Demon  @nopet  @combo 4  (live checks)",
+  "@creature Undead, Demon  @nopet  @combo 4  @melee  (live checks)",
   "tree: Arms   weapon: two-hand / dual / shield   (auto-pick)",
   "prefer: Talent, Talent   (pick between rotations on the same tree)",
   "# comment",

@@ -15,9 +15,14 @@
 --   * Survival is a melee spec: Strider Kick, Expose Prey (Mongoose Bite
 --     without a dodge) and Lacerating Strikes.
 --
--- Every press sends your pet and keeps Auto Shot going. Raptor Strike is the
--- last fallback in each step, so when something reaches you the key fights
--- in melee instead of doing nothing. Spells you haven't learned are skipped.
+-- Every press sends your pet and keeps Auto Shot going. Spells you haven't
+-- learned are skipped.
+--
+-- Shots need about 8 yards; within 5 it's melee (Icy Veins' leveling guides:
+-- shoot until it reaches you, then Raptor Strike). The key can't see how far
+-- away your target is, and a skill that can't go off ends its press, so the
+-- melee attacks have steps of their own: at range they pass, and up close the
+-- shots do. The helper does see it (@melee, and ns.TargetClose in Helper.lua).
 
 local ADDON, ns = ...
 
@@ -71,6 +76,9 @@ notes: Pet first: Hunter's Mark, send the pet, Serpent Sting, then Summon Hawk /
     /cast Arcane Shot
     /cast Multi-Shot
     /cast Raptor Strike
+2x /cast Raptor Strike
+1x /cast Mongoose Bite
+    /cast Raptor Strike
 
 [aoe]
 3x /cast Multi-Shot
@@ -84,12 +92,17 @@ notes: Pet first: Hunter's Mark, send the pet, Serpent Sting, then Summon Hawk /
     /cast Arcane Shot
     /cast Aimed Shot
     /cast Raptor Strike
+1x /cast Raptor Strike
 
 [priority]
 /cast Call Pet @nopet
 /cast Aspect of the Hawk @missing Aspect of the Hawk
 /cast Aspect of the Monkey @missing Aspect of the Monkey @unless Aspect of the Hawk
 /cast Trueshot Aura @missing Trueshot Aura
+# Something reached you: too close to shoot.
+/cast Mongoose Bite @melee
+/cast Raptor Strike @melee
+/cast Wing Clip @melee @nodebuff Wing Clip
 /cast Hunter's Mark @nodebuff Hunter's Mark
 /cast Bestial Wrath
 /cast Rapid Fire
@@ -158,6 +171,9 @@ notes: Ranged: Aspect of the Hawk and Trueshot Aura up, Hunter's Mark and Serpen
 1x /cast Serpent Sting
     /cast Arcane Shot
     /cast Raptor Strike
+2x /cast Raptor Strike
+1x /cast Mongoose Bite
+    /cast Raptor Strike
 
 [aoe]
 3x /cast Multi-Shot
@@ -169,12 +185,17 @@ notes: Ranged: Aspect of the Hawk and Trueshot Aura up, Hunter's Mark and Serpen
 2x /cast Aimed Shot
     /cast Arcane Shot
     /cast Raptor Strike
+1x /cast Raptor Strike
 
 [priority]
 /cast Call Pet @nopet @unless Lone Wolf
 /cast Aspect of the Hawk @missing Aspect of the Hawk
 /cast Aspect of the Monkey @missing Aspect of the Monkey @unless Aspect of the Hawk
 /cast Trueshot Aura @missing Trueshot Aura
+# Something reached you: too close to shoot.
+/cast Mongoose Bite @melee
+/cast Raptor Strike @melee
+/cast Wing Clip @melee @nodebuff Wing Clip
 /cast Hunter's Mark @nodebuff Hunter's Mark
 /cast Rapid Fire
 /cast Serpent Sting @nodebuff Serpent Sting
@@ -216,7 +237,7 @@ notes: Melee Hunter: shoot as they come in, then Mongoose Bite, Strider Kick, Ra
     /cast Raptor Strike
     /cast Arcane Shot
 
-# Melee spells come first: at range they fail and the shots behind them fire.
+# Mostly melee, with shots of their own for the way in.
 [loop]
 3x /cast Mongoose Bite
     /cast Strider Kick
@@ -247,6 +268,8 @@ notes: Melee Hunter: shoot as they come in, then Mongoose Bite, Strider Kick, Ra
 1x /cast Serpent Sting
     /cast Raptor Strike
     /cast Arcane Shot
+2x /cast Arcane Shot
+    /cast Raptor Strike
 
 [aoe]
 2x /cast Explosive Trap

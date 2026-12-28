@@ -3999,6 +3999,135 @@ do
     ns.display, ns.helperPopup = saved[1], saved[2], saved[3], saved[4], saved[5], saved[6]
 end
 
+-- A Hunter near and far (reported: stuck on Aspect of the Monkey until Arcane
+-- Shot at level 6, and shots suggested to a Hunter an enemy had reached).
+do
+  local D = dofile("tests/class_data.lua")
+  local saved = { UnitClass = UnitClass, comp = ns.HelperComp, range = C_Spell.IsSpellInRange, combat = inCombat, target = hasTarget,
+    affecting = UnitAffectingCombat, exists = UnitExists, plates = nameplates }
+  nameplates = 0
+  UnitExists = function(u) if u == "pet" then return true end return saved.exists(u) end
+  local yards, hidden = 20, false
+  local MELEE = { ["Raptor Strike"] = true, ["Wing Clip"] = true, ["Mongoose Bite"] = true, ["Strider Kick"] = true, ["Counterattack"] = true, [6603] = true }
+  local SHOTS = { ["Arcane Shot"] = true, ["Serpent Sting"] = true, ["Aimed Shot"] = true, ["Multi-Shot"] = true, ["Sniper Shot"] = true, ["Summon Hawk"] = true }
+  C_Spell.IsSpellInRange = function(s)
+    if hidden then return nil end
+    if MELEE[s] then return yards <= 5 end
+    if SHOTS[s] then return yards >= 8 and yards <= 35 end
+    if s == "Hunter's Mark" then return yards <= 100 end
+  end
+  UnitClass = function() return "Hunter", "HUNTER", 3 end
+  UnitAffectingCombat = function() return inCombat end
+  local comp
+  ns.HelperComp = function() return comp end
+  local function at(name, level)
+    local known = {}
+    for _, e in ipairs(D.BY_LEVEL.HUNTER) do if e[1] <= level then known[e[2]] = true end end
+    for _, e in ipairs(D.TALENTS[D.SPEC_OF[name]] or {}) do if e[1] <= level then known[e[2]] = true end end
+    local e = { isKnown = function(s) return known[s] == true end, hasBuff = function() return false end, level = level }
+    inCombat = false
+    for k in pairs(playerAuras) do playerAuras[k] = nil end
+    for k in pairs(targetAuras) do targetAuras[k] = nil end
+    for k in pairs(cooldowns) do cooldowns[k] = nil end
+    for k in pairs(usable) do usable[k] = nil end
+    usable["Mongoose Bite"], usable["Counterattack"] = { false, false }, { false, false }
+    local rot = ns.Parse(ns.GetRotationText(name)); ns.SetTrackedSpells(rot)
+    comp = ns.Compile(rot, "main", e)
+    hasTarget, inCombat, hidden = true, true, false
+    now = now + 20000
+    for _, l in ipairs(comp.priority) do for _, c in ipairs(l.live) do
+      if c.kind == "missing" then playerAuras[c.arg] = { expirationTime = 0, duration = 0 } end
+      if c.kind == "nodebuff" and c.arg ~= "Wing Clip" then targetAuras[c.arg] = { expirationTime = now + 60, duration = 60 } end
+    end end
+  end
+  local function top()
+    local q, _, _, e = ns.HelperQueue(1, true, "priority")
+    return q[1], e, ns.PickReason(e)
+  end
+  local BM, MM, SV = "Hunter - Beast Mastery", "Hunter - Marksmanship", "Hunter - Survival"
+
+  for _, name in ipairs({ BM, MM }) do
+    for level = 4, 5 do
+      at(name, level)
+      local s, e, why = top()
+      check(s == "Raptor Strike" and e.idle and why == "Raptor Strike: once your target is close", name .. " " .. level .. ", sting and aspect up: nothing to press: " .. tostring(why))
+      check(ns.HelperPick() == nil, "so nothing glows on the bars")
+      targetAuras["Serpent Sting"] = nil
+      check(top() == "Serpent Sting" and ns.HelperPick() == "Serpent Sting", "the sting ran out: put it back")
+      yards = 3
+      s, e, why = top()
+      check(s == "Raptor Strike" and not e.idle and why == "Raptor Strike: your target is close", "it reached you: Raptor Strike, not a shot: " .. tostring(why))
+      cooldowns["Raptor Strike"] = { isActive = true, isOnGCD = false, startTime = now, duration = 6 }
+      s, e, why = top()
+      check(s == "Raptor Strike" and e.notReady, "on cooldown: still Raptor Strike, never a shot you're too close for: " .. tostring(s))
+      yards = 20
+    end
+    at(name, 24); usable["Mongoose Bite"] = nil
+    check(SHOTS[top()], "24, at range: shoot: " .. tostring(top()))
+    yards = 4
+    check(top() == "Mongoose Bite", "24, up close after a dodge: Mongoose Bite")
+    usable["Mongoose Bite"] = { false, false }
+    check(top() == "Raptor Strike", "then Raptor Strike")
+    cooldowns["Raptor Strike"] = { isActive = true, isOnGCD = false, startTime = now, duration = 6 }
+    check(top() == "Wing Clip", "then Wing Clip, to get away")
+    targetAuras["Wing Clip"] = { expirationTime = now + 10, duration = 10 }
+    for _, s in ipairs((ns.HelperQueue(6, true, "priority"))) do check(not SHOTS[s], "up close no shot is listed: " .. s) end
+    yards = 7
+    check(SHOTS[top()], "between melee and shooting range: the next shot, shown out of range: " .. tostring(top()))
+    check(select(3, top()):find("out of range"), "and the line says so: " .. tostring(select(3, top())))
+    yards, hidden = 3, true
+    check(SHOTS[top()], "the game hides the range: as before, no melee guess: " .. tostring(top()))
+    yards, hidden = 20, false
+  end
+  at(SV, 40)
+  local first = ns.HelperQueue(1, true, "priority")[1]
+  cooldowns["Rapid Fire"] = { isActive = true, isOnGCD = false, startTime = now, duration = 60 }
+  cooldowns["Summon Hawk"] = cooldowns["Rapid Fire"]
+  check(first == "Rapid Fire" and SHOTS[top()], "Survival on the way in: shots: " .. tostring(top()))
+  yards = 2
+  check(top() == "Strider Kick" or top() == "Raptor Strike", "and in melee: melee: " .. tostring(top()))
+  yards = 20
+  -- the key: melee has steps of its own, and so do Survival's shots
+  for name, want in pairs({ [BM] = "Raptor Strike", [MM] = "Raptor Strike", [SV] = "Arcane Shot" }) do
+    at(name, 30)
+    local n = 0
+    for _, st in ipairs(comp.steps) do if st.spells and st.spells[1] == want then n = n + 1 end end
+    check(n >= 2, name .. ": " .. want .. " has its own steps: " .. n)
+  end
+
+  -- every class, every level: with every buff up, every debuff on and nothing
+  -- else ready, a buff is never suggested as if you needed it
+  C_Spell.IsSpellInRange = function() return true end
+  local real, bad = ns.CheckLive, {}
+  ns.CheckLive = function() return false end
+  for _, class in ipairs({ "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }) do
+    UnitClass = function() return class, class, 1 end
+    for _, r in ipairs(ns.ListRotations(class)) do if r.builtin then
+      for level = 1, 60 do
+        local known = {}
+        for _, e in ipairs(D.BY_LEVEL[class]) do if e[1] <= level then known[e[2]] = true end end
+        for _, e in ipairs(D.TALENTS[D.SPEC_OF[r.name]] or {}) do if e[1] <= level then known[e[2]] = true end end
+        comp = ns.Compile(ns.Parse(ns.GetRotationText(r.name)), "main", { isKnown = function(s) return known[s] == true end, hasBuff = function() return false end, level = level })
+        for _, e in ipairs(comp.priority or {}) do cooldowns[e.spell] = { isActive = true, isOnGCD = false, startTime = now, duration = 60 } end
+        if #(comp.priority or {}) > 0 then
+          local s, e = top()
+          local prep = false
+          for _, l in ipairs(comp.priority) do if l.spell == s then for _, c in ipairs(l.live) do if c.kind == "missing" or c.kind == "nopet" then prep = true end end break end end
+          if prep and not (e and e.idle) then bad[#bad + 1] = r.name .. " " .. level .. " " .. tostring(s) end
+          if e and e.idle and ns.HelperPick() then bad[#bad + 1] = r.name .. " " .. level .. " glows" end
+        end
+      end
+    end end
+  end
+  check(#bad == 0, "nothing to press is never a buff you have: " .. table.concat(bad, ", ", 1, math.min(#bad, 5)))
+  ns.CheckLive = real
+  for k in pairs(playerAuras) do playerAuras[k] = nil end
+  for k in pairs(targetAuras) do targetAuras[k] = nil end
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  for k in pairs(usable) do usable[k] = nil end
+  UnitClass, ns.HelperComp, C_Spell.IsSpellInRange, inCombat, hasTarget, UnitAffectingCombat, UnitExists, nameplates = saved.UnitClass, saved.comp, saved.range, saved.combat, saved.target, saved.affecting, saved.exists, saved.plates
+end
+
 -- Hidden values as the game hands them over: no error, just a value Tactara
 -- may not compare or use as a key. Each check treats it as "can't tell".
 do

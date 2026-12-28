@@ -41,6 +41,7 @@
 --   @creature Undead, Demon      only when the target is one of these creature types
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
+--   @melee                       only when your target is close enough to hit
 
 local ADDON, ns = ...
 ns = ns or {}
@@ -65,10 +66,10 @@ ns.SECTION_ALIASES = SECTION_ALIASES
 
 local KNOWN_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["level"] = true,
   ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
-  ["creature"] = true, ["nopet"] = true, ["combo"] = true }
+  ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["melee"] = true }
 local LIVE_ANN = { ["missing"] = true, ["nodebuff"] = true, ["enemies"] = true, ["health"] = true, ["targethealth"] = true,
-  ["creature"] = true, ["nopet"] = true, ["combo"] = true }
-local NO_ARG_ANN = { ["nopet"] = true }   -- written without a value: "@nopet"
+  ["creature"] = true, ["nopet"] = true, ["combo"] = true, ["melee"] = true }
+local NO_ARG_ANN = { ["nopet"] = true, ["melee"] = true }   -- written without a value: "@nopet", "@melee"
 local SPELL_ANN = { ["if"] = true, ["unless"] = true, ["ifmissing"] = true, ["missing"] = true, ["nodebuff"] = true }
 ns.LIVE_ANN = LIVE_ANN
 

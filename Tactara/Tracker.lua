@@ -43,7 +43,7 @@ local DEFAULT_DURATIONS = {
   -- Hunter (aspects and Trueshot Aura stay until you change them)
   ["Aspect of the Hawk"] = 7200, ["Aspect of the Monkey"] = 7200, ["Aspect of the Beast"] = 7200,
   ["Aspect of the Wild"] = 7200, ["Trueshot Aura"] = 7200,
-  ["Hunter's Mark"] = 120, ["Serpent Sting"] = 15, ["Scorpid Sting"] = 20, ["Viper Sting"] = 8,
+  ["Hunter's Mark"] = 120, ["Wing Clip"] = 10, ["Serpent Sting"] = 15, ["Scorpid Sting"] = 20, ["Viper Sting"] = 8,
   -- Rogue (finishers: average length, since combo points are hidden)
   ["Slice and Dice"] = 15, ["Rupture"] = 12, ["Expose Armor"] = 30,
   -- Priest

@@ -83,7 +83,7 @@ end
 
 local function UpdateIconState(holder, spell)
   -- tint
-  local tint = spell and ns.IconTint(spell) or "none"
+  local tint = spell and (holder.idle and "unusable" or ns.IconTint(spell)) or "none"
   if holder.tint ~= tint then
     holder.tint = tint
     local c = TINTS[tint]
@@ -333,6 +333,7 @@ function ns.UpdateHelperPopup()
   f:Show()
   -- not fighting: normal, see-through or hidden (settings page)
   if not ns.ApplyIdleLook(f, TactaraCharDB.helperIdle) then return end
+  HelperIcon(f, 1).idle = topEntry and topEntry.idle or false      -- nothing to press: dimmed
   for i = 1, slots do SetIcon(HelperIcon(f, i), shown[i]) end
   if pull then f.pullTag:Show() else f.pullTag:Hide() end
   SetIcon(f.interrupt, util.interrupt)

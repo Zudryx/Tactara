@@ -51,6 +51,7 @@ Every class has a rotation for each spec, built from the WoW Forever guides:
 | Druid | Feral (Cat), Feral (Bear), Balance, Restoration |
 
 - **Healers** (Holy Paladin, Discipline and Holy Priest, Restoration Shaman and Druid): the key can't choose who to heal, so these rotations are the solo damage you level with. You heal your group with your own keys. Self-heals still show up as orange suggestions when you're hurt.
+- **Hunters, near and far:** when something gets too close to shoot, the helper switches to Mongoose Bite, Raptor Strike and Wing Clip, and back to your shots once you have room.
 - **Pets** (Hunter, Warlock): every press sends your pet in, and the helper reminds you when your pet is missing.
 - **Rogues and Cat Druids:** the key can't change during a fight, so it mixes about four builders per finisher. The helper reads your combo points: it shows them on its icon (4/5) and picks the finisher the guides call for, with a line underneath saying why ("Slice and Dice: it's down, 2 combo points"). If the game ever hides them, Tactara counts your builders instead and marks the number with ~.
 - **Why this spell:** the line under the helper popup says why its first icon is there ("Rend: missing or running out on the target", "Mortal Strike: off cooldown"). If the game hides what Tactara would need to know, it just says nothing better is ready. Turn it off with `/tac reasons` or on the settings page.
@@ -246,6 +247,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 - `@targethealth 25`: only when your target's health is below 25% (`@targethealth above 80` works too). WoW Forever hides target health from addons, so the game shows the helper's icon by it instead, the same way as `@health`.
 - `@creature Undead, Demon`: only when the target is one of these (Exorcism, Holy Wrath).
 - `@nopet`: only when your pet is missing or dead (Call Pet, summons).
+- `@melee`: only when your target is close enough to hit (for a Hunter's Raptor Strike, say). Skipped when WoW hides the distance.
 - `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders). When the helper picks a line with `@combo`, it says why under its icon.
 - `prefer: Talent, Talent`: when two rotations use the same talent tree (Druid Cat and Bear), auto-pick takes the one whose talents you have more of.
 - `tree: Arms` and `weapon: two-hand` / `dual` / `shield` tell auto-pick when to choose your rotation.

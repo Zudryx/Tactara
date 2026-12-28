@@ -219,8 +219,50 @@ local function HealthArg(c)
   return n, (arg:find("above", 1, true) or arg:find(">", 1, true)) and true or false
 end
 
+---------------------------------------------------------------------------
+-- How close your target is. A Hunter's shots need about 8 yards; from 5 yards
+-- in it's melee. The game says for each spell whether the target is in its
+-- range, so a melee spell tells whether it's close.
+---------------------------------------------------------------------------
+
+local MELEE_SPELLS = { HUNTER = { "Raptor Strike", "Wing Clip", "Mongoose Bite", "Strider Kick", "Counterattack" } }
+local AT_YOUR_FEET = { ["Immolation Trap"] = true, ["Explosive Trap"] = true }     -- no range, but only good up close
+local AUTO_ATTACK = 6603
+
+local function PlayerClass()
+  local ok, _, class = pcall(UnitClass, "player")
+  return ok and class or nil
+end
+
+-- true / false, or nil when there's no target or the game won't say
+function ns.TargetClose()
+  for _, name in ipairs(MELEE_SPELLS[PlayerClass()] or {}) do
+    local r = ns.IconInRange(ns.Locale and ns.Locale.Spell(name) or name)
+    if r ~= nil then return r end
+  end
+  return ns.IconInRange(AUTO_ATTACK)
+end
+
+-- For a Hunter, who has spells for both: can this one reach the target from
+-- here? "ok" (or can't tell), "far" (out of range), "close" (too close for it).
+local function Reach(spell)
+  if PlayerClass() ~= "HUNTER" then return "ok" end
+  local english = ns.Locale and ns.Locale.English(spell) or spell
+  if AT_YOUR_FEET[english] then return ns.TargetClose() == false and "far" or "ok" end
+  if ns.IconInRange(spell) ~= false then return "ok" end
+  return ns.TargetClose() and "close" or "far"
+end
+
+local function IsMeleeSpell(spell)
+  local english = ns.Locale and ns.Locale.English(spell) or spell
+  for _, name in ipairs(MELEE_SPELLS[PlayerClass()] or {}) do if name == english then return true end end
+  return false
+end
+
 function ns.CheckLive(c)
-  if c.kind == "enemies" then
+  if c.kind == "melee" then
+    return ns.TargetClose()
+  elseif c.kind == "enemies" then
     local need = tonumber(c.arg:match("%d+")) or 2
     return ns.CountEnemies() >= need
   elseif c.kind == "missing" then
@@ -368,11 +410,13 @@ end
 ns.LiveOK = LiveOK
 
 -- Up to n spells from the [priority] list, best first: ready ones, then
--- ones only waiting on Rage. Second result: ready lines above the first pick
+-- ones only waiting on Rage, then (Hunter) ones your target is too far away
+-- for. A shot it's too close for isn't listed. Second result: ready lines above the first pick
 -- whose health check only the game can make (Reckless Swings above 60%),
 -- for the game to show over it.
 function ns.PriorityCandidates(comp, n)
   local ready, waiting, seen, gated, readyE, waitingE = {}, {}, {}, {}, {}, {}
+  local far, farE = {}, {}
   for _, e in ipairs(comp.priority or {}) do
     local ok, gate = false, nil
     if not seen[e.spell] then ok, gate = ns.LiveGate(e) end
@@ -382,8 +426,15 @@ function ns.PriorityCandidates(comp, n)
         if u == "yes" or u == "unknown" then gated[#gated + 1] = { spell = e.spell, gate = gate } end
       end
     elseif ok and not OnCooldown(e.spell) then
-      local u = UsableState(e.spell)
-      if u == "yes" or u == "unknown" then
+      local u, reach = UsableState(e.spell), Reach(e.spell)
+      if reach == "close" then
+        seen[e.spell] = true
+      elseif reach == "far" then
+        if u ~= "no" then
+          far[#far + 1], seen[e.spell] = e.spell, true
+          farE[#far] = { spell = e.spell, live = e.live, far = true }
+        end
+      elseif u == "yes" or u == "unknown" then
         ready[#ready + 1] = e.spell
         readyE[#ready] = e
         seen[e.spell] = true
@@ -399,6 +450,7 @@ function ns.PriorityCandidates(comp, n)
   local out, outE = {}, {}
   for i, s in ipairs(ready) do if #out < n then out[#out + 1] = s; outE[#out] = readyE[i] end end
   for i, s in ipairs(waiting) do if #out < n then out[#out + 1] = s; outE[#out] = waitingE[i] end end
+  for i, s in ipairs(far) do if #out < n then out[#out + 1] = s; outE[#out] = farE[i] end end
   return out, gated, outE
 end
 
@@ -419,6 +471,18 @@ end
 
 local function InCombat()
   return InCombatLockdown() or (UnitAffectingCombat and UnitAffectingCombat("player")) or false
+end
+
+-- No checks on this line, or only how close the target is.
+local function OnlyRange(e)
+  for _, c in ipairs(e.live) do if c.kind ~= "melee" then return false end end
+  return true
+end
+
+-- A buff or pet line (@missing, @nopet).
+local function IsPrep(e)
+  for _, c in ipairs(e.live) do if c.kind == "missing" or c.kind == "nopet" then return true end end
+  return false
 end
 
 -- What the helper suggests next: a list of up to n spells, whether the first
@@ -464,10 +528,20 @@ function ns.HelperQueue(n, forDisplay, forceMode, all)
       -- nothing ready: show the first line that applies right now (the next
       -- one off cooldown), not a buff or pet line that isn't needed
       for _, e in ipairs(comp.priority) do
-        if LiveOK(e) and #e.live == 0 then q[1] = e.spell break end
+        if LiveOK(e) and OnlyRange(e) and Reach(e.spell) ~= "close" then q[1] = e.spell break end
       end
-      q[1] = q[1] or comp.priority[1].spell
       topEntry = { spell = q[1], live = {}, notReady = true }
+      if not q[1] then
+        -- nothing to press at all: your buffs are up and your debuffs are on
+        -- (a new character with two spells). The next attack, dimmed; never a
+        -- buff you have as if you needed it (a level 4 Hunter was told to
+        -- cast Aspect of the Monkey until Arcane Shot at level 6)
+        local pick
+        for _, e in ipairs(comp.priority) do if not IsPrep(e) then pick = e break end end
+        pick = pick or comp.priority[1]
+        q[1] = pick.spell
+        topEntry = { spell = pick.spell, live = pick.live, idle = true }
+      end
     end
   elseif #comp.steps > 0 then
     local i = ClampIdx(comp)
@@ -574,6 +648,16 @@ end
 
 function ns.PickReason(entry)
   if not entry or not entry.live then return nil end
+  if entry.idle then                       -- nothing to press: what this one is waiting for
+    local why = "nothing to press yet"
+    for _, c in ipairs(entry.live) do
+      if c.kind == "melee" then why = "once your target is close" break
+      elseif c.kind == "nodebuff" then why = "it's on the target, nothing else to press yet" break
+      elseif c.kind == "missing" then why = "it's up, nothing else to press yet" break end
+    end
+    return entry.spell .. ": " .. why
+  end
+  if entry.far then return entry.spell .. (IsMeleeSpell(entry.spell) and ": once your target is close" or ": out of range") end
   if entry.notReady then return entry.spell .. ": not ready yet" end
   local combo = ns.ComboReason(entry)
   if combo then return combo end
@@ -591,6 +675,8 @@ function ns.PickReason(entry)
       parts[#parts + 1] = "for this kind of target (" .. c.arg .. ")"
     elseif c.kind == "nopet" then
       parts[#parts + 1] = "your pet isn't out"
+    elseif c.kind == "melee" then
+      parts[#parts + 1] = "your target is close"
     elseif c.kind == "health" or c.kind == "targethealth" then
       local pct, above = HealthArg(c)
       parts[#parts + 1] = ("%s health %s %d%%"):format(c.kind == "health" and "your" or "target", above and "above" or "below", pct)
@@ -614,7 +700,8 @@ end
 -- What the bar highlight should point at right now (spell name or nil).
 function ns.HelperPick()
   if not InCombat() and not HasHostileTarget() then return nil end
-  local q = ns.HelperQueue(1)
+  local q, _, _, top = ns.HelperQueue(1)
+  if top and top.idle then return nil end      -- nothing to press, so nothing glows
   return q[1]
 end
 

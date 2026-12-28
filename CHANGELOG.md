@@ -4,7 +4,10 @@ Each `## x.y.z` section becomes the release notes for that version.
 
 ## 0.21.3
 - **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.
-- **Fixed: the helper got stuck on a buff you already had**, like Aspect of the Monkey on a low-level Hunter. WoW Forever hides your buffs in a fight, and Tactara only remembered the ones you had cast since logging in. Now it also remembers the ones it saw on you before the fight, for every class. If it can't tell whether an aspect or aura is on, it moves on to your attacks.
+- **Hunters: the helper switches to melee when something reaches you.** Shots need about 8 yards, so up close it shows Mongoose Bite when it lights up, Raptor Strike and Wing Clip, and no shots you're too close for. Survival shoots on the way in and goes to melee once it's there. The one-button key can't see the distance, so Raptor Strike has steps of its own in it now (and Arcane Shot in Survival's).
+- **Fixed: the helper got stuck on a buff you already had.** A level 4 or 5 Hunter was told to cast Aspect of the Monkey until Arcane Shot at level 6, and a level 1 to 3 Paladin Seal of Righteousness, because there was nothing else to suggest. Now the next attack is shown dimmed, with what it's waiting for, and nothing glows on your bars.
+- **Fixed:** buffs you had before you logged in could count as missing during a fight, when WoW Forever hides them. Tactara remembers the ones it saw on you before the fight now.
+- New for your own rotations: `@melee`, only when your target is close enough to hit.
 - **Fixed:** the handle of the talent planner's level slider sat past the end of its track until you moved it.
 - The landscape has no lighter strips between the trees anymore, and the download is about half the size.
 
