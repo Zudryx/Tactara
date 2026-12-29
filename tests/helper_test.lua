@@ -4238,6 +4238,58 @@ do
     ns.Rebuild("test")
   end
 
+  -- Slice and Dice and Rupture last as long as the combo points they spent
+  do
+    local was = { gcp = GetComboPoints, build = ns.ReadBuild, up = UnitPower }
+    local points, talents = 0, {}
+    GetComboPoints = function() return points end
+    ns.ReadBuild = function() return { talents = { talents = talents } } end
+    local tf = ns.trackerFrame._scripts.OnEvent
+    local function set(n) points = n; tf(ns.trackerFrame, "UNIT_POWER_UPDATE", "player") end
+    ns.SetTrackedSpells(ns.Parse("[priority]\n/cast Slice and Dice @missing Slice and Dice @combo 1\n/cast Rupture @nodebuff Rupture @combo 5"))
+    local function left(unit, s) return ns.TrackedRemaining(unit, s) end
+    set(0)
+    for n, secs in ipairs({ 9, 12, 15, 18, 21 }) do
+      now = now + 5; set(n); ns.TrackCast("Slice and Dice"); set(0)            -- the cast is told first
+      check(left("player", "Slice and Dice") == secs, n .. " points: " .. tostring(left("player", "Slice and Dice")))
+      now = now + 5; set(n); set(0); ns.TrackCast("Slice and Dice")            -- the points are told first
+      check(left("player", "Slice and Dice") == secs, n .. " points, already gone: " .. tostring(left("player", "Slice and Dice")))
+    end
+    now = now + 5; set(5); set(1); ns.TrackCast("Slice and Dice")
+    check(left("player", "Slice and Dice") == 21, "Ruthlessness gives one back: still 5 spent")
+    now = now + 5; set(5); ns.TrackCast("Rupture"); set(0)
+    check(left("target", "Rupture") == 16, "Rupture with 5: 16 sec: " .. tostring(left("target", "Rupture")))
+    talents = { ["Improved Slice and Dice"] = 2, ["Blood Splatter"] = 1 }
+    now = now + 5; set(2); ns.TrackCast("Slice and Dice"); set(0)
+    check(math.abs(left("player", "Slice and Dice") - 15.6) < 0.01, "2 points, Improved Slice and Dice 2/3: 15.6 sec")
+    now = now + 5; set(5); ns.TrackCast("Rupture"); set(0)
+    check(left("target", "Rupture") == 22, "Blood Splatter: 6 more")
+    talents = {}
+    -- another target has no points on it: nothing was spent
+    now = now + 5; set(4); points = 0; tf(ns.trackerFrame, "PLAYER_TARGET_CHANGED"); set(1); ns.TrackCast("Slice and Dice")
+    check(left("player", "Slice and Dice") == 9, "points on the last target don't count: " .. tostring(left("player", "Slice and Dice")))
+    -- a length the game showed once isn't used for the next one
+    ns.LearnDuration("Slice and Dice", 21); now = now + 5; set(1); ns.TrackCast("Slice and Dice")
+    check(left("player", "Slice and Dice") == 9, "the length is never learned")
+    -- the helper: asks for it again when it runs out, not at a fixed time
+    playerAuras["Slice and Dice"] = nil; inCombat = true
+    now = now + 5; set(5); ns.TrackCast("Slice and Dice"); set(2)
+    now = now + 16; check(ns.CheckLive({ kind = "missing", arg = "Slice and Dice" }) == false, "5 points, 16 sec later: still up")
+    now = now + 3; check(ns.CheckLive({ kind = "missing", arg = "Slice and Dice" }) == true, "3 sec later: running out")
+    -- the recorder says how many it took
+    local text; local show = ns.ShowCopyText; ns.ShowCopyText = function(_, x) text = x end
+    local name = C_Spell.GetSpellName; C_Spell.GetSpellName = function(id) return id == 5171 and "Slice and Dice" or name(id) end
+    ns.KeyProbe.Start(); set(2); ns.TrackCast("Slice and Dice"); ns.KeyProbe.Event("UNIT_SPELLCAST_SUCCEEDED", "player", nil, 5171)
+    now = now + 4; inCombat = false; playerAuras["Slice and Dice"] = { expirationTime = now + 8, duration = 12 }
+    ns.KeyProbe.fought = true; ns.KeyProbe.Event("PLAYER_REGEN_ENABLED"); runTimers()
+    check(text and text:find("CAST Slice and Dice (2 combo points, 12.0 sec by Tactara's count)", 1, true)
+      and text:find("Slice and Dice: 8.0 sec left by Tactara's count, in the game: 8.0 sec", 1, true), "in the report: " .. tostring(text))
+    C_Spell.GetSpellName, ns.ShowCopyText = name, show
+    playerAuras["Slice and Dice"] = nil; ns.ForgetTracked("player", "Slice and Dice"); ns.ForgetTracked("target", "Rupture")
+    GetComboPoints, ns.ReadBuild, UnitPower = was.gcp, was.build, was.up
+    ns.Rebuild("test")
+  end
+
   -- the key bar doesn't show a Seal that's still up as the next press
   do
     local real, left = ns.TrackedRemaining, nil

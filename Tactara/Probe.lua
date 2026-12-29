@@ -1365,7 +1365,12 @@ function K.Event(event, ...)
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, id = ...
     K.lastCast, K.casts = GetTime(), K.casts + 1
-    Note("    CAST " .. ProbeSpell(id))
+    local name, f, how = ProbeSpell(id), ns.lastFinisher, ""
+    if f and f.spell == name and f.at == GetTime() then
+      how = (" (%s combo points%s)"):format(tostring(f.points or "?"), f.lasts and (", %.1f sec by Tactara's count"):format(f.lasts) or "")
+      if f.lasts and name == ns.Locale.Spell("Slice and Dice") then K.finisher = f end
+    end
+    Note("    CAST " .. name .. how)
   elseif event == "UNIT_SPELLCAST_FAILED" then
     local _, _, id = ...
     Note("    failed: " .. ProbeSpell(id))
@@ -1387,6 +1392,18 @@ function K.Event(event, ...)
     Note("--- fight ends")
     if K.fought then
       local run = K.run
+      if K.finisher then                         -- was the count right? the game shows it again now
+        C_Timer.After(0.8, function()
+          if not K.on or K.run ~= run then return end
+          local f, game = K.finisher, "not there"
+          local ok, a = pcall(C_UnitAuras.GetAuraDataBySpellName, "player", f.spell, "HELPFUL")
+          if ok and a then
+            local okT, left = pcall(function() return ("%.1f sec"):format(a.expirationTime - GetTime()) end)
+            game = okT and left or "hidden"
+          end
+          Note(("    %s: %.1f sec left by Tactara's count, in the game: %s"):format(f.spell, f.at + f.lasts - GetTime(), game))
+        end)
+      end
       C_Timer.After(1, function() if K.on and K.run == run then K.Stop() end end)
     end
   end
@@ -1442,7 +1459,7 @@ function K.Start()
   end
   for _, e in ipairs(KEY_EVENTS) do pcall(keyFrame.RegisterEvent, keyFrame, e) end
   for _, e in ipairs(KEY_UNIT_EVENTS) do pcall(keyFrame.RegisterUnitEvent, keyFrame, e, "player") end
-  K.lastRange = nil
+  K.lastRange, K.finisher = nil, nil
   local since = 0
   keyFrame:SetScript("OnUpdate", ns.IsHunter() and function(_, elapsed)
     since = since + (elapsed or 0)

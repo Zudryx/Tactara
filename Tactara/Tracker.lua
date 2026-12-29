@@ -44,7 +44,7 @@ local DEFAULT_DURATIONS = {
   ["Aspect of the Hawk"] = 7200, ["Aspect of the Monkey"] = 7200, ["Aspect of the Beast"] = 7200,
   ["Aspect of the Wild"] = 7200, ["Trueshot Aura"] = 7200,
   ["Hunter's Mark"] = 120, ["Wing Clip"] = 10, ["Serpent Sting"] = 15, ["Scorpid Sting"] = 20, ["Viper Sting"] = 8,
-  -- Rogue (finishers: average length, since combo points are hidden)
+  -- Rogue (Slice and Dice and Rupture: only if the points spent aren't known, see BY_POINTS)
   ["Slice and Dice"] = 15, ["Rupture"] = 12, ["Expose Armor"] = 30,
   -- Priest
   ["Power Word: Fortitude"] = 1800, ["Inner Fire"] = 600, ["Divine Spirit"] = 1800, ["Shadowform"] = 7200,
@@ -114,6 +114,30 @@ local function Duration(spell, unitKind)
   return d or FALLBACK[unitKind] or 15
 end
 
+-- Finishers that last longer the more combo points you spend: 9 to 21
+-- seconds and 8 to 16 (rankedboost.com's WoW Forever pages, December 2026).
+local BY_POINTS = {
+  ["Slice and Dice"] = { base = 6, each = 3, talent = "Improved Slice and Dice", percent = 15 },
+  ["Rupture"] = { base = 6, each = 2, talent = "Blood Splatter", seconds = 6 },
+}
+
+local function TalentRank(name)
+  local ok, rank = pcall(function()
+    local t = ns.ReadBuild().talents.talents
+    return t[name] or t[ns.Locale.Spell(name) or name]
+  end)
+  return ok and tonumber(rank) or 0
+end
+
+-- How long this finisher lasts for that many points; nil for other spells.
+function ns.FinisherDuration(spell, points)
+  local f = BY_POINTS[spell] or BY_POINTS[ns.Locale and ns.Locale.English(spell) or spell]
+  if not f or not points or points < 1 then return nil end
+  local d = f.base + f.each * math.min(5, points)
+  local rank = TalentRank(f.talent)
+  return d * (1 + rank * (f.percent or 0) / 100) + rank * (f.seconds or 0)
+end
+
 -- How long this spell lasts on you ("player") or your target ("target").
 function ns.SpellDuration(spell, unitKind)
   return Duration(spell, unitKind)
@@ -129,6 +153,7 @@ end
 
 function ns.LearnDuration(spell, seconds)
   if ns.IsSecret(seconds) then return end
+  if ns.FinisherDuration(spell, 1) then return end        -- another length each time
   local ok, valid = pcall(function() return type(seconds) == "number" and seconds > 1 and seconds < 3600 end)
   if ok and valid then learned[spell] = seconds end
 end
@@ -182,6 +207,22 @@ function ns.IsFinisher(spellName)
   return english ~= nil and FINISHERS[english] == true
 end
 
+-- The points a finisher spent. The cast and the new point count reach
+-- addons separately, in either order, so a drop just now is what it was.
+local seen, dropped, droppedAt = 0, nil, -math.huge
+local JUST_SPENT = 0.6
+function ns.NotePoints(newTarget)
+  local n = ns.ComboPoints()
+  if n < seen and not newTarget then dropped, droppedAt = seen, GetTime() end
+  seen = n
+end
+
+function ns.PointsSpent()
+  if dropped and GetTime() - droppedAt <= JUST_SPENT then return dropped end
+  local n = ns.ComboPoints()
+  return n > 0 and n or seen > 0 and seen or nil
+end
+
 local function CountCombo(spellName)
   if not (BUILDERS[spellName] or FINISHERS[spellName]) then spellName = ns.Locale.English(spellName) end
   if BUILDERS[spellName] then
@@ -232,7 +273,18 @@ end
 -- Called for every successful cast of yours.
 function ns.TrackCast(spellName)
   if not spellName then return end
+  local lasts
+  if ns.IsFinisher(spellName) then
+    pcall(function()
+      local points = ns.PointsSpent()
+      lasts = ns.FinisherDuration(spellName, points)
+      ns.lastFinisher = { spell = spellName, points = points, lasts = lasts, at = GetTime() }   -- for /tac probe key
+    end)
+    dropped = nil                                 -- used: the next finisher has its own
+  end
   CountCombo(spellName)
+  pcall(ns.NotePoints)
+  if ns.IsFinisher(spellName) then dropped = nil end
   pcall(EndOthers, spellName)
   local ok, kind = pcall(function() return watch[spellName] end)
   if not ok or not kind then return end
@@ -247,9 +299,9 @@ function ns.TrackCast(spellName)
     tracked.target[key] = tracked.target[key] or {}
     bucket = tracked.target[key]
   end
-  local d = Duration(spellName, kind)
+  local d = lasts or Duration(spellName, kind)
   bucket[spellName] = GetTime() + d
-  ns.Debug(("tracking %s for %ds"):format(spellName, d))
+  ns.Debug(("tracking %s for %.0fs"):format(spellName, d))
 end
 
 -- Seconds left on our own timer, or nil if we haven't seen it cast.
@@ -336,7 +388,11 @@ local f = CreateFrame("Frame")
 ns.trackerFrame = f
 pcall(f.RegisterEvent, f, "PLAYER_TARGET_CHANGED")
 pcall(f.RegisterEvent, f, "PLAYER_REGEN_ENABLED")
+pcall(f.RegisterUnitEvent, f, "UNIT_POWER_UPDATE", "player")
+pcall(f.RegisterUnitEvent, f, "UNIT_POWER_FREQUENT", "player")
 f:SetScript("OnEvent", function(_, event)
+  if event == "UNIT_POWER_UPDATE" or event == "UNIT_POWER_FREQUENT" then ns.NotePoints() return end
+  pcall(ns.NotePoints, true)                      -- another target: its points aren't spent
   if event == "PLAYER_REGEN_ENABLED" then counted = 0 return end   -- points fade after the fight
   tracked.target["current target"] = nil
 end)
