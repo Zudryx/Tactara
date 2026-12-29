@@ -2,9 +2,11 @@
 -- different speeds, with WoW's /castsequence counted the way Blizzard's
 -- CastSequenceManager.lua does. Skills to keep up (seals, DoTs, totems) must
 -- stay up and not be cast over and over.
---   lua tests/key_fight.lua Tactara [v]
+--   lua tests/key_fight.lua Tactara [v] [on]
+-- on: a skill that isn't ready lets the game go on to the line behind it,
+-- instead of ending the press (recorded both ways, see MAINTAINING.md)
 -- Cooldowns and cast times are rough (the level 60 ones, no talents).
-local dir, verbose = arg[1] or "Tactara", arg[2] == "v"
+local dir, verbose, goesOn = arg[1] or "Tactara", arg[2] == "v" or arg[3] == "v", arg[2] == "on" or arg[3] == "on"
 local D = dofile("tests/class_data.lua")
 local ns = { builtins = {} }
 ns.RegisterBuiltin = function(t) ns.builtins[#ns.builtins + 1] = t end
@@ -111,7 +113,7 @@ local function press(b, comp)
         local s = line:match("^/cast%s+(.-)%s*$")
         if s then r = trySpell((s:gsub("%b[]", ""):gsub("^%s*!?", ""))) end
       end
-      if r then return end
+      if r == "cast" or (r and not goesOn) then return end
     end
   end
 end
