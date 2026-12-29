@@ -42,32 +42,32 @@ notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, th
 [opener]
 /cast Rake
     /cast Maul
-    /cast Moonfire
+    /cast Moonfire @unless Bear Form
 /cast Claw
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 
 [loop]
 4x /cast Shred
     /cast Claw
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Rake
     /cast Claw
     /cast Maul
-    /cast Moonfire
+    /cast Moonfire @unless Bear Form
 1x /cast Rip
     /cast Claw
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Ferocious Bite
     /cast Claw
     /cast Demoralizing Roar
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Faerie Fire
     /cast Claw
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Shifting Power
     /cast Claw
     /cast Maul
@@ -75,7 +75,7 @@ notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, th
 [aoe]
 3x /cast Swipe
     /cast Claw
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 2x /cast Shred
     /cast Claw
     /cast Maul
@@ -97,7 +97,7 @@ notes: Cat Form from 20 (Bear Form from 10, Wrath and Moonfire before): Rake, th
 /cast Shred
 /cast Claw
 /cast Maul
-/cast Wrath
+/cast Wrath @unless Bear Form
 
 [interrupt]
 /cast Bash
@@ -127,19 +127,19 @@ notes: Tanking in Dire Bear Form (Bear Form before 40): Faerie Fire to pull, Lac
 [opener]
 /cast Faerie Fire
     /cast Maul
-    /cast Moonfire
+    /cast Moonfire @unless Bear Form
 /cast Demoralizing Roar
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 
 [loop]
 3x /cast Lacerate
     /cast Primal Bite
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 3x /cast Primal Bite
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Faerie Fire
     /cast Maul
 1x /cast Demoralizing Roar
@@ -150,7 +150,7 @@ notes: Tanking in Dire Bear Form (Bear Form before 40): Faerie Fire to pull, Lac
 [aoe]
 3x /cast Swipe
     /cast Maul
-    /cast Wrath
+    /cast Wrath @unless Bear Form
 1x /cast Demoralizing Roar
     /cast Swipe
 1x /cast Primal Bite
@@ -168,7 +168,7 @@ notes: Tanking in Dire Bear Form (Bear Form before 40): Faerie Fire to pull, Lac
 /cast Primal Bite
 /cast Lacerate
 /cast Maul
-/cast Wrath
+/cast Wrath @unless Bear Form
 
 [interrupt]
 /cast Bash

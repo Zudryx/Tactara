@@ -240,7 +240,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 2x /cast Cleave
 ```
 
-- **Fallbacks** (indented lines) are used while you don't have the spell above them, or when that spell's `[condition]` isn't met. They aren't tried when it's only on cooldown: the game ends the press there. Give a spell a step of its own if you want it pressed for sure.
+- **Fallbacks** (indented lines) are used while you don't have the spell above them, or when that spell's `[condition]` isn't met. They aren't tried when it's only on cooldown: the game ends the press there, except for skills off the global cooldown, like Judgement. Give a spell a step of its own if you want it pressed for sure.
 - `@ifmissing Buff`: only cast if that buff is missing or about to run out. This is checked out of combat, before each fight.
 - `[priority]` section (rotation helper): one spell per line, best first. Live checks: `@missing Buff` (not on you), `@nodebuff Debuff` (your debuff not on the target), `@enemies 3` (at least 3 enemies nearby). If WoW hides what a check needs, that line is skipped.
 - `[interrupt]`: interrupts, best first (helper + interrupt key). `[defensive]`: defensives with checks like `@health 30`.

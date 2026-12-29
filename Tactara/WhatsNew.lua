@@ -15,6 +15,8 @@ ns.WHATS_NEW = {
     "- The key learns how fast you press from your fights to know when that is. It takes one fight to get used to you.",
     "- **Slow openers aren't cast twice.** Once Pyroblast, Immolate or another opener is on its way, the key moves on to the next step.",
     "- The key bar doesn't show a skill the key is going to skip.",
+    "- **Feral Druids:** once you have Bear Form, the key and the helper don't fall back on Wrath or Moonfire anymore. Those were for levels 1 to 9, and casting them can take you out of your form.",
+    "- `/tac probe key`: a skill the key had queued two presses earlier isn't called \"sent by something else\" anymore.",
   } },
   { version = "0.21.3", lines = {
     "- **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.",

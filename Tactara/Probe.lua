@@ -1327,7 +1327,7 @@ function K.After(button, down)
   if text == button:GetAttribute("bare" .. tostring(idx)) then which = which .. " (up from before the fight)"
   elseif text == button:GetAttribute("alt" .. tostring(idx)) then which = which .. " (2nd turn)" end
   if ns.IsAoEButton(button) then which = "AoE " .. which end
-  K.lastSpells = {}
+  K.lastSpells = K.lastSpells or {}
   for _, s in ipairs(list) do K.lastSpells[s] = GetTime() end
   local label = ("PRESS %s, %s%s: %s"):format(which,
     InCombatLockdown() and "in combat" or "out of combat", cp and (", combo points " .. tostring(cp)) or "", table.concat(parts, " | "))
@@ -1360,7 +1360,7 @@ function K.Event(event, ...)
     -- the game queues a skill pressed at the end of the global cooldown and
     -- sends it when that ends, after the press
     local pressed = K.lastSpells and K.lastSpells[name]
-    Note(("    %s: %s"):format(K.pressing and "the key sent" or pressed and GetTime() - pressed < 0.6 and "sent, probably queued by the key"
+    Note(("    %s: %s"):format(K.pressing and "the key sent" or pressed and GetTime() - pressed < 0.8 and "sent, probably queued by the key"
       or "sent by something else", name))
   elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, id = ...

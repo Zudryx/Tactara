@@ -2,11 +2,9 @@
 -- different speeds, with WoW's /castsequence counted the way Blizzard's
 -- CastSequenceManager.lua does. Skills to keep up (seals, DoTs, totems) must
 -- stay up and not be cast over and over.
---   lua tests/key_fight.lua Tactara [v] [on]
--- on: a skill that isn't ready lets the game go on to the line behind it,
--- instead of ending the press (recorded both ways, see MAINTAINING.md)
+--   lua tests/key_fight.lua Tactara [v]
 -- Cooldowns and cast times are rough (the level 60 ones, no talents).
-local dir, verbose, goesOn = arg[1] or "Tactara", arg[2] == "v" or arg[3] == "v", arg[2] == "on" or arg[3] == "on"
+local dir, verbose = arg[1] or "Tactara", arg[2] == "v"
 local D = dofile("tests/class_data.lua")
 local ns = { builtins = {} }
 ns.RegisterBuiltin = function(t) ns.builtins[#ns.builtins + 1] = t end
@@ -45,7 +43,7 @@ local CD = { ["Holy Strike"] = 6, ["Judgement"] = 10, ["Swift Judgement"] = 10, 
   ["Holy Shield"] = 10, ["Consecration"] = 8, ["Stormstrike"] = 10, ["Earth Shock"] = 6, ["Flame Shock"] = 6, ["Rage of the Farseer"] = 60,
   ["Lightning Mastery"] = 30, ["Chain Lightning"] = 6, ["Bestial Wrath"] = 120, ["Intimidation"] = 60, ["Rapid Fire"] = 300, ["Summon Hawk"] = 6,
   ["Arcane Shot"] = 6, ["Aimed Shot"] = 6, ["Multi-Shot"] = 10, ["Sniper Shot"] = 15, ["Mortal Strike"] = 6, ["Whirlwind"] = 10, ["Bloodthirst"] = 6,
-  ["Shield Slam"] = 6, ["Thunder Clap"] = 4, ["Spearing Strike"] = 15, ["Primal Bite"] = 6, ["Enrage"] = 60, ["Fire Blast"] = 8, ["Combustion"] = 180,
+  ["Shield Slam"] = 6, ["Thunder Clap"] = 4, ["Spearing Strike"] = 15, ["Primal Bite"] = 6, ["Faerie Fire"] = 6, ["Enrage"] = 60, ["Fire Blast"] = 8, ["Combustion"] = 180,
   ["Cold Snap"] = 600, ["Presence of Mind"] = 180, ["Arcane Wrath"] = 20, ["Mind Blast"] = 8, ["Devouring Plague"] = 180, ["Vampiric Embrace"] = 10,
   ["Penance"] = 10, ["Holy Fire"] = 10, ["Conflagrate"] = 10, ["Shadowburn"] = 15, ["Shank"] = 10, ["Cold Blood"] = 180, ["Adrenaline Rush"] = 300,
   ["Ghostly Strike"] = 20, ["Death Mark"] = 60, ["Shifting Power"] = 60, ["Bloodrage"] = 60, ["Righteous Fury"] = 1.5 }
@@ -55,7 +53,7 @@ local CAST = { ["Wrath"] = 2, ["Starfire"] = 3, ["Lightning Bolt"] = 2.5, ["Chai
   ["Shadow Bolt"] = 2.5, ["Wrack"] = 2, ["Drain Life"] = 5, ["Immolate"] = 2, ["Incinerate"] = 2.5, ["Aimed Shot"] = 2.5, ["Sniper Shot"] = 3 }
 local NEVER = { ["Hammer of Wrath"] = true, ["Raptor Strike"] = true, ["Mongoose Bite"] = true, ["Counterattack"] = true, ["Execute"] = true,
   ["Victory Rush"] = true, ["Riposte"] = true, ["Overpower"] = true, ["Revenge"] = true }     -- not up, or out of reach
-local OFF_GCD = { ["Heroic Strike"] = true, ["Maul"] = true, ["Bloodrage"] = true }
+local OFF_GCD = { ["Heroic Strike"] = true, ["Maul"] = true, ["Bloodrage"] = true, ["Judgement"] = true, ["Swift Judgement"] = true }
 local QUEUE = 0.4
 
 local failed, checked = 0, 0
@@ -66,7 +64,10 @@ local seqs, free, cds, casts, going
 local function trySpell(s)            -- "cast", "no" (ends the press) or nil: not a skill
   if s == "null" then return nil end
   if NEVER[s] then return "no" end
-  if OFF_GCD[s] then return "cast" end
+  if OFF_GCD[s] then                  -- never ends the press, and is tried behind one that did (recorded: Judgement)
+    if (cds[s] or 0) <= now then cds[s] = now + (CD[s] or 0); casts[#casts + 1] = { t = now, spell = s, started = now, lands = now } end
+    return nil
+  end
   if now < free - QUEUE then return "no" end
   local at = math.max(now, free)
   local key = SHARED[s] or s
@@ -91,7 +92,7 @@ local function press(b, comp)
   if wrapped[b](b, "LeftButton", true) == false then return end
   ns.OnSequenceClick(b, true)
   local text = b:GetAttribute("macrotext")
-  local skip = #comp.prefix
+  local skip, ended = #comp.prefix, false
   for line in text:gmatch("[^\n]+") do
     if skip > 0 then skip = skip - 1
     else
@@ -108,12 +109,13 @@ local function press(b, comp)
         e.used = now
         local pending = false
         for _, c in ipairs(going) do if c.spell == e.spells[e.index] then pending = true end end
-        if not pending then r = trySpell(e.spells[e.index]) end
+        if not pending and not (ended and not OFF_GCD[e.spells[e.index]]) then r = trySpell(e.spells[e.index]) end
       else
         local s = line:match("^/cast%s+(.-)%s*$")
-        if s then r = trySpell((s:gsub("%b[]", ""):gsub("^%s*!?", ""))) end
+        s = s and s:gsub("%b[]", ""):gsub("^%s*!?", "")
+        if s and not (ended and not OFF_GCD[s]) then r = trySpell(s) end
       end
-      if r == "cast" or (r and not goesOn) then return end
+      if r then ended = true end
     end
   end
 end
@@ -242,6 +244,20 @@ for _, name in ipairs({ "Paladin - Retribution", "Paladin - Protection", "Paladi
         end
       end
     end
+  end
+end
+
+-- a Druid with a form never gets a caster spell, which could end the form
+for _, name in ipairs({ "Druid - Feral (Bear)", "Druid - Feral (Cat)" }) do
+  for _, level in ipairs({ 9, 10, 20, 40, 60 }) do
+    local _, comp = fight(name, level, 0.31, 5)
+    local caster = false
+    for _, c in ipairs({ comp, ns.compiled.aoe }) do
+      for _, st in ipairs(c.steps) do if (st.text .. (st.altText or "")):find("Wrath", 1, true) or st.text:find("Moonfire", 1, true) then caster = true end end
+      for _, e in ipairs(c.priority) do if e.spell == "Wrath" or e.spell == "Moonfire" then caster = true end end
+      check(#c.steps > 0 or level < 10, name .. " " .. level .. ": the key has something to cast")
+    end
+    check(caster == (level < 10), ("%s %d: caster spells: %s"):format(name, level, tostring(caster)))
   end
 end
 
