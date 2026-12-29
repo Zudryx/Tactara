@@ -23,11 +23,13 @@ local ADDON, ns = ...
 -- Accept one half of each press, load the step, advance.
 --
 -- Outside a fight the key stays at the start: with no living enemy targeted
--- it doesn't move at all, and on an enemy every press plays the first step
--- until the fight starts, which then goes on with the second (or with the
--- first after a pull that fills that press: ns.StepAfterPull). So extra
--- presses after a kill, or while you run up to the next enemy, don't use up
--- the opener. [combat] and [harm] are macro conditions: the game doesn't let
+-- it doesn't move at all, and on an enemy it waits on the first step that
+-- starts a fight ("holdStep": step 1, except that Hunter's Mark before it is
+-- cast once, not over and over). The fight then goes on with the next step
+-- (or with the same one after a pull that fills that press:
+-- ns.StepAfterPull). So extra presses after a kill, or while you run up to
+-- the next enemy, don't use up the opener. "firstStep" is where a new target
+-- starts: past the Mark if it's on already (ns.AimKey). [combat] and [harm] are macro conditions: the game doesn't let
 -- this snippet see cooldowns, the time or whether a cast worked (checked in
 -- Blizzard's RestrictedEnvironment.lua for WoW Forever, December 2026).
 local PRE_CLICK = [=[
@@ -40,13 +42,19 @@ local PRE_CLICK = [=[
   if n < 1 then return false end
   local idx = self:GetAttribute("idx") or 1
   local fighting = SecureCmdOptionParse("[combat] 1; 0") == "1"
-  if idx < 1 or idx > n or not fighting then idx = 1 end
+  local enemy = SecureCmdOptionParse("[harm,nodead] 1; 0") == "1"
+  if idx < 1 or idx > n then idx = 1 end
+  if not fighting then
+    local hold = self:GetAttribute("holdStep") or 1
+    local first = self:GetAttribute("firstStep") or 1
+    if not enemy then idx = 1 elseif idx > hold then idx = hold elseif idx < first then idx = first end
+  end
   self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
   self:SetAttribute("lastIdx", idx)
   local nxt = idx + 1
   if nxt > n then nxt = self:GetAttribute("loopStart") or 1 end
   if not fighting then
-    if SecureCmdOptionParse("[harm,nodead] 1; 0") ~= "1" or self:GetAttribute("afterPull") == 1 then nxt = 1 end
+    if not enemy then nxt = 1 elseif self:GetAttribute("afterPull") == 1 then nxt = idx end
   end
   self:SetAttribute("idx", nxt)
 ]=]
@@ -182,9 +190,34 @@ local function ApplyToButton(b, comp)
   b:SetAttribute("numSteps", n)
   b:SetAttribute("loopStart", comp and comp.loopStart or 1)
   b:SetAttribute("afterPull", ns.StepAfterPull(comp))
+  b:SetAttribute("holdStep", ns.StepThatPulls(comp))
+  b:SetAttribute("firstStep", 1)
   b:SetAttribute("idx", 1)
   b:SetAttribute("macrotext", "")
   return true
+end
+
+-- Outside a fight: where the key starts on this target. A Hunter's Mark
+-- that's on it already is skipped. newTarget: start over for it.
+function ns.AimKey(newTarget)
+  if InCombatLockdown() then return end
+  for _, b in ipairs({ ns.mainButton, ns.aoeButton }) do
+    local comp = ns.CompiledFor(b)
+    local hold, first = b:GetAttribute("holdStep") or 1, 1
+    while comp and first < hold do
+      local spell = comp.steps[first] and (comp.steps[first].spells or {})[1]
+      if not spell or ns.CheckLive({ kind = "nodebuff", arg = spell }) ~= false then break end
+      first = first + 1
+    end
+    if hold > 1 then
+      b:SetAttribute("firstStep", first)
+      local idx = b:GetAttribute("idx") or 1
+      if newTarget or idx < first then
+        b:SetAttribute("idx", first)
+        if b == ns.lastClicked then ns.HelperReset(first) end
+      end
+    end
+  end
 end
 
 -- Which rotation should be active? Manual choice wins. Otherwise auto-pick,
@@ -305,6 +338,7 @@ function ns.Rebuild(reason)
   ns.activeName, ns.activeAuto, ns.activeWhy = name, auto, why
   ns.Debug("rebuilt (" .. tostring(reason) .. ")")
   ns.HelperReset()
+  ns.AimKey(true)
   ns.HelperRefresh()
   if ns.Editor and ns.Editor.OnRebuilt then ns.Editor.OnRebuilt() end
 end

@@ -4130,6 +4130,56 @@ do
   end
   yards = 20; ns.HelperSync(ns.mainButton); ns.HelperReset()
   at(BM, 3); check(select(3, top()) == "Raptor Strike: once your target is close" and select(2, top()).idle, "level 3 at range: only Raptor Strike, dimmed")
+  -- before the fight the key marks once and waits on the shot that starts it
+  -- (reported: Hunter's Mark again and again until the first arrow landed)
+  do
+    local was = { known = ns.IsKnown, class = ns.GetClassToken, active = TactaraCharDB.active, comp = ns.HelperComp }
+    ns.HelperComp = saved.comp
+    local key = ns.mainButton
+    local function cast()          -- the skill the press is for, and it's in the macro it ran
+      local macro = click(key, true) or ""
+      local s = ns.compiled.main.steps[key:GetAttribute("lastIdx")].spells[1]
+      check(macro:find("/cast " .. s, 1, true), "the macro casts it: " .. macro)
+      return s
+    end
+    for name, starts in pairs({ [BM] = "Serpent Sting", [MM] = "Aimed Shot", [SV] = "Serpent Sting" }) do
+      at(name, 24)
+      local level = {}
+      for _, e in ipairs(D.BY_LEVEL.HUNTER) do if e[1] <= 24 then level[e[2]] = true end end
+      ns.IsKnown = function(s) return level[s] == true end
+      ns.GetClassToken = function() return "HUNTER" end
+      TactaraCharDB.active = name
+      inCombat = false; targetAuras["Hunter's Mark"] = nil; ns.ForgetTracked("target", "Hunter's Mark")
+      ns.Rebuild("test")
+      check(key:GetAttribute("holdStep") == 2, name .. ": waits on step 2: " .. tostring(key:GetAttribute("holdStep")))
+      check(cast():find("Hunter's Mark", 1, true), name .. ": the first press marks")
+      for i = 1, 6 do local c = cast(); check(c:find(starts, 1, true), name .. ": then " .. starts .. " until the fight starts: " .. c) end
+      inCombat = true
+      local third = cast()
+      check(not third:find("Hunter's Mark", 1, true) and key:GetAttribute("lastIdx") == 3, name .. ": the fight goes on with step 3: " .. third)
+      inCombat = false; ns.Rebuild("combat ended")
+      check(cast():find("Hunter's Mark", 1, true), "after the fight: from the start")
+      -- another enemy: marked too
+      ns.AimKey(true); check(cast():find("Hunter's Mark", 1, true), "a new target is marked")
+      -- one that's marked already isn't marked again
+      targetAuras["Hunter's Mark"] = { expirationTime = now + 100, duration = 120 }
+      ns.AimKey(true); check(cast():find(starts, 1, true), "marked already: straight to " .. starts)
+      targetAuras["Hunter's Mark"] = nil; ns.ForgetTracked("target", "Hunter's Mark"); ns.AimKey(true)
+      targetAuras["Hunter's Mark"] = { expirationTime = now + 100, duration = 120 }
+      ns.AimKey(); check(cast():find(starts, 1, true), "you marked it yourself: the key goes on")
+      -- no enemy: stays at the start
+      hasTarget = false; cast(); hasTarget = true
+      check(key:GetAttribute("idx") == 1, "no enemy targeted: at the start")
+      targetAuras["Hunter's Mark"] = nil
+    end
+    -- before the Mark at level 6 the first step starts the fight, as ever
+    at(BM, 5); ns.IsKnown = function(s) return s == "Serpent Sting" or s == "Raptor Strike" end
+    inCombat = false; ns.Rebuild("test")
+    check(key:GetAttribute("holdStep") == 1 and cast():find("Serpent Sting", 1, true) and cast():find("Serpent Sting", 1, true), "level 5: Serpent Sting starts it")
+    ns.IsKnown, ns.GetClassToken, TactaraCharDB.active, ns.HelperComp = was.known, was.class, was.active, function() return comp end
+    ns.Rebuild("test")
+  end
+
   -- the recorder writes range changes down for a Hunter
   at(BM, 24)
   C_Spell.IsAutoRepeatSpell = C_Spell.IsAutoRepeatSpell or function() return true end

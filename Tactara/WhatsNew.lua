@@ -11,6 +11,7 @@ ns.WHATS_NEW = {
   { version = "0.21.3", lines = {
     "- **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.",
     "- **Hunters: the helper switches to melee when something reaches you.** Shots need about 8 yards, so up close it shows Mongoose Bite when it lights up, Raptor Strike and Wing Clip, and no shots you're too close for. Survival shoots on the way in and goes to melee once it's there. The one-button key can't see the distance, so Raptor Strike has steps of its own in it now (and Arcane Shot in Survival's).",
+    "- **Hunters: the one-button key casts Hunter's Mark once.** It used to cast it on every press until the first arrow landed. Now it marks, then goes on to the shot that starts the fight, and it skips the Mark on an enemy that has it already.",
     "- **Fixed: the helper got stuck on a buff you already had.** A level 4 or 5 Hunter was told to cast Aspect of the Monkey until Arcane Shot at level 6, and a level 1 to 3 Paladin Seal of Righteousness, because there was nothing else to suggest. Now the next attack is shown dimmed, with what it's waiting for, and nothing glows on your bars.",
     "- **Fixed:** buffs you had before you logged in could count as missing during a fight, when WoW Forever hides them. Tactara remembers the ones it saw on you before the fight now.",
     "- New for your own rotations: `@melee`, only when your target is close enough to hit.",

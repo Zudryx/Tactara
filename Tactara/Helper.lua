@@ -57,8 +57,8 @@ local function ClampIdx(comp)
   return H.idx
 end
 
-function ns.HelperReset()
-  H.idx = 1
+function ns.HelperReset(idx)
+  H.idx = idx or 1
 end
 
 -- A Tactara key press: jump to wherever the button is now.
@@ -1090,6 +1090,7 @@ f:SetScript("OnEvent", function(self, event, ...)
   if event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, spellID = ...
     ns.OnPlayerCast(spellID)
+    if ns.loggedIn then ns.AimKey() end      -- you marked it yourself: the key goes on
     return
   end
   if event == "UI_ERROR_MESSAGE" then
@@ -1101,7 +1102,10 @@ f:SetScript("OnEvent", function(self, event, ...)
     or event == "UPDATE_SHAPESHIFT_FORM" or event == "PLAYER_ENTERING_WORLD" or event == "ACTIONBAR_HIDEGRID" then
     mapDirty = true    -- stance changes swap the warrior's main bar page
   end
-  if event == "PLAYER_TARGET_CHANGED" then ns.NoteTooClose(nil) end
+  if event == "PLAYER_TARGET_CHANGED" then
+    ns.NoteTooClose(nil)
+    if ns.loggedIn then ns.AimKey(true) end
+  end
   if ns.loggedIn then ns.HelperRefresh() end
 end)
 

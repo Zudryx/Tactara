@@ -311,6 +311,18 @@ function ns.StepAfterPull(comp)
   return 2
 end
 
+-- The first step that starts a fight: outside one, the key gets there and
+-- waits. Hunter's Mark doesn't start one, so a key that waited on it cast it
+-- again and again until the first arrow landed (reported).
+local NO_FIGHT = { ["Hunter's Mark"] = true }
+function ns.StepThatPulls(comp)
+  for i = 1, comp and comp.openerCount or 0 do
+    local spell = comp.steps[i] and (comp.steps[i].spells or {})[1]
+    if not (spell and NO_FIGHT[ns.Locale and ns.Locale.English(spell) or spell]) then return i end
+  end
+  return 1
+end
+
 -- Nothing to cast yet but a pull (Enhancement Shaman before Earth Shock at 4:
 -- Lightning Bolt to pull, then auto-attack). The key still sends the
 -- [keypress] lines and the displays show the pull out of combat.
