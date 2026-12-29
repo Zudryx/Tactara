@@ -107,12 +107,29 @@ function ns.SpellReady(name)
   return not OnCooldown(name) and UsableState(name) ~= "no"
 end
 
+-- A step for a skill to keep up, and it's still up: the press casts the
+-- step's fallback, or nothing.
+local STILL_UP = 3
+local function UpkeepUp(step)
+  local u = step.upkeep
+  if not u then return false end
+  local left = ns.TrackedRemaining(u.unit, u.spell)
+  return left ~= nil and left > STILL_UP
+end
+
+-- What a step shows on the key bar; nil for one that has nothing to do now.
+function ns.StepIcon(step)
+  if UpkeepUp(step) then return step.spells[2] end
+  return step.icon or (step.spells and step.spells[1])
+end
+
 -- Best spell for one step: the first of its fallbacks that's ready.
 function ns.PickForStep(comp, i)
   local step = comp and comp.steps[i]
   if not step then return nil end
-  for _, s in ipairs(step.spells or {}) do
-    if ns.SpellReady(s) then return s end
+  local up = UpkeepUp(step)
+  for n, s in ipairs(step.spells or {}) do
+    if not (up and n == 1) and ns.SpellReady(s) then return s end
   end
   return step.icon
 end
@@ -1084,13 +1101,23 @@ for _, e in ipairs({ "PLAYER_TARGET_CHANGED", "SPELL_UPDATE_COOLDOWN", "SPELL_UP
   Reg(e)
 end
 Reg("UNIT_SPELLCAST_SUCCEEDED", "player")
+Reg("UNIT_SPELLCAST_START", "player")
+Reg("UNIT_SPELLCAST_INTERRUPTED", "player")
 Reg("UI_ERROR_MESSAGE")      -- "Target too close"
 
 f:SetScript("OnEvent", function(self, event, ...)
   if event == "UNIT_SPELLCAST_SUCCEEDED" then
     local _, _, spellID = ...
     ns.OnPlayerCast(spellID)
-    if ns.loggedIn then ns.AimKey() end      -- you marked it yourself: the key goes on
+    if ns.loggedIn then
+      ns.AimKey()                            -- you marked it yourself: the key goes on
+      ns.OpenerCast(SpellName(spellID), "done")
+    end
+    return
+  end
+  if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_INTERRUPTED" then
+    local _, _, spellID = ...
+    if ns.loggedIn then ns.OpenerCast(SpellName(spellID), event == "UNIT_SPELLCAST_START" and "started" or "stopped") end
     return
   end
   if event == "UI_ERROR_MESSAGE" then

@@ -2,6 +2,12 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.21.4
+- **The one-button key doesn't recast what's still up.** Some skills have no cooldown, so with everything else on cooldown they went off every time the loop came around: a Paladin's 30-second Seal every 4 or 5 seconds. Now the key casts them once and leaves them alone until they're about to run out. This goes for Paladin Seals, an Enhancement Shaman's Searing Totem, Serpent Sting, Rend and Demoralizing Roar or Shout. On a new target, Serpent Sting and Rend go up again right away.
+- The key learns how fast you press from your fights to know when that is. It takes one fight to get used to you.
+- **Slow openers aren't cast twice.** Once Pyroblast, Immolate or another opener is on its way, the key moves on to the next step.
+- The key bar doesn't show a skill the key is going to skip.
+
 ## 0.21.3
 - **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.
 - **Hunters: the helper switches to melee when something reaches you.** Shots need about 8 yards, so up close it shows Mongoose Bite when it lights up, Raptor Strike and Wing Clip, and no shots you're too close for. Survival shoots on the way in and goes to melee once it's there. The one-button key can't see the distance, so Raptor Strike has steps of its own in it now (and Arcane Shot in Survival's).

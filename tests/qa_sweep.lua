@@ -625,7 +625,7 @@ local function PressKey()
           part = part:gsub("%b[]", ""):gsub("^%s*reset=%S+%s*", "")
           for spell in part:gmatch("[^,]+") do
             spell = spell:gsub("^%s*!?", ""):gsub("%s*$", ""):gsub("%(Rank %d+%)", "")
-            if spell ~= "" and not known[spell] then problem("the key casts a spell you don't have", spell) end
+            if spell ~= "" and spell ~= "null" and not known[spell] then problem("the key casts a spell you don't have", spell) end
           end
         end
       end

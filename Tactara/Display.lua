@@ -167,7 +167,8 @@ function ns.KeyQueue(n, all)
     pull = #q > 0
   end
   local idx = btn:GetAttribute("idx") or 1
-  if idx < 1 or idx > #comp.steps or not inCombat then idx = 1 end   -- outside a fight the key plays step 1
+  if idx < 1 or idx > #comp.steps then idx = 1 end
+  if not inCombat then idx = math.min(idx, btn:GetAttribute("holdStep") or 1) end   -- it waits there
   if #q < n then q[#q + 1] = ns.PickForStep(comp, idx) end
   local seen = { [idx] = true }
   for _ = 1, n + #comp.steps do
@@ -176,7 +177,7 @@ function ns.KeyQueue(n, all)
     local step = comp.steps[idx]
     if not step or (all and seen[idx]) then break end
     seen[idx] = true
-    q[#q + 1] = step.icon or (step.spells and step.spells[1])
+    q[#q + 1] = ns.StepIcon(step)      -- (a Seal that's still up isn't shown again)
   end
   return q, pull
 end

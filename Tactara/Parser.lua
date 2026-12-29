@@ -351,6 +351,49 @@ local function WeightedOrder(steps)
 end
 ns.WeightedOrder = WeightedOrder
 
+---------------------------------------------------------------------------
+-- Skills the key keeps up. They have no cooldown (or a short one), so with
+-- everything around them on cooldown they'd go off each time the loop comes
+-- around: a Paladin's 30-second Seal every 4 seconds. Not Sunder Armor (it
+-- stacks), finishers, or the casters' DoTs: between long casts those get too
+-- few chances as it is (tests/key_fight.lua plays it through).
+--
+-- Their step uses WoW's own /castsequence with nothing behind the skill:
+-- it goes on only once the cast worked, so the step tries until it has and
+-- then does nothing (its fallbacks go off instead). There are two versions of
+-- it that differ only in how they're written, so WoW counts them separately.
+-- The key uses one for about as long as the skill lasts, then the other, and
+-- the first has started over by the time it's back (PRE_CLICK in Engine.lua).
+-- "target": a new target starts it over too.
+---------------------------------------------------------------------------
+
+local UPKEEP = {
+  ["Seal of Righteousness"] = "player", ["Seal of Command"] = "player", ["Seal of Fury"] = "player",
+  ["Seal of the Crusader"] = "player", ["Seal of Light"] = "player", ["Seal of Wisdom"] = "player",
+  ["Seal of Justice"] = "player", ["Searing Totem"] = "player",
+  ["Rend"] = "target", ["Demoralizing Shout"] = "target", ["Demoralizing Roar"] = "target",
+  ["Serpent Sting"] = "target", ["Scorpid Sting"] = "target",
+}
+
+-- The two versions of a line for a skill to keep up, or nil: its unit, its
+-- length in seconds. seal: a buff on you isn't timed from the opener, which
+-- may have been long before the fight.
+local CASTER_TREES = { Restoration = true, Elemental = true }      -- Lightning Bolt fills: the totem is like the DoTs
+local function UpkeepLines(cmd, spell, rot)
+  local english = ns.Locale and ns.Locale.English(spell) or spell
+  local unit = UPKEEP[english]
+  if not unit or not ns.SpellDuration then return nil end
+  if english == "Searing Totem" and CASTER_TREES[rot.meta.tree or ""] then return nil end
+  local conds, rest = cmd:match("^/cast%s*(%b[])%s*(.-)%s*$")
+  if not conds then conds, rest = "", cmd:match("^/cast%s+(.-)%s*$") end
+  if rest ~= spell then return nil end       -- several skills in one line, a rank, "!": left alone
+  local seconds = ns.SpellDuration(spell, unit)
+  local idle = math.max(3, math.floor(seconds / 2))
+  local reset = unit == "target" and "/target" or ""
+  local function line(r) return ("/castsequence %sreset=%s %s, null"):format(conds ~= "" and conds .. " " or "", r, spell) end
+  return line(idle .. reset .. "/combat"), line("combat/" .. idle .. reset), unit, seconds
+end
+
 -- Compile a parsed rotation into the macro text for each button step.
 -- which: "main" or "aoe"
 -- env: { isKnown = function(spellName) -> bool, hasBuff = function(buffName) -> true/false/nil,
@@ -398,10 +441,11 @@ function ns.Compile(rot, which, env)
     end
   end
 
-  local function buildSteps(list)
+  local function buildSteps(list, isOpener)
     local result = {}
     for _, step in ipairs(list) do
       local cmds, labels, spells, icon = {}, {}, {}, nil
+      local other, upkeep
       for _, line in ipairs(step.lines) do
         if LineAllowed(line, env, true) then noteSpells(line) end
         if LineAllowed(line, env) then
@@ -415,6 +459,12 @@ function ns.Compile(rot, which, env)
           if first then
             if not icon then icon = first end
             spells[#spells + 1] = first
+            if #cmds == 1 then
+              local a, b, unit, seconds = UpkeepLines(line.cmd, first, rot)
+              if a and not (isOpener and unit == "player") then
+                cmds[1], other, upkeep = a, b, { spell = first, unit = unit, seconds = seconds }
+              end
+            end
           end
           labels[#labels + 1] = first or line.cmd
         end
@@ -423,6 +473,7 @@ function ns.Compile(rot, which, env)
         result[#result + 1] = {
           weight = step.weight, cmds = cmds, icon = icon, spells = spells,
           label = table.concat(labels, " > "), lineNo = step.lineNo,
+          other = other, upkeep = upkeep,
         }
       end
     end
@@ -435,7 +486,7 @@ function ns.Compile(rot, which, env)
     if #rot.sections.aoeopener > 0 then openerSrc = rot.sections.aoeopener end
   end
 
-  local opener = buildSteps(openerSrc)
+  local opener = buildSteps(openerSrc, true)
   local loop = WeightedOrder(buildSteps(loopSrc))
   local prefixText = table.concat(prefix, "\n")
 
@@ -446,8 +497,16 @@ function ns.Compile(rot, which, env)
       out.warnings[#out.warnings + 1] = ("step from line %d is %d characters (over %d) and may be cut off by the game")
         :format(step.lineNo or 0, #text, ns.MACRO_SOFT_LIMIT)
     end
+    local alt
+    if step.other then
+      alt = { prefixText ~= "" and prefixText or nil }
+      alt[#alt + 1] = step.other
+      for i = 2, #step.cmds do alt[#alt + 1] = step.cmds[i] end
+      alt = table.concat(alt, "\n")
+    end
     out.steps[#out.steps + 1] = {
       text = text, icon = step.icon, spells = step.spells, label = step.label, kind = kind,
+      altText = alt, upkeep = step.upkeep,
     }
   end
   for _, st in ipairs(opener) do finish(st, "opener") end

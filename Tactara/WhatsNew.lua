@@ -8,6 +8,12 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.21.4", lines = {
+    "- **The one-button key doesn't recast what's still up.** Some skills have no cooldown, so with everything else on cooldown they went off every time the loop came around: a Paladin's 30-second Seal every 4 or 5 seconds. Now the key casts them once and leaves them alone until they're about to run out. This goes for Paladin Seals, an Enhancement Shaman's Searing Totem, Serpent Sting, Rend and Demoralizing Roar or Shout. On a new target, Serpent Sting and Rend go up again right away.",
+    "- The key learns how fast you press from your fights to know when that is. It takes one fight to get used to you.",
+    "- **Slow openers aren't cast twice.** Once Pyroblast, Immolate or another opener is on its way, the key moves on to the next step.",
+    "- The key bar doesn't show a skill the key is going to skip.",
+  } },
   { version = "0.21.3", lines = {
     "- **Talent planner: a landscape for your faction.** The **Background** button now switches between your class's painting and an Alliance or Horde landscape, whichever side your character is on.",
     "- **Hunters: the helper switches to melee when something reaches you.** Shots need about 8 yards, so up close it shows Mongoose Bite when it lights up, Raptor Strike and Wing Clip, and no shots you're too close for. Survival shoots on the way in and goes to melee once it's there. The one-button key can't see the distance, so Raptor Strike has steps of its own in it now (and Arcane Shot in Survival's).",
@@ -26,12 +32,5 @@ ns.WHATS_NEW = {
     "- **The text editor is still there**, for the same rotation: the Rotations tab in the book, **Text view** in the plain window. Switch any time; the builder only touches the lines you change.",
     "- **New** starts from the rotation you're using, with its attack line, interrupts and defensives already filled in.",
     "- The editor's help and the guide now say what a fallback really does: it's used while you don't have the spell above it, or when that spell's [condition] isn't met. A spell on cooldown ends the press.",
-  } },
-  { version = "0.21.1", lines = {
-    "Rotation update for the Icy Veins WoW Forever guides of December 16 to 20.",
-    "- **Arms Warrior:** the helper keeps Rend up first, then Spearing Strike, Overpower, Mortal Strike, Execute and Slam. Reckless Swings comes after Slam, when you're short on Rage.",
-    "- **Protection Warrior:** the helper shows Shield Block whenever it's ready (before, only below 70% health), and Revenge before Shield Slam when both are ready.",
-    "- **Destruction Warlock:** Bane of Agony, Immolate and Corruption go up before Conflagrate. Shadowburn joins the key and the helper once you have the Shadow and Flame talent, which gives its Soul Shard back. Before that it's still up to you. With the Amplify Curse talent, the helper shows it right before Bane of Agony.",
-    "- **Feral Druid (Cat):** the helper suggests finishers at 4 combo points instead of 5, after Rake. With the Predatory Discipline talent it's Ferocious Bite, without it Rip, and Ferocious Bite only on a full bar while Rip is up.",
   } },
 }

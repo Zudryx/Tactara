@@ -32,6 +32,9 @@ local ADDON, ns = ...
 -- starts: past the Mark if it's on already (ns.AimKey). [combat] and [harm] are macro conditions: the game doesn't let
 -- this snippet see cooldowns, the time or whether a cast worked (checked in
 -- Blizzard's RestrictedEnvironment.lua for WoW Forever, December 2026).
+--
+-- Skills to keep up have two versions of their step (UpkeepLines in
+-- Parser.lua): "phase"..i presses with one, then as many with the other.
 local PRE_CLICK = [=[
   local want = self:GetAttribute("useKeyDown")
   if want ~= nil then
@@ -49,7 +52,13 @@ local PRE_CLICK = [=[
     local first = self:GetAttribute("firstStep") or 1
     if not enemy then idx = 1 elseif idx > hold then idx = hold elseif idx < first then idx = first end
   end
-  self:SetAttribute("macrotext", self:GetAttribute("step" .. idx))
+  local count = 0
+  if fighting then count = (self:GetAttribute("count") or 0) + 1 end
+  self:SetAttribute("count", count)
+  local text = self:GetAttribute("step" .. idx)
+  local phase = self:GetAttribute("phase" .. idx)
+  if phase and count % (2 * phase) >= phase then text = self:GetAttribute("alt" .. idx) or text end
+  self:SetAttribute("macrotext", text)
   self:SetAttribute("lastIdx", idx)
   local nxt = idx + 1
   if nxt > n then nxt = self:GetAttribute("loopStart") or 1 end
@@ -137,6 +146,7 @@ function ns.OnSequenceClick(button, down)
     if accepted then ns.debugPressTime = GetTime() end
   end
   if not accepted then return end
+  ns.NotePress()
   ns.lastClicked = button
   ns.HelperSync(button)
   ns.HelperRefresh()
@@ -170,6 +180,45 @@ function ns.SyncKeyDown()
 end
 
 ---------------------------------------------------------------------------
+-- How fast you press, from your last fights: the key can count presses but
+-- not time, so that's how it knows when a Seal is about to run out.
+---------------------------------------------------------------------------
+
+local DEFAULT_PRESS = 0.35
+local lastPressAt, gaps = nil, {}
+
+function ns.NotePress()
+  local now = GetTime()
+  local gap = lastPressAt and now - lastPressAt
+  lastPressAt = now
+  if gap and gap >= 0.05 and gap <= 1.5 and InCombatLockdown() then
+    gaps[#gaps + 1] = gap
+    if #gaps > 200 then table.remove(gaps, 1) end
+  end
+end
+
+-- After a fight: the middle of the gaps between presses.
+local function LearnPressSpeed()
+  if #gaps < 15 or not TactaraCharDB then return end
+  local sorted = {}
+  for i, g in ipairs(gaps) do sorted[i] = g end
+  table.sort(sorted)
+  TactaraCharDB.pressEvery = math.floor(sorted[math.ceil(#sorted / 2)] * 100 + 0.5) / 100
+end
+
+function ns.PressEvery()
+  local p = TactaraCharDB and tonumber(TactaraCharDB.pressEvery)
+  return p and math.min(1.5, math.max(0.05, p)) or DEFAULT_PRESS
+end
+
+-- How many presses a skill to keep up lasts, less one time around the loop:
+-- that's how long it can take the key to get back to it.
+function ns.PhasePresses(comp, seconds)
+  local around = math.max(1, comp.loopCount or 0)
+  return math.max(around, math.floor(seconds * 0.95 / ns.PressEvery() + 0.5) - around)
+end
+
+---------------------------------------------------------------------------
 -- Loading compiled steps onto the buttons
 ---------------------------------------------------------------------------
 
@@ -180,13 +229,23 @@ local function ApplyToButton(b, comp)
   end
   local old = b:GetAttribute("numSteps") or 0
   local n = comp and #comp.steps or 0
-  for i = 1, n do b:SetAttribute("step" .. i, comp.steps[i].text) end
+  for i = 1, n do
+    local st = comp.steps[i]
+    b:SetAttribute("step" .. i, st.text)
+    b:SetAttribute("alt" .. i, st.altText)
+    b:SetAttribute("phase" .. i, st.altText and st.upkeep and ns.PhasePresses(comp, st.upkeep.seconds) or nil)
+  end
   if n == 0 and ns.PullOnly(comp) then
     -- no steps yet, only the pull: every press sends the [keypress] lines
     n = 1
     b:SetAttribute("step1", table.concat(comp.prefix, "\n"))
   end
-  for i = n + 1, old do b:SetAttribute("step" .. i, nil) end
+  for i = n + 1, old do
+    b:SetAttribute("step" .. i, nil)
+    b:SetAttribute("alt" .. i, nil)
+    b:SetAttribute("phase" .. i, nil)
+  end
+  b:SetAttribute("count", 0)
   b:SetAttribute("numSteps", n)
   b:SetAttribute("loopStart", comp and comp.loopStart or 1)
   b:SetAttribute("afterPull", ns.StepAfterPull(comp))
@@ -203,13 +262,14 @@ function ns.AimKey(newTarget)
   if InCombatLockdown() then return end
   for _, b in ipairs({ ns.mainButton, ns.aoeButton }) do
     local comp = ns.CompiledFor(b)
+    if newTarget and comp then b:SetAttribute("holdStep", ns.StepThatPulls(comp)) end
     local hold, first = b:GetAttribute("holdStep") or 1, 1
-    while comp and first < hold do
+    while comp and first < ns.StepThatPulls(comp) do
       local spell = comp.steps[first] and (comp.steps[first].spells or {})[1]
       if not spell or ns.CheckLive({ kind = "nodebuff", arg = spell }) ~= false then break end
       first = first + 1
     end
-    if hold > 1 then
+    if hold > 1 or newTarget then
       b:SetAttribute("firstStep", first)
       local idx = b:GetAttribute("idx") or 1
       if newTarget or idx < first then
@@ -219,6 +279,36 @@ function ns.AimKey(newTarget)
     end
   end
 end
+
+-- Outside a fight: you've started casting the skill that opens it. The key
+-- goes on to the next step, so a press before it lands doesn't cast a second
+-- Pyroblast. Interrupted, or no fight after all: it's back.
+function ns.OpenerCast(name, state)
+  if InCombatLockdown() or not name then return end
+  for _, b in ipairs({ ns.mainButton, ns.aoeButton }) do
+    local comp = ns.CompiledFor(b)
+    local hold = comp and #comp.steps > 1 and ns.StepThatPulls(comp)
+    local step = hold and comp.steps[hold]
+    if step and (step.spells or {})[1] == name and b:GetAttribute("afterPull") ~= 1 then
+      if state == "stopped" then
+        b:SetAttribute("holdStep", hold)
+        b:SetAttribute("idx", hold)
+      elseif b:GetAttribute("holdStep") == hold then
+        local after = ns.NextStepIdx(comp, hold)
+        b:SetAttribute("holdStep", after)
+        b:SetAttribute("idx", after)
+      end
+      if b == ns.lastClicked then ns.HelperReset(b:GetAttribute("idx")) end
+      if state == "done" and C_Timer and C_Timer.After then
+        b.openerCast = (b.openerCast or 0) + 1
+        local mine = b.openerCast
+        C_Timer.After(4, function() if b.openerCast == mine and not ns.InFight() then ns.AimKey(true) end end)
+      end
+    end
+  end
+end
+
+ns.LoadButton = ApplyToButton
 
 -- Which rotation should be active? Manual choice wins. Otherwise auto-pick,
 -- in this order:
@@ -351,6 +441,7 @@ function ns.OnCombatEnd()
   if ns.bindAfterCombat then ns.ApplyBindings() end
   if ns.migrateBindsAfterCombat then ns.MigrateOldKeybinds() end
   ns.rebuildAfterCombat = false
+  LearnPressSpeed()
   ns.Rebuild("combat ended")   -- also restarts both sequences at the opener
 end
 

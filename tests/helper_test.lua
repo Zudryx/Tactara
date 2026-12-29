@@ -4139,7 +4139,7 @@ do
     local function cast()          -- the skill the press is for, and it's in the macro it ran
       local macro = click(key, true) or ""
       local s = ns.compiled.main.steps[key:GetAttribute("lastIdx")].spells[1]
-      check(macro:find("/cast " .. s, 1, true), "the macro casts it: " .. macro)
+      check(macro:find("/cast " .. s, 1, true) or macro:find("/castsequence reset=%S+ " .. s:gsub("%p", "%%%0") .. ", null"), "the macro casts it: " .. macro)
       return s
     end
     for name, starts in pairs({ [BM] = "Serpent Sting", [MM] = "Aimed Shot", [SV] = "Serpent Sting" }) do
@@ -4180,6 +4180,20 @@ do
     ns.Rebuild("test")
   end
 
+  -- the key bar doesn't show a Seal that's still up as the next press
+  do
+    local real, left = ns.TrackedRemaining, nil
+    ns.TrackedRemaining = function() return left end
+    local seal = { spells = { "Seal of Command", "Judgement" }, icon = "Seal of Command", upkeep = { spell = "Seal of Command", unit = "player", seconds = 30 } }
+    local alone = { spells = { "Rend" }, icon = "Rend", upkeep = { spell = "Rend", unit = "target", seconds = 15 } }
+    local c = { steps = { seal, alone, { spells = { "Holy Strike" }, icon = "Holy Strike" } }, loopStart = 1 }
+    check(ns.StepIcon(seal) == "Seal of Command" and ns.PickForStep(c, 1) == "Seal of Command" and ns.StepIcon(alone) == "Rend", "not up: shown")
+    left = 20
+    check(ns.StepIcon(seal) == "Judgement" and ns.PickForStep(c, 1) == "Judgement" and ns.StepIcon(alone) == nil, "up: the step's fallback, or nothing")
+    left = 2
+    check(ns.StepIcon(seal) == "Seal of Command", "running out: shown again")
+    ns.TrackedRemaining = real
+  end
   -- the recorder writes range changes down for a Hunter
   at(BM, 24)
   C_Spell.IsAutoRepeatSpell = C_Spell.IsAutoRepeatSpell or function() return true end

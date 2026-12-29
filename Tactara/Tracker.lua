@@ -114,6 +114,11 @@ local function Duration(spell, unitKind)
   return d or FALLBACK[unitKind] or 15
 end
 
+-- How long this spell lasts on you ("player") or your target ("target").
+function ns.SpellDuration(spell, unitKind)
+  return Duration(spell, unitKind)
+end
+
 -- A buff's full length in seconds (math.huge for auras, aspects and forms,
 -- which stay until you change them).
 function ns.BuffDuration(spell)
