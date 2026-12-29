@@ -4180,6 +4180,64 @@ do
     ns.Rebuild("test")
   end
 
+  -- a recorded pull, Paladin level 17: running up to the enemy the key cast the
+  -- 30-second Seal three times in 2.5 seconds, and once more early in the fight
+  do
+    local was = { known = ns.IsKnown, class = ns.GetClassToken, active = TactaraCharDB.active, comp = ns.HelperComp, press = TactaraCharDB.pressEvery }
+    ns.HelperComp = saved.comp
+    ns.GetClassToken = function() return "PALADIN" end
+    local key = ns.mainButton
+    for name, seals in pairs({ ["Paladin - Retribution"] = { [17] = "Seal of Righteousness", [60] = "Seal of Command" },
+      ["Paladin - Protection"] = { [17] = "Seal of Fury", [60] = "Seal of Fury" }, ["Paladin - Holy"] = { [60] = "Seal of Righteousness" } }) do
+      for lvl, seal in pairs(seals) do
+        local tag = name .. " " .. lvl
+        local level = {}
+        for _, e in ipairs(D.BY_LEVEL.PALADIN) do if e[1] <= lvl then level[e[2]] = true end end
+        for _, e in ipairs(D.TALENTS[D.SPEC_OF[name]] or {}) do if e[1] <= lvl then level[e[2]] = true end end
+        ns.IsKnown = function(s) return level[s] == true end
+        TactaraCharDB.active, TactaraCharDB.pressEvery = name, 0.31
+        for k in pairs(playerAuras) do playerAuras[k] = nil end
+        ns.ForgetTracked("player", seal); ns.auraLookupsWork = nil
+        playerAuras["Righteous Fury"] = { expirationTime = now + 1700, duration = 1800 }
+        inCombat, hasTarget = false, true
+        ns.Rebuild("test")
+        local function casts(s)              -- the press's skill goes off
+          ns.TrackCast(s)
+          playerAuras[s] = { expirationTime = now + 30, duration = 30 }
+          ns.AimKey(); ns.OpenerCast(s, "done")
+          now = now + 0.5                    -- the key is rebuilt half a second after a buff
+          fire("UNIT_AURA", "player")
+        end
+        local macro = click(key, true)
+        check(macro:find("/cast " .. seal, 1, true), tag .. ": the Seal first: " .. macro)
+        casts(seal)
+        for i = 1, 20 do                     -- 6 seconds of running up to it
+          now = now + 0.31
+          macro = click(key, true)
+          check(not macro:find(seal, 1, true), tag .. ": press " .. i .. " doesn't cast the Seal again: " .. macro)
+        end
+        -- the fight: not until it's about to run out, and then it is
+        fire("PLAYER_REGEN_DISABLED"); inCombat = true
+        local first
+        for i = 1, 100 do
+          now = now + 0.31
+          macro = click(key, true)
+          if macro:find(seal, 1, true) and not first then first = i end
+        end
+        check(first and first * 0.31 > 12 and first * 0.31 < 26, tag .. ": the Seal again after " .. tostring(first and first * 0.31) .. " sec of the fight, 24 left at its start")
+        -- the next pull, 12 seconds later: still up, so straight to the attack
+        inCombat = false; playerAuras[seal].expirationTime = now + 18
+        fire("PLAYER_REGEN_ENABLED")
+        check(not click(key, true):find(seal, 1, true), tag .. ": the next pull, 18 sec left: not again")
+        playerAuras[seal] = nil; now = now + 20; fire("UNIT_AURA", "player")
+        check(click(key, true):find("/cast " .. seal, 1, true), tag .. ": it has run out: the Seal first")
+      end
+    end
+    ns.IsKnown, ns.GetClassToken, TactaraCharDB.active, ns.HelperComp, TactaraCharDB.pressEvery = was.known, was.class, was.active, function() return comp end, was.press
+    for k in pairs(playerAuras) do playerAuras[k] = nil end
+    ns.Rebuild("test")
+  end
+
   -- the key bar doesn't show a Seal that's still up as the next press
   do
     local real, left = ns.TrackedRemaining, nil

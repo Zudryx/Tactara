@@ -60,6 +60,8 @@ notes: Two-hander. Keeps a Seal up (Seal of Command once you have it, Seal of Ri
     /cast Judgement
 1x /cast Seal of Command
     /cast Seal of Righteousness @unless Seal of Command
+    /cast Holy Strike
+    /cast Judgement
 
 [aoe]
 3x /cast Consecration
@@ -72,6 +74,8 @@ notes: Two-hander. Keeps a Seal up (Seal of Command once you have it, Seal of Ri
     /cast Holy Strike
 1x /cast Seal of Command
     /cast Seal of Righteousness @unless Seal of Command
+    /cast Holy Strike
+    /cast Judgement
 
 [priority]
 /cast Seal of Command @missing Seal of Command
@@ -139,6 +143,8 @@ notes: One-hander + shield. Righteous Fury and Seal of Fury (Seal of Righteousne
     /cast Judgement
 1x /cast Seal of Fury
     /cast Seal of Righteousness @unless Seal of Fury
+    /cast Holy Strike
+    /cast Judgement
 
 [aoe]
 3x /cast Consecration
@@ -152,6 +158,8 @@ notes: One-hander + shield. Righteous Fury and Seal of Fury (Seal of Righteousne
     /cast Holy Strike
 1x /cast Seal of Fury
     /cast Seal of Righteousness @unless Seal of Fury
+    /cast Holy Strike
+    /cast Judgement
 
 [priority]
 /cast Righteous Fury @missing Righteous Fury
@@ -221,6 +229,8 @@ notes: Solo damage for a Holy Paladin ("Shockadin"): Seal of Righteousness, Holy
     /cast Hammer of Wrath
     /cast Holy Strike
 1x /cast Seal of Righteousness
+    /cast Holy Strike
+    /cast Judgement
 
 [aoe]
 3x /cast Consecration
@@ -230,6 +240,8 @@ notes: Solo damage for a Holy Paladin ("Shockadin"): Seal of Righteousness, Holy
     /cast Holy Strike
     /cast Judgement
 1x /cast Seal of Righteousness
+    /cast Holy Strike
+    /cast Judgement
 
 [priority]
 /cast Seal of Righteousness @missing Seal of Righteousness

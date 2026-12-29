@@ -35,6 +35,8 @@ local ADDON, ns = ...
 --
 -- Skills to keep up have two versions of their step (UpkeepLines in
 -- Parser.lua): "phase"..i presses with one, then as many with the other.
+-- One you cast before the fight sits out its first "wait"..i presses. The
+-- main and AoE keys share the count, so you can switch between them.
 local PRE_CLICK = [=[
   local want = self:GetAttribute("useKeyDown")
   if want ~= nil then
@@ -55,9 +57,15 @@ local PRE_CLICK = [=[
   local count = 0
   if fighting then count = (self:GetAttribute("count") or 0) + 1 end
   self:SetAttribute("count", count)
+  local other = self:GetFrameRef("other")
+  if other then other:SetAttribute("count", count) end
   local text = self:GetAttribute("step" .. idx)
   local phase = self:GetAttribute("phase" .. idx)
-  if phase and count % (2 * phase) >= phase then text = self:GetAttribute("alt" .. idx) or text end
+  if phase then
+    local wait = fighting and self:GetAttribute("wait" .. idx) or 0
+    if count <= wait and wait > 0 then text = self:GetAttribute("bare" .. idx) or text
+    elseif (count - wait) % (2 * phase) >= phase then text = self:GetAttribute("alt" .. idx) or text end
+  end
   self:SetAttribute("macrotext", text)
   self:SetAttribute("lastIdx", idx)
   local nxt = idx + 1
@@ -113,6 +121,10 @@ end
 
 ns.mainButton = CreateSequenceButton("TactaraMainButton")
 ns.aoeButton = CreateSequenceButton("TactaraAoEButton")
+if SecureHandlerSetFrameRef then
+  SecureHandlerSetFrameRef(ns.mainButton, "other", ns.aoeButton)
+  SecureHandlerSetFrameRef(ns.aoeButton, "other", ns.mainButton)
+end
 -- Tactara Interrupt key: one "step" holding every known interrupt as fallbacks.
 ns.interruptButton = CreateSequenceButton("TactaraInterruptButton")
 ns.interruptButton.isUtility = true
@@ -218,9 +230,36 @@ function ns.PhasePresses(comp, seconds)
   return math.max(around, math.floor(seconds * 0.95 / ns.PressEvery() + 0.5) - around)
 end
 
+-- PLAYER_REGEN_DISABLED: the last moment buttons can be set before a fight
+-- locks them. A Seal you cast on the way in is good for a while, so its step
+-- does without it until then.
+function ns.FightStarts()
+  ns.setAtFightStart = not InCombatLockdown()
+  if not ns.setAtFightStart then return end
+  for _, b in ipairs({ ns.mainButton, ns.aoeButton }) do
+    local comp = ns.CompiledFor(b)
+    for i, st in ipairs(comp and comp.steps or {}) do
+      if st.bareText then
+        local left = ns.TrackedRemaining("player", st.upkeep.spell) or 0
+        local around = math.max(1, comp.loopCount or 0)
+        b:SetAttribute("wait" .. i, math.max(0, math.floor(left * 0.95 / ns.PressEvery() + 0.5) - around))
+      end
+    end
+  end
+end
+
 ---------------------------------------------------------------------------
 -- Loading compiled steps onto the buttons
 ---------------------------------------------------------------------------
+
+-- Would these put the same presses on the key?
+local function SameKey(a, b)
+  if not a or not b or #a.steps ~= #b.steps or a.loopStart ~= b.loopStart then return false end
+  for i, st in ipairs(a.steps) do
+    if st.text ~= b.steps[i].text or st.altText ~= b.steps[i].altText then return false end
+  end
+  return true
+end
 
 local function ApplyToButton(b, comp)
   if InCombatLockdown() then
@@ -234,6 +273,8 @@ local function ApplyToButton(b, comp)
     b:SetAttribute("step" .. i, st.text)
     b:SetAttribute("alt" .. i, st.altText)
     b:SetAttribute("phase" .. i, st.altText and st.upkeep and ns.PhasePresses(comp, st.upkeep.seconds) or nil)
+    b:SetAttribute("bare" .. i, st.bareText)
+    b:SetAttribute("wait" .. i, nil)
   end
   if n == 0 and ns.PullOnly(comp) then
     -- no steps yet, only the pull: every press sends the [keypress] lines
@@ -244,6 +285,8 @@ local function ApplyToButton(b, comp)
     b:SetAttribute("step" .. i, nil)
     b:SetAttribute("alt" .. i, nil)
     b:SetAttribute("phase" .. i, nil)
+    b:SetAttribute("bare" .. i, nil)
+    b:SetAttribute("wait" .. i, nil)
   end
   b:SetAttribute("count", 0)
   b:SetAttribute("numSteps", n)
@@ -393,8 +436,13 @@ function ns.Rebuild(reason)
   local main = ns.Compile(rot, "main", env)
   local aoe = ns.Compile(rot, "aoe", env)
 
-  ApplyToButton(ns.mainButton, main)
-  ApplyToButton(ns.aoeButton, aoe)
+  -- some buff came or went and it changes nothing: the key stays where it is
+  local asBefore = reason == "aura" and name == ns.activeName
+    and SameKey(main, ns.compiled.main) and SameKey(aoe, ns.compiled.aoe)
+  if not asBefore then
+    ApplyToButton(ns.mainButton, main)
+    ApplyToButton(ns.aoeButton, aoe)
+  end
   local im = main.interruptMacro or ""
   ApplyToButton(ns.interruptButton, { steps = (im ~= "") and { { text = im } } or {}, loopStart = 1 })
   ns.compiled.main, ns.compiled.aoe = main, aoe
@@ -427,8 +475,10 @@ function ns.Rebuild(reason)
 
   ns.activeName, ns.activeAuto, ns.activeWhy = name, auto, why
   ns.Debug("rebuilt (" .. tostring(reason) .. ")")
-  ns.HelperReset()
-  ns.AimKey(true)
+  if not asBefore then
+    ns.HelperReset()
+    ns.AimKey(true)
+  end
   ns.HelperRefresh()
   if ns.Editor and ns.Editor.OnRebuilt then ns.Editor.OnRebuilt() end
 end

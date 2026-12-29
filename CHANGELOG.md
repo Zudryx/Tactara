@@ -4,6 +4,8 @@ Each `## x.y.z` section becomes the release notes for that version.
 
 ## 0.21.4
 - **The one-button key doesn't recast what's still up.** Some skills have no cooldown, so with everything else on cooldown they went off every time the loop came around: a Paladin's 30-second Seal every 4 or 5 seconds. Now the key casts them once and leaves them alone until they're about to run out. This goes for Paladin Seals, an Enhancement Shaman's Searing Totem, Serpent Sting, Rend and Demoralizing Roar or Shout. On a new target, Serpent Sting and Rend go up again right away.
+- **Paladins: one Seal before the fight, not three.** While you ran up to an enemy, the key kept casting your Seal again. Tactara only counted a buff as up with 30 seconds or more left, and that's all a Seal lasts. The Seal you pull with now counts for the fight too, so it isn't cast again a few seconds in.
+- While the Seal is up, its press goes to Holy Strike or Judgement instead.
 - The key learns how fast you press from your fights to know when that is. It takes one fight to get used to you.
 - **Slow openers aren't cast twice.** Once Pyroblast, Immolate or another opener is on its way, the key moves on to the next step.
 - The key bar doesn't show a skill the key is going to skip.

@@ -226,7 +226,13 @@ function ns.IsKnown(name)
   return known
 end
 
+-- A buff with less than this left counts as missing before a fight: 30
+-- seconds, or a third of a short one. With 30 for all, a 30-second Seal was
+-- never up, and the key cast it on every other press (recorded).
 ns.BUFF_REFRESH_SECONDS = 30
+local function RefreshAt(seconds)
+  return math.min(ns.BUFF_REFRESH_SECONDS, seconds / 3)
+end
 
 -- Spells on your stance bar: Paladin auras (Forever's "Aura" bar), Warrior
 -- stances, Druid forms, Shadowform... The game tells addons which one is on
@@ -317,7 +323,9 @@ function ns.HasBuff(name)
     local ok2, longEnough = pcall(function()
       local exp = aura.expirationTime
       if not exp or exp == 0 then return true end
-      return (exp - GetTime()) >= ns.BUFF_REFRESH_SECONDS
+      local full = aura.duration
+      if not full or full <= 0 then full = ns.SpellDuration(name, "player") end
+      return (exp - GetTime()) >= RefreshAt(full)
     end)
     if ok2 then return longEnough and true or false end
   end
@@ -325,7 +333,7 @@ function ns.HasBuff(name)
     ns.ForgetTracked("player", name)
     return false
   end
-  if mine then return mine >= ns.BUFF_REFRESH_SECONDS end   -- our own timer from your cast
+  if mine then return mine >= RefreshAt(ns.SpellDuration(name, "player")) end   -- our own timer from your cast
   if ok then return false end
   return nil
 end
@@ -497,6 +505,7 @@ events:SetScript("OnEvent", function(self, event, arg1, ...)
     ns.OnCombatEnd()
     return
   elseif event == "PLAYER_REGEN_DISABLED" then
+    ns.FightStarts()
     ns.UpdateDisplay()   -- swap the PULL icon for the fight's steps
     return
   elseif event == "CVAR_UPDATE" then

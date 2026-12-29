@@ -1324,6 +1324,8 @@ function K.After(button, down)
   local cp = ns.ComboPoints and ns.ComboPoints()
   if ns.IsSecret(cp) then cp = nil end
   local which = "step " .. tostring(idx)
+  if text == button:GetAttribute("bare" .. tostring(idx)) then which = which .. " (up from before the fight)"
+  elseif text == button:GetAttribute("alt" .. tostring(idx)) then which = which .. " (2nd turn)" end
   if ns.IsAoEButton(button) then which = "AoE " .. which end
   K.lastSpells = {}
   for _, s in ipairs(list) do K.lastSpells[s] = GetTime() end
@@ -1372,6 +1374,15 @@ function K.Event(event, ...)
   elseif event == "PLAYER_REGEN_DISABLED" then
     K.fought = true
     Note("--- fight starts")
+    local comp = ns.CompiledFor(ns.lastClicked)
+    for i, st in ipairs(comp and comp.steps or {}) do
+      if st.bareText then
+        Note(("    step %d: %s has %s sec left by Tactara's timer, the key %s"):format(i, st.upkeep.spell,
+          tostring(math.floor((ns.TrackedRemaining("player", st.upkeep.spell) or 0) * 10) / 10),
+          ns.setAtFightStart and ("leaves it out for %s presses"):format(tostring(ns.lastClicked:GetAttribute("wait" .. i) or 0))
+            or "was locked already"))
+      end
+    end
   elseif event == "PLAYER_REGEN_ENABLED" then
     Note("--- fight ends")
     if K.fought then
@@ -1452,7 +1463,7 @@ function K.Stop()
   local _, build = GetBuildInfo()
   add(("Tactara %s key probe. %s, level %s, game %s. Only listens, nothing was changed."):format(ns.VersionText(),
     tostring(ns.activeName), tostring(UnitLevel and UnitLevel("player")), tostring(build)))
-  add(("key on %s"):format(ns.useKeyDown and "key down" or "key up"))
+  add(("key on %s, a press every %s sec in your fights"):format(ns.useKeyDown and "key down" or "key up", tostring(ns.PressEvery())))
   add(("%d presses, %d casts"):format(K.presses, K.casts))
   add(("first skill on cooldown and a later one ready: %d presses, the game went on to another skill in %d"):format(K.fallback, K.fellThrough))
   add("")

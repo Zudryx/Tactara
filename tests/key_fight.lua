@@ -15,10 +15,12 @@ local function frame()
   local f = { a = {} }
   function f:SetAttribute(k, v) self.a[k] = v end
   function f:GetAttribute(k) return self.a[k] end
+  function f:GetFrameRef(k) return self.a["frameref-" .. k] end
   return setmetatable(f, { __index = function() return function() end end })
 end
 function CreateFrame() return frame() end
 function SecureHandlerWrapScript(b, _, _, pre) wrapped[b] = assert(load("local self, button, down = ...\n" .. pre)) end
+function SecureHandlerSetFrameRef(f, name, to) f.a["frameref-" .. name] = to end
 function InCombatLockdown() return inCombat end
 function GetTime() return now end
 function GetCVarBool() return false end
@@ -114,7 +116,9 @@ local function press(b, comp)
   end
 end
 
-local function fight(name, level, every, seconds, swapAt)
+-- upFor: a Seal cast before the fight has this many seconds left at its
+-- start; switchAt: from the main key to the AoE key
+local function fight(name, level, every, seconds, swapAt, upFor, switchAt)
   local class = ns.Parse(ns.byName[name]).meta.class
   local known = {}
   for _, e in ipairs(D.BY_LEVEL[class]) do if e[1] <= level then known[e[2]] = true end end
@@ -122,14 +126,22 @@ local function fight(name, level, every, seconds, swapAt)
   UnitLevel = function() return level end
   TactaraCharDB.pressEvery = every
   local comp = ns.Compile(ns.Parse(ns.byName[name]), "main", { isKnown = function(s) return known[s] == true end, hasBuff = function() return true end, level = level })
-  ns.compiled = { main = comp, aoe = comp }
+  local groups = ns.Compile(ns.Parse(ns.byName[name]), "aoe", { isKnown = function(s) return known[s] == true end, hasBuff = function() return true end, level = level })
+  ns.compiled = { main = comp, aoe = groups }
   now, inCombat, seqs, free, cds, casts, going = now + 10000, false, {}, 0, {}, {}, {}
-  ns.LoadButton(ns.mainButton, comp)
+  ns.LoadButton(ns.mainButton, comp); ns.LoadButton(ns.aoeButton, groups)
+  if upFor then
+    local real = ns.TrackedRemaining
+    ns.TrackedRemaining = function() return upFor end
+    ns.FightStarts()
+    ns.TrackedRemaining = real
+  end
   inCombat = true
   local start = now
   while now < start + seconds do
     if swapAt and now - start >= swapAt then newTarget(); swapAt = nil end
-    settle(); press(ns.mainButton, comp)
+    local second = switchAt and now - start >= switchAt
+    settle(); press(second and ns.aoeButton or ns.mainButton, second and groups or comp)
     now = now + every * (0.9 + 0.2 * math.random())
   end
   return casts, comp, start
@@ -195,6 +207,40 @@ for _, w in ipairs({ { "Hunter - Beast Mastery", "Serpent Sting" }, { "Warrior -
   end
   if verbose then print(("%s on a new target after %.1f sec"):format(w[2], late / 40)) end
   check(late / 40 <= 7, w[2] .. " on a new target, on average after " .. late / 40 .. " sec")
+end
+
+-- a Seal cast on the way in counts: not again right away, and no long gap
+-- when it runs out; the same when you switch to the AoE key
+for _, name in ipairs({ "Paladin - Retribution", "Paladin - Protection", "Paladin - Holy" }) do
+  for _, level in ipairs({ 17, 60 }) do
+    for _, every in ipairs({ 0.2, 0.31, 0.6 }) do
+      for _, upFor in ipairs({ 28, 14 }) do
+        for _, switchAt in ipairs({ 999, 10, 40 }) do
+          local early, gap = 0, 0
+          for i = 1, 10 do
+            local list, comp, start = fight(name, level, every, 120, nil, upFor, switchAt)
+            local seal
+            for _, st in ipairs(comp.steps) do seal = seal or st.bareText and st.upkeep.spell end
+            if seal then
+              local till, first = start + upFor, true
+              for _, c in ipairs(list) do
+                if c.spell == seal then
+                  if first then early = math.max(early, till - c.t); first = false end
+                  gap = gap + math.max(0, c.t - till); till = c.t + 30
+                end
+              end
+              gap = gap + math.max(0, start + 120 - till)
+            end
+          end
+          gap = gap / 10
+          local tag = ("%s %d at %.2f, %d sec left%s"):format(name, level, every, upFor, switchAt < 999 and ", AoE key after " .. switchAt or "")
+          if verbose then print(("%s: first recast %.1f sec before it runs out, without it for %.1f of 120 sec"):format(tag, early, gap)) end
+          check(early <= 14, tag .. ": cast again " .. early .. " sec too early")
+          check(gap <= 14, tag .. ": without it for " .. gap .. " of 120 sec")
+        end
+      end
+    end
+  end
 end
 
 -- the opener: a second Pyroblast isn't started before the first has landed

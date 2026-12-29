@@ -391,7 +391,9 @@ local function UpkeepLines(cmd, spell, rot)
   local idle = math.max(3, math.floor(seconds / 2))
   local reset = unit == "target" and "/target" or ""
   local function line(r) return ("/castsequence %sreset=%s %s, null"):format(conds ~= "" and conds .. " " or "", r, spell) end
-  return line(idle .. reset .. "/combat"), line("combat/" .. idle .. reset), unit, seconds
+  -- A Seal goes where you go: cast before the fight, it counts (ns.FightStarts
+  -- in Engine.lua). A totem may be standing where the last fight was.
+  return line(idle .. reset .. "/combat"), line("combat/" .. idle .. reset), unit, seconds, unit == "player" and english ~= "Searing Totem"
 end
 
 -- Compile a parsed rotation into the macro text for each button step.
@@ -460,9 +462,9 @@ function ns.Compile(rot, which, env)
             if not icon then icon = first end
             spells[#spells + 1] = first
             if #cmds == 1 then
-              local a, b, unit, seconds = UpkeepLines(line.cmd, first, rot)
+              local a, b, unit, seconds, onYou = UpkeepLines(line.cmd, first, rot)
               if a and not (isOpener and unit == "player") then
-                cmds[1], other, upkeep = a, b, { spell = first, unit = unit, seconds = seconds }
+                cmds[1], other, upkeep = a, b, { spell = first, unit = unit, seconds = seconds, onYou = onYou }
               end
             end
           end
@@ -497,16 +499,20 @@ function ns.Compile(rot, which, env)
       out.warnings[#out.warnings + 1] = ("step from line %d is %d characters (over %d) and may be cut off by the game")
         :format(step.lineNo or 0, #text, ns.MACRO_SOFT_LIMIT)
     end
-    local alt
+    local alt, bare
     if step.other then
-      alt = { prefixText ~= "" and prefixText or nil }
-      alt[#alt + 1] = step.other
-      for i = 2, #step.cmds do alt[#alt + 1] = step.cmds[i] end
-      alt = table.concat(alt, "\n")
+      local rest = table.concat(step.cmds, "\n", 2)
+      local function join(...)
+        local t = {}
+        for _, s in ipairs({ ... }) do if s ~= "" then t[#t + 1] = s end end
+        return table.concat(t, "\n")
+      end
+      alt = join(prefixText, step.other, rest)
+      if step.upkeep.onYou then bare = join(prefixText, rest) end    -- without the skill: it's up from before the fight
     end
     out.steps[#out.steps + 1] = {
       text = text, icon = step.icon, spells = step.spells, label = step.label, kind = kind,
-      altText = alt, upkeep = step.upkeep,
+      altText = alt, bareText = bare, upkeep = step.upkeep,
     }
   end
   for _, st in ipairs(opener) do finish(st, "opener") end
