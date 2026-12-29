@@ -41,7 +41,7 @@
 --   @creature Undead, Demon      only when the target is one of these creature types
 --   @nopet                       only when your pet is missing or dead
 --   @combo 4                     only with at least 4 combo points
---   @melee                       only when your target is close enough to hit
+--   @melee                       (Hunter) only when your target is close enough to hit
 
 local ADDON, ns = ...
 ns = ns or {}

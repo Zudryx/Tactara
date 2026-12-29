@@ -247,7 +247,7 @@ detect: Mortal Strike      # auto-pick this rotation once you know this spell
 - `@targethealth 25`: only when your target's health is below 25% (`@targethealth above 80` works too). WoW Forever hides target health from addons, so the game shows the helper's icon by it instead, the same way as `@health`.
 - `@creature Undead, Demon`: only when the target is one of these (Exorcism, Holy Wrath).
 - `@nopet`: only when your pet is missing or dead (Call Pet, summons).
-- `@melee`: only when your target is close enough to hit (for a Hunter's Raptor Strike, say). Skipped when WoW hides the distance.
+- `@melee` (Hunters): only when your target is close enough to hit, for Raptor Strike and the like. Skipped when WoW hides the distance.
 - `@combo 4`: only with at least 4 combo points (the game's number if it shows it, otherwise Tactara's count of your builders). When the helper picks a line with `@combo`, it says why under its icon.
 - `prefer: Talent, Talent`: when two rotations use the same talent tree (Druid Cat and Bear), auto-pick takes the one whose talents you have more of.
 - `tree: Arms` and `weapon: two-hand` / `dual` / `shield` tell auto-pick when to choose your rotation.

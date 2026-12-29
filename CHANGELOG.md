@@ -8,7 +8,7 @@ Each `## x.y.z` section becomes the release notes for that version.
 - **Hunters: the one-button key casts Hunter's Mark once.** It used to cast it on every press until the first arrow landed. Now it marks, then goes on to the shot that starts the fight, and it skips the Mark on an enemy that has it already.
 - **Fixed: the helper got stuck on a buff you already had.** A level 4 or 5 Hunter was told to cast Aspect of the Monkey until Arcane Shot at level 6, and a level 1 to 3 Paladin Seal of Righteousness, because there was nothing else to suggest. Now the next attack is shown dimmed, with what it's waiting for, and nothing glows on your bars.
 - **Fixed:** buffs you had before you logged in could count as missing during a fight, when WoW Forever hides them. Tactara remembers the ones it saw on you before the fight now.
-- New for your own rotations: `@melee`, only when your target is close enough to hit.
+- New for your own Hunter rotations: `@melee`, only when your target is close enough to hit.
 - **Fixed:** the handle of the talent planner's level slider sat past the end of its track until you moved it.
 - The landscape has no lighter strips between the trees anymore, and the download is about half the size.
 
