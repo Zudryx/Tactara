@@ -1755,6 +1755,19 @@ do
   check(#snd25 == 1 and #rup25 == 1 and rup25[1] == 5 and #dm25 == 0, "Subtlety before Hemorrhage: Slice and Dice, Rupture at 5")
   check(#snd30 == 0 and #rup30 == 1, "Subtlety with Hemorrhage: Rupture instead of Slice and Dice")
   check(#snd40 == 0 and #rup40 == 0 and #dm40 == 1 and dm40[1] == 5, "Subtlety with Death Mark: Death Mark at 5")
+  -- at 60 Rupture stays up next to Death Mark, at 4 (endgame guides, December 2026)
+  level = 60
+  use("Rogue - Subtlety")
+  local rup60, dm60 = lines("Rupture"), lines("Death Mark")
+  check(#rup60 == 1 and rup60[1] == 4 and #dm60 == 1 and dm60[1] == 5, "Subtlety at 60: Death Mark at 5, Rupture at 4")
+  inCombat = true; combo = 4; targetAuras["Rupture"] = nil
+  cooldowns["Death Mark"] = { isActive = true, isOnGCD = false }
+  cooldowns["Ghostly Strike"] = { isActive = true, isOnGCD = false }
+  cooldowns["Shank"] = { isActive = true, isOnGCD = false }
+  local _, _, _, top60 = ns.HelperQueue(3, true, "priority")
+  check(ns.ComboReason(top60) == "Rupture: not on the target, 4 combo points", "Subtlety at 60, Death Mark on cooldown: Rupture at 4: " .. tostring(ns.ComboReason(top60)))
+  for k in pairs(cooldowns) do cooldowns[k] = nil end
+  inCombat = false; combo = 0
   level = 30; known["Death Mark"] = nil; use("Rogue - Subtlety")   -- rotations rebuild out of combat only
   inCombat = true; combo = 5; targetAuras["Rupture"] = nil
   cooldowns["Shank"] = { isActive = true, isOnGCD = false }
