@@ -8,6 +8,10 @@
 local ADDON, ns = ...
 
 ns.WHATS_NEW = {
+  { version = "0.21.5", lines = {
+    "Rotation review for the guides of December 21 to January 1.",
+    "- **Subtlety Rogue at level 60:** the helper keeps Rupture up next to Death Mark now, at 4 combo points, as the current endgame guides do. Before, it spent everything between Death Marks on Eviscerate. While leveling nothing changes: Death Mark at 5 and Eviscerate in between. The one-button key already kept Rupture up.",
+  } },
   { version = "0.21.4", lines = {
     "- **The one-button key doesn't recast what's still up.** Some skills have no cooldown, so with everything else on cooldown they went off every time the loop came around: a Paladin's 30-second Seal every 4 or 5 seconds. Now the key casts them once and leaves them alone until they're about to run out. This goes for Paladin Seals, an Enhancement Shaman's Searing Totem, Serpent Sting, Rend and Demoralizing Roar or Shout. On a new target, Serpent Sting and Rend go up again right away.",
     "- **Paladins: one Seal before the fight, not three.** While you ran up to an enemy, the key kept casting your Seal again. Tactara only counted a buff as up with 30 seconds or more left, and that's all a Seal lasts. The Seal you pull with now counts for the fight too, so it isn't cast again a few seconds in.",
@@ -28,14 +32,5 @@ ns.WHATS_NEW = {
     "- New for your own Hunter rotations: `@melee`, only when your target is close enough to hit.",
     "- **Fixed:** the handle of the talent planner's level slider sat past the end of its track until you moved it.",
     "- The landscape has no lighter strips between the trees anymore, and the download is about half the size.",
-  } },
-  { version = "0.21.2", lines = {
-    "- **The `/tac` window is an open book.** It uses the pages and icon frames of the game's own spellbook. The **Builder** tab has your steps on the left page and your spells, with their names, on the right. The **Rotations** tab has your rotations and keys on the left and the rotation's text on the right, **Talents** opens the talent planner, and **Settings** the settings page.",
-    "- **The talent planner looks like the game's talent window.** Your class's painting is behind the three trees, with the game's own frames and arrows: yellow is every point, green is some, a green check mark means learned, and the next point glows. Your builds are on the left and the build level by level on the right. **Background** switches to a landscape instead of the painting. The builds list scrolls now, so it can hold as many of your own as you like.",
-    "- **Prefer the old windows?** The **Plain look** button at the top switches on the spot, and **Book look** switches back. Unsaved changes stay. It's also in Settings (Rotation window) and as `/tac window`.",
-    "- **A rotation builder.** Your spells are icons next to the rotation's steps: click a spell to add it, drag to put things in order, right-click to take one out, and Undo when it wasn't what you wanted. Shift-click (or a drop on a step) adds a fallback for when you don't have that step's spell, `3x` says how often a step comes up, and there's a list each for the opener, the loop, the AoE key, interrupts and defensives. You can also drag spells in from the game's own spellbook.",
-    "- **The text editor is still there**, for the same rotation: the Rotations tab in the book, **Text view** in the plain window. Switch any time; the builder only touches the lines you change.",
-    "- **New** starts from the rotation you're using, with its attack line, interrupts and defensives already filled in.",
-    "- The editor's help and the guide now say what a fallback really does: it's used while you don't have the spell above it, or when that spell's [condition] isn't met. A spell on cooldown ends the press.",
   } },
 }

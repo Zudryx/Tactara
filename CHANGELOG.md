@@ -2,6 +2,10 @@
 
 Each `## x.y.z` section becomes the release notes for that version.
 
+## 0.21.5
+Rotation review for the guides of December 21 to January 1.
+- **Subtlety Rogue at level 60:** the helper keeps Rupture up next to Death Mark now, at 4 combo points, as the current endgame guides do. Before, it spent everything between Death Marks on Eviscerate. While leveling nothing changes: Death Mark at 5 and Eviscerate in between. The one-button key already kept Rupture up.
+
 ## 0.21.4
 - **The one-button key doesn't recast what's still up.** Some skills have no cooldown, so with everything else on cooldown they went off every time the loop came around: a Paladin's 30-second Seal every 4 or 5 seconds. Now the key casts them once and leaves them alone until they're about to run out. This goes for Paladin Seals, an Enhancement Shaman's Searing Totem, Serpent Sting, Rend and Demoralizing Roar or Shout. On a new target, Serpent Sting and Rend go up again right away.
 - **Paladins: one Seal before the fight, not three.** While you ran up to an enemy, the key kept casting your Seal again. Tactara only counted a buff as up with 30 seconds or more left, and that's all a Seal lasts. The Seal you pull with now counts for the fight too, so it isn't cast again a few seconds in.

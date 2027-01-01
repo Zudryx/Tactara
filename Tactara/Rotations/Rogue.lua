@@ -173,7 +173,7 @@ class: ROGUE
 detect: Hemorrhage
 tree: Subtlety
 weapon: dual
-notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), Ghostly Strike and Shank on cooldown. Spends on Slice and Dice until Hemorrhage, then Rupture at 5 combo points, but Eviscerate instead on a target below 25%; from 40 Death Mark at 5, Eviscerate while it's on cooldown.
+notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemorrhage (Sinister Strike before 30), Ghostly Strike and Shank on cooldown. Spends on Slice and Dice until Hemorrhage, then Rupture at 5 combo points, but Eviscerate instead on a target below 25%; from 40 Death Mark at 5, Eviscerate while it's on cooldown. At 60 Rupture stays up too, at 4 combo points.
 
 [keypress]
 /cast [harm,nodead,stealth] Premeditation
@@ -219,7 +219,11 @@ notes: Opens from Stealth with Premeditation and Garrote (14), builds with Hemor
 /cast Slice and Dice @missing Slice and Dice @combo 1 @unless Hemorrhage
 /cast Death Mark @combo 5
 /cast Eviscerate @nodebuff Rupture @combo 1 @targethealth 25 @if Rupture @unless Death Mark
-/cast Rupture @nodebuff Rupture @combo 5 @unless Death Mark
+# At 60 the endgame guides keep Rupture up next to Death Mark, refreshed at
+# 4 combo points (Icy Veins, Wowhead and Method, December 2026). While
+# leveling, targets die before it pays off: Eviscerate between Death Marks.
+/cast Rupture @nodebuff Rupture @combo 4 @level 60
+/cast Rupture @nodebuff Rupture @combo 5 @unless Death Mark @level below 60
 /cast Ghostly Strike
 /cast Shank
 /cast Eviscerate @combo 5
